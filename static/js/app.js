@@ -1,4 +1,4 @@
-/* DSC Academy — client behaviour (demo: auth + progress are simulated in localStorage) */
+/* DSC Tài Chính Số — client behaviour (demo: auth + progress are simulated in localStorage) */
 (function () {
   'use strict';
 
@@ -256,6 +256,60 @@
     b.addEventListener('click', function () {
       if (rank() < RANK.acct) { location.href = BASE + '/quyen-loi/#mo-tai-khoan'; return; }
       toast('Bản demo: tải PDF sẽ có ở bản chính thức.');
+    });
+  });
+
+  // ---------- learning paths: progress counted from finished lessons ("<module>/<article>" keys) ----------
+  function parseKeys(el, attr) { try { return JSON.parse(el.getAttribute(attr)) || []; } catch (e) { return []; } }
+  function pathDone(keys) {
+    var src = doneSource();
+    return keys.filter(function (k) { var p = k.split('/'); return src[p[0]] && src[p[0]][p[1]]; }).length;
+  }
+  $$('[data-path-keys]').forEach(function (el) {
+    var keys = parseKeys(el, 'data-path-keys');
+    if (!keys.length) return;
+    var n = isMember() ? pathDone(keys) : 0, pct = Math.round(n / keys.length * 100);
+    $$('[data-path-fill]', el).forEach(function (f) { f.style.width = pct + '%'; });
+    $$('[data-path-count]', el).forEach(function (c) { c.textContent = isMember() ? (n + '/' + keys.length + ' bài đã xong') : ''; });
+  });
+  $$('[data-item-keys]').forEach(function (el) {
+    var keys = parseKeys(el, 'data-item-keys');
+    el.classList.toggle('is-done', isMember() && keys.length > 0 && pathDone(keys) === keys.length);
+  });
+
+  // ---------- course catalog: facet filters (price / topic / level) ----------
+  var facetRoot = $('[data-facets]');
+  if (facetRoot) {
+    var sel = {};
+    var applyFacets = function () {
+      var shown = 0;
+      $$('[data-facet-item]', facetRoot).forEach(function (it) {
+        var ok = Object.keys(sel).every(function (f) {
+          return sel[f] === 'all' || (it.getAttribute('data-' + f) || '').split(' ').indexOf(sel[f]) >= 0;
+        });
+        it.classList.toggle('is-filtered', !ok);
+        if (ok) shown++;
+      });
+      var empty = $('[data-facet-empty]', facetRoot);
+      if (empty) empty.hidden = shown > 0;
+    };
+    $$('[data-facet]', facetRoot).forEach(function (g) {
+      var f = g.getAttribute('data-facet');
+      sel[f] = 'all';
+      $$('[data-value]', g).forEach(function (b) {
+        b.addEventListener('click', function () {
+          sel[f] = b.getAttribute('data-value');
+          $$('[data-value]', g).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          applyFacets();
+        });
+      });
+    });
+  }
+
+  $$('[data-zalo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!isMember()) { location.href = BASE + '/dang-nhap/?next=' + encodeURIComponent(location.pathname); return; }
+      toast('Bản demo: nhắc lịch qua Zalo sẽ có ở bản chính thức.');
     });
   });
 

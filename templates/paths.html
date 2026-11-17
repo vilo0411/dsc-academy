@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set nav = 'paths' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Lộ trình</span></nav>
+    <h1>Lộ trình học</h1>
+    <p class="lead">Mỗi lộ trình trả lời một câu hỏi: học gì, theo thứ tự nào để làm được một việc cụ thể. Chọn theo mục tiêu của bạn, học từng chặng và theo dõi tiến độ.</p>
+  </div>
+</section>
+<div class="wrap section">
+  <div class="section-head section-head-plain"><h2 class="h3">Đầu tư cho bản thân</h2></div>
+  <div class="path-grid">
+    {% for p in paths if p.branch == 'dau-tu' %}{% include "_path_card.html" %}{% endfor %}
+  </div>
+</div>
+<div class="wrap section section-last">
+  <div class="section-head section-head-plain">
+    <h2 class="h3">Kỹ năng cho công việc</h2>
+    <a href="{{ base }}/nghe-nghiep/" class="link-strong">Chưa chọn được? Xem bản đồ nghề</a>
+  </div>
+  <div class="path-grid">
+    {% for p in paths if p.branch == 'nghe-nghiep' %}{% include "_path_card.html" %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

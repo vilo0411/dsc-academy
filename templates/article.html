@@ -13,8 +13,19 @@
   "author": {"@type": "Organization", "name": site.author},
   "isAccessibleForFree": a.tier == 'free',
   "hasPart": ({"@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".article-body"} if a.tier != 'free' else none),
-  "isPartOf": {"@type": "Course", "name": mod.title}
+  "isPartOf": {"@type": "Course", "name": mod.title, "url": site_url ~ mod.url}
 } | json | safe }}</script>
+{% if a.topic %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": site_url ~ base ~ "/"},
+    {"@type": "ListItem", "position": 2, "name": a.topic.title, "item": site_url ~ a.topic.url},
+    {"@type": "ListItem", "position": 3, "name": (a.group_obj.title if a.group_obj else a.title), "item": site_url ~ (a.group_obj.url if a.group_obj else a.url)}
+  ]
+} | json | safe }}</script>
+{% endif %}
 {% if a.video_url %}
 <script type="application/ld+json">{{ {
   "@context": "https://schema.org",
@@ -69,8 +80,17 @@
 
   <article class="article">
     <nav aria-label="Breadcrumb" class="crumbs">
-      <a href="{{ base }}/">Academy</a><span aria-hidden="true">/</span><a href="{{ mod.url }}">{{ mod.title }}</a>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span>
+      {% if a.topic %}<a href="{{ a.topic.url }}">{{ a.topic.title }}</a>{% if a.group_obj %}<span aria-hidden="true">/</span><a href="{{ a.group_obj.url }}">{{ a.group_obj.title }}</a>{% endif %}
+      {% else %}<a href="{{ mod.url }}">{{ mod.title }}</a>{% endif %}
     </nav>
+    {% if ctx_path %}
+    <a class="path-context" href="{{ ctx_path.path.url }}" data-path-keys="{{ ctx_path.path.lkeys | json }}">
+      <span class="pc-kicker">Lộ trình · Chặng {{ ctx_path.stage }}/{{ ctx_path.path.stages | length }} · Bài {{ ctx_path.pos }}/{{ ctx_path.path.lkeys | length }}</span>
+      <span class="pc-title">{{ ctx_path.path.title }}</span>
+      <span class="pc-meta"><span class="bar bar-thin"><span data-path-fill></span></span><span class="xsmall" data-path-count></span></span>
+    </a>
+    {% endif %}
     <p class="kicker">Bài {{ a.num }} / {{ mod.articles | length }} · ~{{ a.minutes }} phút đọc{% if a.tier != 'free' %} · <span class="tag tag-outline tag-sm">{{ tier_label[a.tier] }}</span>{% endif %}</p>
     <h1>{{ a.title }}</h1>
     <p class="byline">{{ site.author }} · Cập nhật {{ a.updated.strftime('%d/%m/%Y') if a.updated.strftime is defined else a.updated }}</p>
@@ -113,7 +133,7 @@
         <ol class="pw-steps" data-pw-steps></ol>
         <ul class="checks checks-sm">
           {% if a.tier == 'ekyc' %}
-          <li>Toàn bộ bài viết nâng cao của mọi khoá học</li><li>Dữ liệu vĩ mô và thị trường cập nhật hằng ngày</li><li>Bài thi cuối khoá và chứng chỉ DSC Academy</li><li>Lưu tiến độ trên web và app</li>
+          <li>Toàn bộ bài viết nâng cao của mọi khoá học</li><li>Dữ liệu vĩ mô và thị trường cập nhật hằng ngày</li><li>Bài thi cuối khoá và chứng nhận DSC Tài Chính Số</li><li>Lưu tiến độ trên web và app</li>
           {% else %}
           <li>Đọc trọn bài viết này và các bài trung cấp</li><li>Lưu tiến độ, tính hoàn thành khi làm đúng quiz</li><li>Tải khoá học dạng PDF</li><li>Đồng bộ giữa web và app DSC</li>
           {% endif %}
@@ -157,6 +177,15 @@
       <p class="small badge-hint" data-badge-hint hidden></p>
     </section>
     {% endif %}
+
+    <section class="apply-box" aria-label="Áp dụng vào thị trường">
+      <p class="eyebrow">Áp dụng vào đầu tư hôm nay</p>
+      {% if a.apply %}
+      <ul>{% for x in a.apply %}<li><a href="{{ x.url }}">{{ x.title }}</a></li>{% endfor %}</ul>
+      {% else %}
+      <p class="small">Xem chủ đề của bài này đang tác động tới thị trường ra sao trong <a class="strong" href="{{ site.research_url }}">báo cáo phân tích</a> và <a class="strong" href="{{ site.library_url }}">kiến thức thị trường</a> trên dsc.com.vn.</p>
+      {% endif %}
+    </section>
 
     <div class="feedback">
       <span class="strong">Bài viết này có hữu ích với bạn?</span>

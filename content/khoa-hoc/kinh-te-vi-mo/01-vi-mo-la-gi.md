@@ -1,6 +1,8 @@
 ---
 title: Vĩ mô là gì và vì sao nhà đầu tư cần quan tâm
 slug: vi-mo-la-gi
+group: tong-quan
+keyword: kinh tế vĩ mô là gì
 order: 1
 minutes: 6
 tier: free

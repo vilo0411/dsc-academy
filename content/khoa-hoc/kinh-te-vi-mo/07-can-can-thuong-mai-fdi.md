@@ -1,6 +1,8 @@
 ---
 title: Cán cân thương mại, FDI và dòng vốn ngoại
 slug: can-can-thuong-mai-fdi
+group: chi-tieu-kinh-te
+keyword: cán cân thương mại fdi và dòng vốn ngoại
 order: 7
 minutes: 9
 tier: free

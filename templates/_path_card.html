@@ -1,0 +1,9 @@
+<a class="path-card" href="{{ p.url }}" data-path-keys="{{ p.lkeys | json }}">
+  <span class="path-card-top">
+    <span class="tag tag-outline tag-sm">{{ 'Mục tiêu' if p.kind == 'muc-tieu' else 'Kỹ năng' }}</span>
+    <span class="xsmall muted">{{ p.stages | length }} chặng{% if p.lkeys %} · {{ p.lkeys | length }} bài{% endif %}{% if p.minutes %} · ~{{ (p.minutes / 60) | round(1) | replace('.', ',') }} giờ{% endif %}</span>
+  </span>
+  <span class="path-card-title">{{ p.title }}</span>
+  <span class="path-card-goal">{{ p.goal }}</span>
+  {% if p.lkeys %}<span class="path-card-progress"><span class="bar bar-thin"><span data-path-fill></span></span><span class="xsmall" data-path-count></span></span>{% endif %}
+</a>

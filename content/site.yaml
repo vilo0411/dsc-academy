@@ -1,23 +1,21 @@
-name: DSC Academy
-tagline: Học đầu tư bài bản, từ nền tảng đến chiến lược. Các khoá học miễn phí về kinh tế vĩ mô, phân tích và quản trị rủi ro.
-author: Ban biên tập DSC Academy
-disclaimer: Nội dung DSC Academy chỉ nhằm mục đích giáo dục, không phải khuyến nghị đầu tư. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.
+name: DSC Tài Chính Số
+short: Tài Chính Số
+tagline: Học tài chính để làm được việc.
+positioning: Nền tảng đào tạo tài chính thực chiến của Chứng khoán DSC. Học theo mục tiêu, thực hành trên dữ liệu và công cụ thật, có người làm nghề hướng dẫn trực tiếp, từ khoản đầu tư đầu tiên đến công việc trong ngành tài chính.
+pillars:
+  - {title: "Học theo mục tiêu", desc: "Chọn điều bạn muốn làm được; lộ trình chỉ ra học gì trước, học gì sau."}
+  - {title: Dữ liệu và công cụ thật, desc: "Báo cáo của BP Phân tích DSC, Playback trên DSC One, file Excel ngân hàng."}
+  - {title: "Người làm nghề hướng dẫn", desc: "Trainer live 16:00 từ thứ Hai đến thứ Năm và trả lời câu hỏi trong một ngày làm việc."}
+  - {title: Từ học tới việc làm, desc: "Chứng nhận, Thực tập số và cơ hội làm việc tại DSC."}
+author: Ban biên tập DSC Tài Chính Số
+disclaimer: Nội dung DSC Tài Chính Số chỉ nhằm mục đích giáo dục, không phải khuyến nghị đầu tư. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.
 # Link tới luồng mở tài khoản thật của DSC (thay khi có)
 open_account_url: "#"
-
-paths:
-  - level: basic
-    title: Nhà đầu tư mới
-    desc: Hiểu thị trường, nền kinh tế và các sản phẩm đầu tư trước khi xuống tiền.
-    modules: ["01", "02", "07"]
-  - level: mid
-    title: Phân tích và chọn cổ phiếu
-    desc: Tự phân tích doanh nghiệp, đọc biểu đồ và quản trị rủi ro cho danh mục.
-    modules: ["03", "04", "05", "06"]
-  - level: adv
-    title: Phái sinh và chiến lược
-    desc: Sử dụng đòn bẩy, phòng hộ và các công cụ phái sinh có kiểm soát.
-    modules: ["08", "09"]
+# Thực tập số (trang đang chạy trên site thật)
+internship_url: https://taichinhso.dsc.com.vn/thuc-tap-so
+# Phân vai với dsc.com.vn: kiến thức ứng dụng vào đầu tư và nghiên cứu nằm ở đó
+library_url: https://www.dsc.com.vn/kien-thuc
+research_url: https://www.dsc.com.vn/bao-cao-phan-tich
 
 principles:
   - "Khoá học cơ bản: gần như miễn phí toàn bộ, để kéo traffic tìm kiếm và tạo niềm tin."

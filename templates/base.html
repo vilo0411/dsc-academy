@@ -6,6 +6,8 @@
 <title>{% if title and title != site.name %}{{ title }} — {% endif %}{{ site.name }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="canonical" href="{{ site_url }}{{ canonical }}">
+{% if noindex %}<meta name="robots" content="noindex">
+{% endif %}
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
@@ -26,13 +28,14 @@
   <div class="wrap header-row">
     <a class="brand" href="{{ base }}/">
       <img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33">
-      <span>Academy</span>
+      <span>{{ site.short }}</span>
     </a>
     <nav class="main-nav" aria-label="Điều hướng chính">
-      <a href="{{ base }}/#khoa-hoc" {% if nav == 'courses' %}aria-current="page"{% endif %}>Khoá học</a>
-      <a href="{{ base }}/#lo-trinh">Lộ trình</a>
-      <a href="{{ base }}/thuat-ngu/" {% if nav == 'glossary' %}aria-current="page"{% endif %}>Thuật ngữ</a>
-      <a href="{{ base }}/hoc-tap/" {% if nav == 'learning' %}aria-current="page"{% endif %}>Học tập của tôi</a>
+      <a href="{{ base }}/lo-trinh/" {% if nav == 'paths' %}aria-current="page"{% endif %}>Lộ trình</a>
+      <a href="{{ base }}/nghe-nghiep/" {% if nav == 'careers' %}aria-current="page"{% endif %}>Nghề nghiệp</a>
+      <a href="{{ base }}/khoa-hoc/" {% if nav == 'courses' %}aria-current="page"{% endif %}>Khoá học</a>
+      <a href="{{ base }}/truc-tiep/" {% if nav == 'live' %}aria-current="page"{% endif %}>Trực tiếp</a>
+      <a href="{{ site.internship_url }}">Thực tập số</a>
     </nav>
     <div class="auth" data-show="guest">
       <a class="btn btn-outline btn-sm" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a>
@@ -59,11 +62,17 @@
 <footer class="site-footer">
   <div class="wrap footer-row">
     <img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33">
+    <nav aria-label="Chủ đề" class="footer-nav">
+      {% for tp in topics %}<a href="{{ tp.url }}">{{ tp.title }}</a>{% endfor %}
+    </nav>
     <nav aria-label="Liên kết cuối trang" class="footer-nav">
-      <a href="{{ base }}/#khoa-hoc">Khoá học</a>
+      <a href="{{ base }}/lo-trinh/">Lộ trình</a>
+      <a href="{{ base }}/nghe-nghiep/">Nghề nghiệp</a>
+      <a href="{{ base }}/khoa-hoc/">Khoá học</a>
       <a href="{{ base }}/thuat-ngu/">Thuật ngữ</a>
       <a href="{{ base }}/huy-hieu/">Huy hiệu</a>
       <a href="{{ base }}/quyen-loi/">Quyền lợi tài khoản</a>
+      <a href="{{ site.library_url }}">Kiến thức thị trường trên dsc.com.vn</a>
     </nav>
     <p class="disclaimer">{{ site.disclaimer }}</p>
   </div>

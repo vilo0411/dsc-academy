@@ -1,6 +1,8 @@
 ---
 title: "Kinh tế thế giới tác động đến Việt Nam: Fed, USD, giá hàng hoá"
 slug: kinh-te-the-gioi-va-viet-nam
+group: kinh-te-the-gioi
+keyword: kinh tế thế giới tác động việt nam
 order: 11
 minutes: 11
 tier: ekyc

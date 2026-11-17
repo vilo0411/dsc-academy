@@ -1,0 +1,28 @@
+# Chủ đề (topic). Bài học có URL /<chu-de>/<nhom>/<bai>/ — GIỮ ổn định vì đang có traffic.
+# Trang /<chu-de>/ là hub: bài học theo nhóm + khoá học + lộ trình liên quan.
+# Trang /<chu-de>/<nhom>/ liệt kê bài trong nhóm.
+- slug: kinh-te-vi-mo
+  title: Kinh tế vĩ mô
+  desc: GDP, lạm phát, lãi suất, tỷ giá, chính sách tiền tệ và tài khoá, đọc hiểu để ra quyết định đầu tư.
+  groups:
+    - {slug: tong-quan, title: Tổng quan}
+    - {slug: chi-tieu-kinh-te, title: Chỉ tiêu kinh tế}
+    - {slug: chinh-sach-tien-te, title: Chính sách tiền tệ}
+    - {slug: chinh-sach-tai-khoa, title: Chính sách tài khoá}
+    - {slug: kinh-te-the-gioi, title: Kinh tế thế giới}
+- slug: dau-tu
+  title: Đầu tư chứng khoán
+  desc: Thị trường vận hành thế nào, phân tích cơ bản, phân tích kỹ thuật và quản trị rủi ro.
+  groups: []
+- slug: ngan-hang
+  title: Ngân hàng
+  desc: Hiểu ngành ngân hàng, đọc báo cáo tài chính ngân hàng và sản phẩm ngân hàng.
+  groups: []
+- slug: tai-chinh-ca-nhan
+  title: Tài chính cá nhân
+  desc: Quản lý chi tiêu, quỹ dự phòng, tiết kiệm và mục tiêu tài chính gia đình.
+  groups: []
+- slug: excel
+  title: Excel cho dân tài chính
+  desc: Hàm, Pivot, dashboard và mô hình tài chính trên Excel cho nhân sự ngân hàng, chứng khoán, văn phòng.
+  groups: []

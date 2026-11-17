@@ -1,0 +1,9 @@
+<a class="trainer-card" href="{{ tr.url }}">
+  <span class="avatar avatar-lg" aria-hidden="true">{{ tr.name[:1] }}</span>
+  <span>
+    <span class="trainer-name">{{ tr.name }}</span>
+    <span class="xsmall muted strong">{{ tr.role }}</span>
+    <span class="small trainer-bio">{{ tr.bio }}</span>
+    <span class="xsmall">{% for s in tr.sessions if s.kind == 'trainer' %}{{ s.day }} {{ s.time }}: {{ s.title }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+  </span>
+</a>

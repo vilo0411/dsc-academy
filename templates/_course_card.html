@@ -1,0 +1,21 @@
+{% set attrs %}data-facet-item data-price="{{ 'paid' if m.paid else 'free' }}" data-level="{{ m.level }}" data-topic="{{ m.topics | join(' ') }}"{% endset %}
+{% if m.live %}
+<a class="module-card is-live" href="{{ m.url }}" {{ attrs }}>
+  <span class="module-top"><span class="module-num">{{ m.num }}</span>
+    {% if m.paid %}<span class="tag tag-dark">{{ m.price | vnd }}</span>{% else %}<span class="tag tag-outline">Miễn phí</span>{% endif %}
+  </span>
+  <span class="module-title">{{ m.title }}</span>
+  <span class="module-desc">{{ m.desc }}</span>
+  <span class="module-meta">
+    {% if m.articles %}{{ m.articles | length }} bài học · {% endif %}{{ level_label[m.level] }}
+    {% if m.articles and not m.paid %} · <span data-module-progress="{{ m.slug }}" data-total="{{ m.articles | length }}"></span>{% endif %}
+  </span>
+</a>
+{% else %}
+<div class="module-card is-soon" {{ attrs }}>
+  <span class="module-top"><span class="module-num">{{ m.num }}</span><span class="tag tag-outline">Sắp ra mắt</span></span>
+  <span class="module-title">{{ m.title }}</span>
+  <span class="module-desc">{{ m.desc }}</span>
+  <span class="module-meta">Miễn phí · {{ level_label[m.level] }}</span>
+</div>
+{% endif %}

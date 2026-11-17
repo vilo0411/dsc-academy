@@ -1,13 +1,20 @@
-# Danh sách khoá học. Khoá có thư mục content/khoa-hoc/<slug>/ sẽ được tạo trang;
-# khoá chưa có nội dung hiển thị "Sắp ra mắt". `map` = phân tầng dự kiến (f/a/e).
+# Danh sách khoá học.
+# - Khoá miễn phí: có thư mục content/khoa-hoc/<slug>/ thì được tạo trang; chưa có hiển thị "Sắp ra mắt".
+#   `map` = phân tầng dự kiến (f/a/e).
+# - `topic`: chủ đề chính, quyết định URL bài học /<topic>/<group>/<bai>/ (xem chu-de.yaml).
+#   `topics`: các hub chủ đề khác cũng liệt kê khoá này (quan hệ nhiều–nhiều).
+# - Khoá trả phí: `price` > 0. Trang giới thiệu /khoa-hoc/<slug>/ được index; bài học riêng của khoá
+#   (nếu có thư mục) tự gắn noindex và không vào sitemap.
 - order: 1
   slug: nhap-mon-chung-khoan
+  topic: dau-tu
   title: Nhập môn thị trường chứng khoán
   desc: Thị trường vận hành thế nào, các chủ thể tham gia, mở tài khoản và đặt lệnh đầu tiên.
   level: basic
   map: ffffffffff
 - order: 2
   slug: kinh-te-vi-mo
+  topic: kinh-te-vi-mo
   title: Kinh tế vĩ mô cho nhà đầu tư
   desc: GDP, lạm phát, lãi suất, tỷ giá và cách các chỉ số này tác động đến thị trường chứng khoán.
   intro: Thị trường chứng khoán phản ánh sức khoẻ nền kinh tế. Khoá học này giúp bạn đọc hiểu các chỉ số vĩ mô quan trọng và biết chúng ảnh hưởng thế nào đến từng nhóm ngành, từng quyết định đầu tư.
@@ -19,43 +26,100 @@
     - Đánh giá ảnh hưởng của Fed, đồng USD và giá hàng hoá thế giới lên thị trường Việt Nam.
 - order: 3
   slug: phan-tich-co-ban
+  topic: dau-tu
   title: Phân tích cơ bản
   desc: Đọc báo cáo tài chính, tính các chỉ số và định giá doanh nghiệp.
   level: mid
   map: ffffaaaaaa
 - order: 4
   slug: phan-tich-ky-thuat
+  topic: dau-tu
   title: Phân tích kỹ thuật
   desc: Biểu đồ, mô hình giá, chỉ báo và cách xác định điểm mua bán.
   level: mid
   map: ffffaaaaaa
 - order: 5
   slug: quan-tri-rui-ro
+  topic: dau-tu
   title: Quản trị rủi ro và tâm lý giao dịch
   desc: Quản lý vốn, cắt lỗ và giữ kỷ luật khi thị trường biến động.
   level: mid
   map: ffaaaaaaaa
 - order: 6
   slug: trai-phieu
+  topic: dau-tu
   title: Trái phiếu
   desc: Lợi suất, kỳ hạn, xếp hạng tín nhiệm và rủi ro khi đầu tư trái phiếu.
   level: mid
   map: ffffffaaaa
 - order: 7
   slug: quy-dau-tu-etf
+  topic: dau-tu
   title: Quỹ đầu tư và ETF
   desc: Chọn quỹ, đọc bản cáo bạch và xây danh mục dài hạn.
   level: basic
   map: ffffffffaa
 - order: 8
   slug: chung-khoan-phai-sinh
+  topic: dau-tu
   title: Chứng khoán phái sinh
   desc: Hợp đồng tương lai chỉ số, ký quỹ, đòn bẩy và phòng hộ.
   level: adv
   map: ffeeeeeeee
 - order: 9
   slug: chung-quyen
+  topic: dau-tu
   title: Chứng quyền có bảo đảm
   desc: Cơ chế, định giá và chiến lược giao dịch chứng quyền.
   level: adv
   map: ffeeeeeeee
+
+# ---- Khoá trả phí đang bán trên taichinhso (giá lấy từ trang hiện tại 17/11/2026, cần xác nhận
+# giá bán và giá gốc) ----
+- order: 10
+  slug: nha-phan-tich
+  topic: dau-tu
+  topics: [dau-tu, ngan-hang]
+  title: Nhà phân tích
+  desc: Khoá thực chiến cho người muốn làm chuyên viên phân tích, đọc báo cáo tài chính, định giá và viết luận điểm đầu tư.
+  level: mid
+  price: 1500000
+  price_old: 3000000
+  audience: [Sinh viên tài chính, Người muốn làm chuyên viên phân tích]
+  format: Video, bài tập case thật, chữa bài cùng chuyên viên BP Phân tích DSC
+  register_url: "#"
+- order: 11
+  slug: nha-tu-van
+  topic: dau-tu
+  title: Nhà tư vấn
+  desc: Khoá thực chiến cho người muốn làm tư vấn, môi giới chứng khoán, từ hiểu sản phẩm đến chăm sóc khách hàng.
+  level: mid
+  price: 1500000
+  price_old: 3000000
+  audience: [Sinh viên, Người muốn làm môi giới và tư vấn chứng khoán]
+  format: Video, tình huống tư vấn, thực hành cùng Trainer
+  register_url: "#"
+- order: 12
+  slug: excel-ung-dung-nhan-su
+  topic: excel
+  title: Excel ứng dụng cho nhân sự
+  desc: Hàm, xử lý dữ liệu, Pivot và báo cáo trên Excel cho nhân sự văn phòng khối tài chính.
+  level: basic
+  price: 500000
+  price_old: 3000000
+  audience: [Nhân sự văn phòng, Sinh viên]
+  format: Video, file thực hành
+  register_url: "#"
+- order: 13
+  slug: excel-dashboard-ngan-hang
+  topic: excel
+  topics: [excel, ngan-hang]
+  title: Excel dashboard ngân hàng
+  desc: Dựng dashboard theo dõi chỉ tiêu ngân hàng trên Excel, từ dữ liệu thô đến báo cáo quản trị.
+  level: mid
+  price: 500000
+  price_old: 3000000
+  audience: [Nhân sự ngân hàng]
+  format: Video, file thực hành theo dữ liệu ngân hàng
+  register_url: "#"
+

@@ -1,6 +1,8 @@
 ---
 title: Cung tiền và tăng trưởng tín dụng
 slug: cung-tien-va-tin-dung
+group: chinh-sach-tien-te
+keyword: cung tiền và tăng trưởng tín dụng
 order: 5
 minutes: 8
 tier: free

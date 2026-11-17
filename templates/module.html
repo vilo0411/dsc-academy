@@ -6,7 +6,7 @@
 <section class="module-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
-      <a href="{{ base }}/">Academy</a><span aria-hidden="true">/</span><a href="{{ base }}/#khoa-hoc">Khoá học</a><span aria-hidden="true">/</span><span>{{ mod.title }}</span>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/khoa-hoc/">Khoá học</a><span aria-hidden="true">/</span><span>{{ mod.title }}</span>
     </nav>
     <div class="module-hero-row">
       <div class="module-hero-copy">
@@ -64,6 +64,14 @@
       </div>
       <p class="small" data-show="guest"><a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu tiến độ và tính hoàn thành bài viết.</p>
     </section>
+    {% if in_paths %}
+    <section class="card">
+      <h2 class="h4">Nằm trong lộ trình</h2>
+      <ul class="link-list">
+        {% for p in in_paths %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% for b in badges if b.rule.module == mod.slug %}
     <section class="card badge-card" data-module-badge="{{ b.id }}">
       <img class="badge-art" src="{{ b.img }}" alt="" width="72" height="72">

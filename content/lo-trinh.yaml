@@ -1,0 +1,157 @@
+# Lộ trình học: trả lời "học gì, theo thứ tự nào" để đạt một mục tiêu.
+# Bản đồ nghề (nghe-nghiep.yaml) đứng trên và trỏ xuống các lộ trình này.
+#
+# branch: dau-tu (cho bản thân) | nghe-nghiep (cho công việc)
+# kind:   muc-tieu (theo mục tiêu) | ky-nang (theo kỹ năng)
+# Mỗi chặng (stages) gồm các mục (items), mỗi mục là MỘT trong các dạng:
+#   {lesson: <khoa>/<bai>}   một bài học, tính vào tiến độ lộ trình
+#   {course: <khoa>}         cả khoá học (bài của khoá miễn phí tính vào tiến độ)
+#   {exam: <khoa>}           bài thi cuối khoá
+#   {live: <trainer>, text}  buổi live của Trainer
+#   {text: ..., url: ...}    mục khác (khảo sát, công cụ…); url có thể bỏ trống
+# cta: nút cuối lộ trình. url bắt đầu bằng "/" là trang trong site; "open_account" = link mở tài khoản.
+- slug: doc-hieu-vi-mo
+  branch: dau-tu
+  kind: ky-nang
+  title: Đọc hiểu vĩ mô để đầu tư
+  goal: Tự đọc được số liệu GDP, CPI, lãi suất, tỷ giá và biết chúng tác động tới nhóm ngành nào trong danh mục.
+  level: basic
+  stages:
+    - title: Nền tảng
+      desc: Vĩ mô là gì, đo tăng trưởng và lạm phát.
+      items:
+        - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
+        - {lesson: kinh-te-vi-mo/gdp-va-chu-ky-kinh-te}
+        - {lesson: kinh-te-vi-mo/lam-phat-va-cpi}
+    - title: Tiền tệ và lãi suất
+      desc: NHNN điều hành lãi suất, cung tiền, tỷ giá thế nào và cổ phiếu phản ứng ra sao.
+      items:
+        - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+        - {lesson: kinh-te-vi-mo/cung-tien-va-tin-dung}
+        - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
+        - {lesson: kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong}
+    - title: Đối ngoại và tài khoá
+      desc: Dòng vốn ngoại, cán cân thương mại, đầu tư công và tác động từ kinh tế thế giới.
+      items:
+        - {lesson: kinh-te-vi-mo/can-can-thuong-mai-fdi}
+        - {lesson: kinh-te-vi-mo/chinh-sach-tai-khoa}
+        - {lesson: kinh-te-vi-mo/kinh-te-the-gioi-va-viet-nam}
+    - title: Ứng dụng
+      desc: Đọc chỉ báo sớm, theo dõi lịch kinh tế và làm bài thi lấy chứng nhận.
+      items:
+        - {lesson: kinh-te-vi-mo/pmi-va-chi-bao-som}
+        - {lesson: kinh-te-vi-mo/doc-lich-kinh-te}
+        - {exam: kinh-te-vi-mo}
+        - {live: hieu, text: "Live thứ Năm: Kịch bản theo báo cáo cùng Hiếu"}
+  cta: {label: Mở tài khoản để lưu tiến độ và nhận chứng nhận, url: open_account}
+
+- slug: bat-dau-dau-tu
+  branch: dau-tu
+  kind: muc-tieu
+  title: Bắt đầu đầu tư từ con số 0
+  goal: Hiểu thị trường, mở tài khoản và đặt lệnh đầu tiên một cách an toàn, với số tiền phù hợp.
+  level: basic
+  stages:
+    - title: Hiểu trước khi xuống tiền
+      items:
+        - {course: nhap-mon-chung-khoan}
+        - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
+        - {text: "Khảo sát: Bạn đã sẵn sàng đầu tư chưa?"}
+    - title: Chọn kênh phù hợp
+      items:
+        - {course: quy-dau-tu-etf}
+        - {course: quan-tri-rui-ro}
+  cta: {label: Mở tài khoản DSC, url: open_account}
+
+- slug: tu-chon-co-phieu
+  branch: dau-tu
+  kind: muc-tieu
+  title: Tự chọn cổ phiếu tốt
+  goal: Tự phân tích một doanh nghiệp, đọc báo cáo của BP Phân tích và lập checklist chọn mã của riêng mình.
+  level: mid
+  stages:
+    - title: Bối cảnh vĩ mô
+      items:
+        - {course: kinh-te-vi-mo}
+    - title: Phân tích doanh nghiệp
+      items:
+        - {course: phan-tich-co-ban}
+        - {text: "Khảo sát: Checklist chọn cổ phiếu"}
+        - {live: hieu, text: "Live thứ Ba: Đọc vị doanh nghiệp cùng Hiếu"}
+    - title: Bảo vệ danh mục
+      items:
+        - {course: quan-tri-rui-ro}
+  cta: {label: Mở tài khoản DSC, url: open_account}
+
+- slug: giao-dich-co-ke-hoach
+  branch: dau-tu
+  kind: muc-tieu
+  title: Giao dịch có kế hoạch
+  goal: Đọc xu hướng, xác định điểm vào, điểm cắt lỗ và giữ kỷ luật bằng kế hoạch giao dịch viết ra giấy.
+  level: mid
+  stages:
+    - title: Đọc biểu đồ
+      items:
+        - {course: phan-tich-ky-thuat}
+        - {live: tu, text: "Live thứ Hai: Xu hướng, hỗ trợ, kháng cự cùng Tú"}
+    - title: Quản trị rủi ro
+      items:
+        - {course: quan-tri-rui-ro}
+        - {text: "Công cụ: Máy tính khối lượng vị thế và cắt lỗ"}
+    - title: Luyện tập
+      items:
+        - {live: tu, text: "Live thứ Tư: Chữa bài Playback cùng Tú"}
+  cta: {label: Mở tài khoản để luyện Playback trên DSC One, url: open_account}
+
+- slug: excel-tai-chinh
+  branch: nghe-nghiep
+  kind: ky-nang
+  title: Excel cho dân tài chính
+  goal: Dùng thành thạo hàm, Pivot và dựng dashboard báo cáo cho công việc ở ngân hàng, chứng khoán, văn phòng.
+  level: basic
+  stages:
+    - title: Nền tảng
+      items:
+        - {course: excel-ung-dung-nhan-su}
+    - title: Báo cáo quản trị
+      items:
+        - {course: excel-dashboard-ngan-hang}
+  cta: {label: Xem các khoá Excel, url: /excel/}
+
+- slug: phan-tich-doanh-nghiep
+  branch: nghe-nghiep
+  kind: ky-nang
+  title: Phân tích doanh nghiệp chuyên nghiệp
+  goal: Đủ kỹ năng viết một báo cáo phân tích doanh nghiệp hoàn chỉnh, từ đọc báo cáo tài chính đến định giá.
+  level: mid
+  stages:
+    - title: Nền tảng (miễn phí)
+      items:
+        - {course: kinh-te-vi-mo}
+        - {course: phan-tich-co-ban}
+    - title: Công cụ
+      items:
+        - {course: excel-ung-dung-nhan-su}
+    - title: Thực chiến
+      items:
+        - {course: nha-phan-tich}
+        - {live: hieu, text: "Live thứ Ba: Đọc báo cáo phân tích cùng Hiếu"}
+  cta: {label: Đăng ký Thực tập số, url: internship}
+
+- slug: tu-van-dau-tu
+  branch: nghe-nghiep
+  kind: ky-nang
+  title: Tư vấn đầu tư chứng khoán
+  goal: Hiểu sản phẩm, đánh giá khẩu vị rủi ro của khách và tư vấn đúng quy định.
+  level: mid
+  stages:
+    - title: Nền tảng (miễn phí)
+      items:
+        - {course: nhap-mon-chung-khoan}
+        - {course: kinh-te-vi-mo}
+        - {course: quan-tri-rui-ro}
+    - title: Thực chiến
+      items:
+        - {course: nha-tu-van}
+        - {text: "Khảo sát: Bạn có hợp làm tư vấn đầu tư?"}
+  cta: {label: Đăng ký Thực tập số, url: internship}

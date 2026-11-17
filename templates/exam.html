@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% set nav = 'courses' %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block body_attrs %}data-module="{{ mod.slug }}" data-page="exam"{% endblock %}
 {% block main %}
 <script type="application/json" id="exam-data">{{ {
@@ -10,7 +9,7 @@
 } | json | safe }}</script>
 
 <section class="exam-intro wrap" data-exam-intro>
-  <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Academy</a><span aria-hidden="true">/</span><a href="{{ mod.url }}">{{ mod.title }}</a></nav>
+  <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ mod.url }}">{{ mod.title }}</a></nav>
   <h1>Bài thi cuối khoá: {{ mod.title }}</h1>
   <dl class="stats">
     <div><dt>Số câu</dt><dd>{{ exam.questions | length }}</dd></div>
@@ -84,7 +83,7 @@
       <div class="certificate" data-cert hidden>
         <div class="cert-bands" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <div class="cert-body">
-          <div class="space-between"><img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33"><span class="xsmall strong caps">DSC Academy</span></div>
+          <div class="space-between"><img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33"><span class="xsmall strong caps">DSC Tài Chính Số</span></div>
           <div>
             <p class="eyebrow">Chứng nhận hoàn thành</p>
             <p class="cert-name" data-cert-name>NGUYỄN VĂN A</p>
@@ -104,7 +103,7 @@
       </div>
       <div class="card card-lock" data-cert-locked hidden>
         <h2 class="h4">Chứng chỉ dành cho khách hàng đã eKYC</h2>
-        <p class="small">Bạn đã đạt bài thi. Hoàn tất mở tài khoản và eKYC để nhận chứng chỉ DSC Academy.</p>
+        <p class="small">Bạn đã đạt bài thi. Hoàn tất mở tài khoản và eKYC để nhận chứng chỉ DSC Tài Chính Số.</p>
         <a class="btn btn-primary" href="{{ base }}/quyen-loi/#mo-tai-khoan">Mở tài khoản / eKYC</a>
       </div>
       <div class="card" data-fail hidden>
@@ -118,7 +117,7 @@
         <h2 class="h4">Kết quả theo chủ đề</h2>
         <ul class="topic-list" data-topics></ul>
       </section>
-      <a class="card card-lime link-card" href="{{ base }}/#khoa-hoc"><span class="small">Tiếp theo</span><span class="h4">Khám phá các khoá học khác</span></a>
+      <a class="card card-lime link-card" href="{{ base }}/khoa-hoc/"><span class="small">Tiếp theo</span><span class="h4">Khám phá các khoá học khác</span></a>
     </aside>
   </div>
 </section>

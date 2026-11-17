@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set nav = 'live' %}
+{% block head %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Lịch livestream " ~ site.name,
+  "itemListElement": schedule | map(attribute='title') | list
+} | json | safe }}</script>
+{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Trực tiếp</span></nav>
+    <h1>Trực tiếp cùng Trainer</h1>
+    <p class="lead">Live 16:00 từ thứ Hai đến thứ Năm, sau phiên giao dịch. Mỗi ngày một buổi dạy theo chủ đề và một buổi nhận định thị trường. Gửi câu hỏi, Trainer trả lời trong một ngày làm việc.</p>
+  </div>
+</section>
+<div class="wrap section">
+  <h2 class="h3">Lịch trong tuần</h2>
+  <div class="table-wrap">
+    <table class="matrix schedule">
+      <thead><tr><th scope="col">Ngày</th><th scope="col">Giờ</th><th scope="col">Buổi</th><th scope="col">Trainer</th><th scope="col">Loại</th></tr></thead>
+      <tbody>
+        {% for s in schedule %}
+        <tr>
+          <th scope="row">{{ s.day }}</th><td>{{ s.time }}</td><td>{{ s.title }}</td>
+          <td><a href="{{ s.trainer_obj.url }}">{{ s.trainer_obj.name }}</a></td>
+          <td><span class="tag tag-sm {{ 'tag-dark' if s.kind == 'trainer' else 'tag-outline' }}">{{ 'Dạy theo chủ đề' if s.kind == 'trainer' else 'Thị trường' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="wrap section section-last">
+  <h2 class="h3">Trainer</h2>
+  <div class="trainer-grid">
+    {% for tr in trainers %}{% include "_trainer_card.html" %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

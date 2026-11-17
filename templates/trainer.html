@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set nav = 'live' %}
+{% block head %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": tr.name,
+  "jobTitle": tr.role,
+  "description": tr.bio,
+  "worksFor": {"@type": "Organization", "name": "Công ty Cổ phần Chứng khoán DSC"}
+} | json | safe }}</script>
+{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/truc-tiep/">Trực tiếp</a><span aria-hidden="true">/</span><span>{{ tr.name }}</span></nav>
+    <div class="trainer-hero">
+      <span class="avatar avatar-xl" aria-hidden="true">{{ tr.name[:1] }}</span>
+      <div>
+        <p class="eyebrow">{{ tr.role }}</p>
+        <h1>{{ tr.name }}</h1>
+        <p class="lead">{{ tr.bio }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap two-col">
+  <div class="col-main">
+    <h2 class="h3">Lịch live</h2>
+    <ul class="lesson-list">
+      {% for s in tr.sessions %}
+      <li><span class="strong">{{ s.day }} {{ s.time }} · {{ s.title }}</span><span class="xsmall muted">{{ 'Dạy theo chủ đề' if s.kind == 'trainer' else 'Nhận định thị trường' }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if tr.topics %}
+    <h2 class="h3 mt">Chủ đề hướng dẫn</h2>
+    <ul class="checks">{% for x in tr.topics %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  <aside class="col-side">
+    {% if tr.path_objs %}
+    <section class="card card-mint">
+      <h2 class="h4">Lộ trình đồng hành</h2>
+      <ul class="link-list">{% for p in tr.path_objs %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="card">
+      <h2 class="h4">Nhắc lịch live</h2>
+      <p class="small">Nhận nhắc lịch qua Zalo trước mỗi buổi.</p>
+      <button type="button" class="btn btn-outline btn-block" data-zalo>Nhắc tôi qua Zalo</button>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,6 +1,8 @@
 ---
 title: Chính sách tài khoá và đầu tư công
 slug: chinh-sach-tai-khoa
+group: chinh-sach-tai-khoa
+keyword: chính sách tài khoá và đầu tư công
 order: 8
 minutes: 8
 tier: free

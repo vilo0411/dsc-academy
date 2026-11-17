@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DSC Academy — static site builder.
+"""DSC Tài Chính Số — static site builder.
 
 Reads Markdown articles + YAML data from ./content, renders Jinja templates
 from ./templates, copies ./static, and writes the site to ./dist.
@@ -7,6 +7,7 @@ from ./templates, copies ./static, and writes the site to ./dist.
     python build.py                 # base path /dsc-academy (GitHub Pages)
     BASE_PATH="" python build.py    # build for a domain root
 """
+import csv
 import json
 import os
 import re
@@ -114,7 +115,7 @@ def badge_og_png(badge, path):
     d.rectangle([ox, oy, ox + 120 * s, oy + 120 * s], outline=INK, width=8)
     tx = 600
     d.rectangle([0, H - 16, W, H], fill="#2ad03d")
-    d.text((tx, 150), "HUY HIỆU DSC ACADEMY", font=bold(26), fill="#1d4130")
+    d.text((tx, 150), "HUY HIỆU DSC TÀI CHÍNH SỐ", font=bold(26), fill="#1d4130")
     name, y = badge["name"], 200
     for line in _wrap(d, name, bold(64), W - tx - 64):
         d.text((tx, y), line, font=bold(64), fill=INK)
@@ -123,7 +124,7 @@ def badge_og_png(badge, path):
     for line in _wrap(d, badge["desc"], reg(30), W - tx - 64):
         d.text((tx, y), line, font=reg(30), fill=INK)
         y += 42
-    d.text((tx, H - 90), "Học đầu tư bài bản cùng DSC Academy", font=reg(24), fill="#1d4130")
+    d.text((tx, H - 90), "Học tài chính để làm được việc · DSC Tài Chính Số", font=reg(24), fill="#1d4130")
     im.save(path, optimize=True)
 
 
@@ -204,7 +205,7 @@ def video_cover(a, mod, total, path):
     logo = logo.resize((int(logo.width * 1.6), int(logo.height * 1.6)), Image.LANCZOS)
     im.paste(logo, (72, 64), logo)
     d.line([(72 + logo.width + 18, 66), (72 + logo.width + 18, 64 + logo.height - 2)], fill="#ffffff", width=2)
-    d.text((72 + logo.width + 34, 64 + logo.height / 2), "Academy", font=_cover_font(28, 700), fill="#ffffff", anchor="lm")
+    d.text((72 + logo.width + 34, 64 + logo.height / 2), "Tài Chính Số", font=_cover_font(28, 700), fill="#ffffff", anchor="lm")
     # kicker + title
     d.text((72, 214), f"{mod['title'].upper()} · BÀI {a['num']} / {total:02d}", font=_cover_font(22, 700), fill="#8cffcc")
     tf, y = _cover_font(58, 700), 258
@@ -249,16 +250,47 @@ def render_md(body, glossary_keys, missing):
     return html, toc
 
 
+OWN_HOST = "taichinhso.dsc.com.vn"
+
+
+def load_yaml(name, default=None):
+    f = CONTENT / name
+    return yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else default
+
+
+def load_keyword_map():
+    """Keyword map shared with www.dsc.com.vn (content/keyword-map.csv): keyword -> [(host, url)]."""
+    f = CONTENT / "keyword-map.csv"
+    kmap = {}
+    if f.exists():
+        with f.open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                kmap.setdefault(row["keyword"].strip().lower(), []).append((row["host"].strip(), row["url"].strip()))
+    return kmap
+
+
+def need(value, msg):
+    if not value:
+        raise ValueError(msg)
+    return value
+
+
 def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "static", DIST)
     DIST.mkdir(exist_ok=True)
 
-    site = yaml.safe_load((CONTENT / "site.yaml").read_text(encoding="utf-8"))
-    modules = yaml.safe_load((CONTENT / "modules.yaml").read_text(encoding="utf-8"))
-    glossary = yaml.safe_load((CONTENT / "glossary.yaml").read_text(encoding="utf-8"))
-    badges = yaml.safe_load((CONTENT / "badges.yaml").read_text(encoding="utf-8"))
+    site = load_yaml("site.yaml")
+    modules = load_yaml("modules.yaml")
+    glossary = load_yaml("glossary.yaml")
+    badges = load_yaml("badges.yaml")
+    topics = load_yaml("chu-de.yaml", [])
+    paths = load_yaml("lo-trinh.yaml", [])
+    careers = load_yaml("nghe-nghiep.yaml", [])
+    live = load_yaml("truc-tiep.yaml", {"trainers": [], "schedule": []})
+    kmap = load_keyword_map()
+
     (DIST / "img" / "badges").mkdir(parents=True, exist_ok=True)
     for b in badges:
         b["img"] = f"{BASE}/img/badges/{b['id']}.svg"
@@ -273,6 +305,19 @@ def main():
     glossary.sort(key=lambda g: slugify(g["term"]))
     gkeys = {g["key"] for g in glossary}
     missing = set()
+
+    def link(url):
+        """Resolve a content URL: special names, absolute links, or site-relative paths."""
+        if url == "open_account":
+            return site.get("open_account_url", "#")
+        if url == "internship":
+            return site.get("internship_url", "#")
+        if url and url.startswith("/"):
+            return BASE + url
+        return url or ""
+
+    def vnd(n):
+        return f"{int(n):,}".replace(",", ".") + "đ"
 
     env = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
@@ -291,23 +336,48 @@ def main():
     )
     env.filters["json"] = lambda v: json.dumps(v, ensure_ascii=False).replace("</", "<\\/")
     env.filters["slug"] = slugify
+    env.filters["vnd"] = vnd
+    env.filters["link"] = link
 
     pages = []
 
-    def out(rel, template, **ctx):
+    def out(rel, template, noindex=False, **ctx):
         path = DIST / rel / "index.html" if rel else DIST / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
         ctx.setdefault("canonical", f"{BASE}/{rel}/" if rel else f"{BASE}/")
+        ctx["noindex"] = noindex
         path.write_text(env.get_template(template).render(**ctx), encoding="utf-8")
-        pages.append(ctx["canonical"])
+        if not noindex:
+            pages.append(ctx["canonical"])
+
+    # ---- topics (chu-de.yaml)
+    topic_by = {t["slug"]: t for t in topics}
+    for t in topics:
+        t["url"] = f"{BASE}/{t['slug']}/"
+        t["groups"] = t.get("groups") or []
+        for g in t["groups"]:
+            g["url"] = f"{t['url']}{g['slug']}/"
+            g["lessons"] = []
+        t["courses"] = []
+        t["paths"] = []
 
     # ---- modules & articles
     latest = []
+    lessons = {}          # "<module>/<article>" -> article
+    old_urls = {}         # legacy /khoa-hoc/<module>/<article>/ -> new url (glossary links)
+    keywords = {}         # keyword -> url (must be unique on this site)
     for mod in modules:
         mod["num"] = f"{mod['order']:02d}"
         mod["url"] = f"{BASE}/khoa-hoc/{mod['slug']}/"
+        mod["price"] = mod.get("price") or 0
+        mod["paid"] = mod["price"] > 0
+        mod["topics"] = mod.get("topics") or ([mod["topic"]] if mod.get("topic") else [])
         mod["articles"] = []
         mod["tiers"] = [{"f": "free", "a": "acct", "e": "ekyc"}[c] for c in mod.get("map", "")]
+        topic = topic_by.get(mod.get("topic"))
+        for ts in mod["topics"]:
+            need(ts in topic_by, f"modules.yaml {mod['slug']}: unknown topic '{ts}' (add it to chu-de.yaml)")
+            topic_by[ts]["courses"].append(mod)
         folder = CONTENT / "khoa-hoc" / mod["slug"]
         if not folder.exists():
             continue
@@ -318,10 +388,25 @@ def main():
             a.setdefault("tier", "free")
             a["slug"] = a.get("slug") or slugify(a["title"])
             a["num"] = f"{a['order']:02d}"
-            a["url"] = f"{mod['url']}{a['slug']}/"
+            # Lesson URLs follow the live site: /<topic>/<group>/<lesson>/ (kept stable for SEO).
+            group = None
+            if topic and a.get("group"):
+                group = need(next((g for g in topic["groups"] if g["slug"] == a["group"]), None),
+                             f"{f.name}: group '{a['group']}' not in chu-de.yaml topic '{topic['slug']}'")
+                a["rel"] = f"{topic['slug']}/{group['slug']}/{a['slug']}"
+            else:
+                a["rel"] = f"khoa-hoc/{mod['slug']}/{a['slug']}"
+            a["url"] = f"{BASE}/{a['rel']}/"
+            a["topic"], a["group_obj"] = topic, group
+            a["noindex"] = bool(a.get("noindex")) or mod["paid"]  # private lessons of paid courses
             a["html"] = html
             a["toc"] = toc
             a["module"] = mod
+            kw = str(a.get("keyword") or "").strip().lower()
+            if kw:
+                need(kw not in keywords, f"{f.name}: keyword '{kw}' already used by {keywords.get(kw)} (one keyword = one URL)")
+                keywords[kw] = a["url"]
+                a["keyword"] = kw
             vfile = ROOT / "static" / "video" / mod["slug"] / (a.get("video") or f"{a['slug']}.mp4")
             if vfile.exists():
                 rel = vfile.relative_to(ROOT / "static").as_posix()
@@ -335,6 +420,10 @@ def main():
                 q["id"] = f"q{i + 1}"
                 check_question(q, f"{f.name} quiz {i + 1}")
             mod["articles"].append(a)
+            lessons[f"{mod['slug']}/{a['slug']}"] = a
+            old_urls[f"/khoa-hoc/{mod['slug']}/{a['slug']}/"] = a["url"]
+            if group:
+                group["lessons"].append(a)
         mod["articles"].sort(key=lambda a: a["order"])
         covers = DIST / "img" / "video-covers" / mod["slug"]
         for a in mod["articles"]:
@@ -349,42 +438,206 @@ def main():
             mod["exam_url"] = f"{mod['url']}bai-thi/"
             for i, q in enumerate(mod["exam"]["questions"]):
                 check_question(q, f"exam {mod['slug']} q{i + 1}")
+    mod_by = {m["slug"]: m for m in modules}
+    for m in modules:
+        # a course page exists when it has lessons, or when it is a paid course (landing page from YAML)
+        m["live"] = bool(m["articles"]) or m["paid"]
+    for t in topics:
+        for g in t["groups"]:
+            g["lessons"].sort(key=lambda a: (a["module"]["order"], a["order"]))
+
+    # keyword overlap with other DSC hosts (shared keyword map): warn, it is handled editorially
+    overlaps = []
+    for kw, url in keywords.items():
+        for host, other in kmap.get(kw, []):
+            if host != OWN_HOST:
+                overlaps.append(f"  '{kw}': {url} <-> {other}")
+
+    # glossary entries written against legacy course URLs
+    for g in glossary:
+        if g.get("lesson") and g["lesson"].get("url") in old_urls:
+            g["lesson"]["url"] = old_urls[g["lesson"]["url"]][len(BASE):]
+
+    # ---- trainers & learning paths (truc-tiep.yaml, lo-trinh.yaml)
+    trainer_by = {t["slug"]: t for t in live.get("trainers", [])}
+    for tr in trainer_by.values():
+        tr["url"] = f"{BASE}/truc-tiep/trainer/{tr['slug']}/"
+    path_by = {p["slug"]: p for p in paths}
+
+    def resolve_item(it, where):
+        if "lesson" in it:
+            a = need(lessons.get(it["lesson"]), f"{where}: unknown lesson '{it['lesson']}'")
+            return {"type": "lesson", "title": a["title"], "url": a["url"], "minutes": a.get("minutes", 0),
+                    "meta": f"Bài học · ~{a.get('minutes', 0)} phút", "lkeys": [it["lesson"]]}
+        if "course" in it:
+            m = need(mod_by.get(it["course"]), f"{where}: unknown course '{it['course']}'")
+            if m["paid"]:
+                meta = f"Khoá trả phí · {vnd(m['price'])}"
+            elif m["articles"]:
+                meta = f"Khoá miễn phí · {len(m['articles'])} bài"
+            else:
+                meta = "Khoá miễn phí · Sắp ra mắt"
+            keys = [] if m["paid"] else [f"{m['slug']}/{a['slug']}" for a in m["articles"]]
+            return {"type": "course", "slug": m["slug"], "title": m["title"], "url": m["url"] if m["live"] else None,
+                    "minutes": 0 if m["paid"] else m.get("minutes", 0), "meta": meta, "lkeys": keys,
+                    "paid": m["paid"], "soon": not m["live"]}
+        if "exam" in it:
+            m = need(mod_by.get(it["exam"]), f"{where}: unknown course '{it['exam']}'")
+            need(m.get("exam"), f"{where}: course '{it['exam']}' has no exam")
+            return {"type": "exam", "title": f"Bài thi: {m['title']}", "url": m["exam_url"], "minutes": m["exam"].get("minutes", 0),
+                    "meta": f"{len(m['exam']['questions'])} câu · chứng nhận", "lkeys": []}
+        if "live" in it:
+            tr = need(trainer_by.get(it["live"]), f"{where}: unknown trainer '{it['live']}'")
+            return {"type": "live", "title": it.get("text") or f"Live cùng {tr['name']}", "url": tr["url"],
+                    "minutes": 0, "meta": f"Livestream · {tr['name']}", "lkeys": []}
+        need(it.get("text"), f"{where}: item needs lesson/course/exam/live/text")
+        return {"type": "text", "title": it["text"], "url": link(it.get("url")) or None, "minutes": 0,
+                "meta": it.get("meta", "Khảo sát, công cụ"), "lkeys": []}
+
+    for p in paths:
+        p["url"] = f"{BASE}/lo-trinh/{p['slug']}/"
+        p["lkeys"], p["course_slugs"], minutes = [], [], 0
+        for si, st in enumerate(p["stages"], 1):
+            st["num"] = si
+            st["entries"] = [resolve_item(it, f"lo-trinh {p['slug']} stage {si}") for it in st.pop("items")]
+            for it in st["entries"]:
+                minutes += it["minutes"]
+                for k in it["lkeys"]:
+                    if k not in p["lkeys"]:
+                        p["lkeys"].append(k)
+                if it["type"] == "course":
+                    p["course_slugs"].append(it["slug"])
+        p["minutes"] = minutes
+        p["cta_url"] = link((p.get("cta") or {}).get("url"))
+        p["careers"] = []
+        p["mods"] = sorted({k.split("/")[0] for k in p["lkeys"]} | set(p["course_slugs"]))
+        for t in topics:
+            if any(m["slug"] in p["mods"] for m in t["courses"]):
+                t["paths"].append(p)
+
+    # context bar on a lesson: first path that lists it directly, else the first that includes it via a course
+    lesson_path = {}
+    for direct in (True, False):
+        for p in paths:
+            for st in p["stages"]:
+                for it in st["entries"]:
+                    if (it["type"] == "lesson") != direct:
+                        continue
+                    for k in it["lkeys"]:
+                        lesson_path.setdefault(k, {"path": p, "stage": st["num"], "pos": p["lkeys"].index(k) + 1})
+
+    # ---- careers (nghe-nghiep.yaml)
+    def resolve_link(lk, where):
+        if not lk:
+            return None
+        if "path" in lk:
+            p = need(path_by.get(lk["path"]), f"{where}: unknown path '{lk['path']}'")
+            return {"url": p["url"], "label": f"Lộ trình: {p['title']}"}
+        if "course" in lk:
+            m = need(mod_by.get(lk["course"]), f"{where}: unknown course '{lk['course']}'")
+            return {"url": m["url"] if m["live"] else None, "label": f"Khoá: {m['title']}" + ("" if m["live"] else " (sắp ra mắt)")}
+        if "lesson" in lk:
+            a = need(lessons.get(lk["lesson"]), f"{where}: unknown lesson '{lk['lesson']}'")
+            return {"url": a["url"], "label": f"Bài: {a['title']}"}
+        if "topic" in lk:
+            t = need(topic_by.get(lk["topic"]), f"{where}: unknown topic '{lk['topic']}'")
+            return {"url": t["url"], "label": f"Chủ đề: {t['title']}"}
+        raise ValueError(f"{where}: bad link {lk}")
+
+    for c in careers:
+        c["url"] = f"{BASE}/nghe-nghiep/{c['slug']}/"
+        n = len(c["ladder"])
+        for s in c["skills"]:
+            need(len(s["levels"]) == n, f"nghe-nghiep {c['slug']}: skill '{s['name']}' needs {n} levels (one per ladder step)")
+            s["link_obj"] = resolve_link(s.get("link"), f"nghe-nghiep {c['slug']}")
+        c["primary"] = need(path_by.get(c["primary_path"]), f"nghe-nghiep {c['slug']}: unknown primary_path '{c['primary_path']}'")
+        c["extras"] = [need(path_by.get(s), f"nghe-nghiep {c['slug']}: unknown path '{s}'") for s in c.get("extra_paths", [])]
+        c["primary"]["careers"].append(c)
+        c["faq_ld"] = {
+            "@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+                           for f in c.get("faq") or []],
+        } if c.get("faq") else None
+
+    for tr in trainer_by.values():
+        tr["sessions"] = [s for s in live.get("schedule", []) if s["trainer"] == tr["slug"]]
+        tr["path_objs"] = [path_by[s] for s in tr.get("paths", []) if s in path_by]
+    for s in live.get("schedule", []):
+        s["trainer_obj"] = need(trainer_by.get(s["trainer"]), f"truc-tiep.yaml: unknown trainer '{s['trainer']}'")
 
     totals = {m["slug"]: len(m["articles"]) for m in modules}
     for b in badges_public:
         if "module" in b["rule"]:
             b["total"] = totals.get(b["rule"]["module"], 0)
 
+    env.globals.update(topics=topics)
+
+    # ---- pages: courses and lessons
     for mod in modules:
         arts = mod["articles"]
+        in_paths = [p for p in paths if mod["slug"] in p["mods"]]
+        if mod["paid"] and not arts:
+            out(f"khoa-hoc/{mod['slug']}", "course.html", title=mod["title"], description=mod["desc"], mod=mod,
+                in_paths=in_paths, careers=[c for c in careers if c["primary"] in in_paths])
+            continue
         if not arts:
             continue
         lite = [{"slug": a["slug"], "num": a["num"], "title": a["title"], "url": a["url"], "tier": a["tier"]} for a in arts]
-        out(f"khoa-hoc/{mod['slug']}", "module.html", title=mod["title"], description=mod["desc"], mod=mod, lite=lite)
+        out(f"khoa-hoc/{mod['slug']}", "module.html", title=mod["title"], description=mod["desc"], mod=mod, lite=lite,
+            in_paths=in_paths)
         for i, a in enumerate(arts):
             prev_a = arts[i - 1] if i > 0 else None
             next_a = arts[i + 1] if i + 1 < len(arts) else None
             out(
-                f"khoa-hoc/{mod['slug']}/{a['slug']}", "article.html",
+                a["rel"], "article.html", noindex=a["noindex"],
                 title=a["title"], description=a.get("description", ""), mod=mod, a=a,
-                prev=prev_a, next=next_a, lite=lite,
+                prev=prev_a, next=next_a, lite=lite, ctx_path=lesson_path.get(f"{mod['slug']}/{a['slug']}"),
             )
         if mod["exam"]:
-            out(f"khoa-hoc/{mod['slug']}/bai-thi", "exam.html", title=f"Bài thi: {mod['title']}",
+            out(f"khoa-hoc/{mod['slug']}/bai-thi", "exam.html", noindex=True, title=f"Bài thi: {mod['title']}",
                 description=f"Bài thi cuối khoá {mod['title']}", mod=mod, exam=mod["exam"])
         latest.extend(arts)
 
     latest = sorted(latest, key=lambda a: str(a.get("updated", "")), reverse=True)[:4]
 
-    out("", "home.html", title=site["name"], description=site["tagline"], modules=modules, latest=latest)
+    # ---- pages: topic hubs and group pages
+    for t in topics:
+        # a hub without lessons is thin content: keep it for navigation, out of the index
+        has_lessons = any(g["lessons"] for g in t["groups"])
+        out(t["slug"], "topic.html", noindex=not has_lessons, title=t["title"], description=t["desc"], t=t, group=None)
+        for g in t["groups"]:
+            if g["lessons"]:
+                out(f"{t['slug']}/{g['slug']}", "topic.html", title=f"{g['title']} · {t['title']}",
+                    description=f"Các bài học {g['title'].lower()} trong chủ đề {t['title']}.", t=t, group=g)
+
+    # ---- pages: paths, careers, catalog, live
+    out("lo-trinh", "paths.html", title="Lộ trình học",
+        description="Chọn lộ trình theo mục tiêu: đầu tư cho bản thân hoặc kỹ năng cho công việc.", paths=paths)
+    for p in paths:
+        out(f"lo-trinh/{p['slug']}", "path.html", title=p["title"], description=p["goal"], p=p)
+    out("nghe-nghiep", "career-map.html", title="Bản đồ nghề tài chính",
+        description="Các nghề trong ngành tài chính: làm gì, cần kỹ năng gì, học gì để bắt đầu.", careers=careers)
+    for c in careers:
+        out(f"nghe-nghiep/{c['slug']}", "career.html", title=f"Nghề {c['title']}", description=c["summary"], c=c)
+    out("khoa-hoc", "catalog.html", title="Khoá học",
+        description="Khoá học miễn phí và trả phí về đầu tư, ngân hàng, Excel và nghề tài chính.", modules=modules)
+    out("truc-tiep", "live.html", title="Trực tiếp cùng Trainer",
+        description="Lịch livestream 16:00 thứ Hai đến thứ Năm và các Trainer của DSC Tài Chính Số.",
+        trainers=list(trainer_by.values()), schedule=live.get("schedule", []))
+    for tr in trainer_by.values():
+        out(f"truc-tiep/trainer/{tr['slug']}", "trainer.html", title=f"Trainer {tr['name']}", description=tr["bio"], tr=tr)
+
+    out("", "home.html", title=site["name"], description=site["positioning"], modules=modules, latest=latest,
+        paths=paths, careers=careers, trainers=list(trainer_by.values()))
     out("thuat-ngu", "glossary.html", title="Thuật ngữ đầu tư", description="Giải thích các thuật ngữ tài chính, đầu tư.", glossary=glossary)
-    out("dang-nhap", "login.html", title="Đăng nhập", description="Đăng nhập DSC Academy")
-    out("hoc-tap", "learning.html", title="Học tập của tôi", description="Tiến độ học tập", modules=[m for m in modules if m["articles"]])
+    out("dang-nhap", "login.html", noindex=True, title="Đăng nhập", description="Đăng nhập DSC Tài Chính Số")
+    out("hoc-tap", "learning.html", noindex=True, title="Học tập của tôi", description="Tiến độ học tập",
+        modules=[m for m in modules if m["articles"]], paths=paths)
     out("quyen-loi", "access.html", title="Quyền lợi theo tài khoản", description="Nội dung miễn phí và nội dung dành cho khách hàng DSC", modules=modules)
 
     for b in badges:
         out(f"huy-hieu/{b['id']}", "badge.html", title=f"Huy hiệu {b['name']}", description=b["desc"], b=b)
-    out("huy-hieu", "badges.html", title="Huy hiệu", description="Các huy hiệu bạn có thể đạt khi học trên DSC Academy.", all_badges=badges)
+    out("huy-hieu", "badges.html", title="Huy hiệu", description="Các huy hiệu bạn có thể đạt khi học trên DSC Tài Chính Số.", all_badges=badges)
 
     # glossary data for popovers
     (DIST / "data").mkdir(exist_ok=True)
@@ -394,7 +647,8 @@ def main():
     )
 
     # 404, sitemap, robots
-    (DIST / "404.html").write_text(env.get_template("404.html").render(title="Không tìm thấy trang", canonical=f"{BASE}/404.html"), encoding="utf-8")
+    (DIST / "404.html").write_text(env.get_template("404.html").render(
+        title="Không tìm thấy trang", canonical=f"{BASE}/404.html", noindex=True), encoding="utf-8")
     urls = "\n".join(f"  <url><loc>{SITE_URL}{p}</loc></url>" for p in pages)
     (DIST / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
@@ -405,7 +659,10 @@ def main():
 
     if missing:
         print("WARNING: glossary terms not found:", ", ".join(sorted(missing)))
-    print(f"Built {len(pages)} pages → {DIST}")
+    if overlaps:
+        print("WARNING: keywords also targeted on another DSC host (content/keyword-map.csv):")
+        print("\n".join(overlaps))
+    print(f"Built {len(pages)} indexable pages → {DIST}")
 
 
 if __name__ == "__main__":

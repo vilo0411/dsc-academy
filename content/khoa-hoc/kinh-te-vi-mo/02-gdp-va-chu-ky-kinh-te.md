@@ -1,6 +1,8 @@
 ---
 title: GDP và chu kỳ kinh tế
 slug: gdp-va-chu-ky-kinh-te
+group: chi-tieu-kinh-te
+keyword: gdp và chu kỳ kinh tế
 order: 2
 minutes: 9
 tier: free

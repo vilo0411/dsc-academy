@@ -1,6 +1,8 @@
-# DSC Academy
+# DSC Tài Chính Số
 
-Trang đào tạo đầu tư của DSC: các khoá học là chuỗi bài viết ngắn, có quiz cuối bài, bài thi cuối khoá, chứng chỉ, thuật ngữ và phân quyền 3 tầng (Khách / Đã mở tài khoản / Đã eKYC).
+Bản mẫu của **DSC Tài Chính Số** (taichinhso.dsc.com.vn): nền tảng đào tạo tài chính thực chiến của Chứng khoán DSC. Học theo mục tiêu (lộ trình), theo nghề (bản đồ nghề), qua khoá học miễn phí và trả phí, có Trainer live mỗi tuần. Bài học có quiz, bài thi cuối khoá, chứng nhận, thuật ngữ và phân quyền 3 tầng (Khách / Đã mở tài khoản / Đã eKYC).
+
+Phân vai với www.dsc.com.vn: taichinhso dạy **khái niệm, kỹ năng, nghề**; dsc.com.vn giữ **kiến thức ứng dụng vào đầu tư** và báo cáo phân tích. Mỗi từ khoá chỉ thuộc một URL (xem `content/keyword-map.csv`).
 
 Website tĩnh, tự build và deploy lên GitHub Pages mỗi lần đẩy code lên nhánh `main`.
 
@@ -8,10 +10,15 @@ Website tĩnh, tự build và deploy lên GitHub Pages mỗi lần đẩy code l
 
 ```
 content/
-  site.yaml              # tên site, lộ trình, bảng quyền lợi, link mở tài khoản
-  modules.yaml           # danh sách khoá học
+  site.yaml              # tên site, định vị, bảng quyền lợi, link mở tài khoản / Thực tập số
+  chu-de.yaml            # chủ đề và nhóm bài → URL bài học /<chu-de>/<nhom>/<bai>/
+  modules.yaml           # khoá học miễn phí và trả phí (topic, topics, price…)
+  lo-trinh.yaml          # lộ trình học: các chặng, mỗi chặng gồm bài / khoá / bài thi / live
+  nghe-nghiep.yaml       # bản đồ nghề: thang cấp bậc, ma trận kỹ năng, lộ trình chính
+  truc-tiep.yaml         # Trainer và lịch live
+  keyword-map.csv        # keyword map chung với www.dsc.com.vn
   glossary.yaml          # thuật ngữ
-  khoa-hoc/<khoa-hoc>/   # mỗi bài viết là 1 file .md
+  khoa-hoc/<khoa-hoc>/   # mỗi bài học là 1 file .md
   bai-thi/<khoa-hoc>.yaml
 templates/               # giao diện (Jinja)
 static/                  # CSS, JS, ảnh
@@ -26,6 +33,8 @@ Tạo file `content/khoa-hoc/<slug-khoa-hoc>/<số>-<tên>.md`:
 ---
 title: Tên bài viết
 slug: ten-bai-viet
+group: chi-tieu-kinh-te   # nhóm trong chủ đề của khoá (chu-de.yaml) → URL /<chu-de>/<group>/<slug>/
+keyword: từ khoá chính    # mỗi từ khoá chỉ 1 URL; build báo lỗi nếu trùng
 order: 13            # thứ tự trong khoá
 minutes: 8           # thời gian đọc
 tier: free           # free | acct (cần mở tài khoản) | ekyc
@@ -64,7 +73,14 @@ Huy hiệu khai báo trong `content/badges.yaml` (tên, mô tả, điều kiện
 - Điều kiện hỗ trợ: `articles`, `module`, `quiz_first`, `exam_perfect`, `streak`, `terms`, `explore`, `night_owl` (xem chú thích đầu file badges.yaml).
 - Chỉ thưởng cho việc học, không gắn với hành vi giao dịch.
 
-Thêm khoá học mới: thêm mục vào `modules.yaml` và tạo thư mục `content/khoa-hoc/<slug>/`. Khoá chưa có thư mục sẽ hiển thị "Sắp ra mắt".
+Thêm khoá học mới: thêm mục vào `modules.yaml` và tạo thư mục `content/khoa-hoc/<slug>/`. Khoá miễn phí chưa có thư mục sẽ hiển thị "Sắp ra mắt". Khoá trả phí (`price` > 0) có trang giới thiệu tạo từ YAML; bài học riêng của khoá trả phí tự gắn `noindex`.
+
+## Lộ trình, nghề nghiệp, chủ đề
+
+- **Lộ trình** (`lo-trinh.yaml`) trả lời "học gì, theo thứ tự nào". Mỗi chặng liệt kê `{lesson: khoa/bai}`, `{course: khoa}`, `{exam: khoa}`, `{live: trainer, text}` hoặc `{text, url}`. Tiến độ lộ trình tính từ bài đã hoàn thành; bài học hiện thanh "Lộ trình · Chặng · Bài x/n".
+- **Bản đồ nghề** (`nghe-nghiep.yaml`) đứng trên lộ trình: mỗi nghề có thang cấp bậc, ma trận kỹ năng × cấp bậc (mỗi kỹ năng trỏ tới nơi học), 1 lộ trình chính và các lộ trình bổ trợ. Không tự điền thu nhập khi chưa có số liệu kèm nguồn.
+- **Chủ đề** (`chu-de.yaml`) sinh hub `/<chu-de>/` và trang nhóm `/<chu-de>/<nhom>/`. Một khoá thuộc nhiều chủ đề qua `topics`. Hub chưa có bài học được gắn `noindex`.
+- Build cảnh báo khi từ khoá của bài trùng với URL trên host khác trong `keyword-map.csv`.
 
 ## Chạy thử trên máy
 
@@ -74,7 +90,7 @@ python build.py
 cd dist && python -m http.server 8000   # rồi build lại với BASE_PATH="" để xem tại http://localhost:8000
 ```
 
-Build cho tên miền riêng: `BASE_PATH="" SITE_URL="https://academy.dsc.vn" python build.py`.
+Build cho tên miền thật: `BASE_PATH="" SITE_URL="https://taichinhso.dsc.com.vn" python build.py`.
 
 ## Lưu ý về bản demo
 
@@ -84,4 +100,4 @@ GitHub Pages chỉ chạy web tĩnh, nên:
 - **Tiến độ, kết quả quiz, chứng chỉ lưu trong trình duyệt** (localStorage), không đồng bộ giữa thiết bị.
 - Mã QR, link mở tài khoản (`open_account_url` trong `site.yaml`) và biểu đồ dữ liệu đang là bản minh hoạ.
 
-Nội dung DSC Academy chỉ nhằm mục đích giáo dục, không phải khuyến nghị đầu tư.
+Nội dung DSC Tài Chính Số chỉ nhằm mục đích giáo dục, không phải khuyến nghị đầu tư.

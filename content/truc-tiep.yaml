@@ -1,0 +1,26 @@
+# Trainer & lịch livestream (mô hình Schwab Coaching: mỗi Trainer có trang hồ sơ riêng).
+# Lịch theo tờ trình 07/10/2026: mọi buổi live lúc 16:00, thứ Hai đến thứ Năm.
+trainers:
+  - slug: hieu
+    name: Hiếu
+    role: Digital Trainer · Phân tích cơ bản
+    bio: Đọc báo cáo của BP Phân tích DSC cùng nhà đầu tư, chuyển luận điểm thành kịch bản giao dịch có điều kiện rõ ràng.
+    topics: [Đọc vị doanh nghiệp, Đọc báo cáo phân tích, Kịch bản theo báo cáo]
+    paths: [tu-chon-co-phieu, phan-tich-doanh-nghiep]
+  - slug: tu
+    name: Tú
+    role: Digital Trainer · Phân tích kỹ thuật
+    bio: Dạy phân tích kỹ thuật theo lộ trình, luyện trên Playback của DSC One và chữa bài cho học viên mỗi tuần.
+    topics: ["Xu hướng, hỗ trợ, kháng cự", Mô hình nến và chỉ báo, Chữa bài Playback]
+    paths: [giao-dich-co-ke-hoach]
+
+# Buổi live cố định trong tuần. kind: trainer (dạy theo chủ đề) | thi-truong (nhận định thị trường)
+schedule:
+  - {day: Thứ Hai, time: "16:00", trainer: tu, kind: trainer, title: "Xu hướng, hỗ trợ và kháng cự"}
+  - {day: Thứ Hai, time: "16:00", trainer: hieu, kind: thi-truong, title: Live thị trường}
+  - {day: Thứ Ba, time: "16:00", trainer: hieu, kind: trainer, title: Đọc vị doanh nghiệp qua báo cáo}
+  - {day: Thứ Ba, time: "16:00", trainer: tu, kind: thi-truong, title: Live thị trường}
+  - {day: Thứ Tư, time: "16:00", trainer: tu, kind: trainer, title: Chữa bài Playback}
+  - {day: Thứ Tư, time: "16:00", trainer: hieu, kind: thi-truong, title: Live thị trường}
+  - {day: Thứ Năm, time: "16:00", trainer: hieu, kind: trainer, title: Kịch bản theo báo cáo}
+  - {day: Thứ Năm, time: "16:00", trainer: tu, kind: thi-truong, title: Live thị trường}

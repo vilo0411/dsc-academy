@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% set nav = 'learning' %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block body_attrs %}data-page="learning"{% endblock %}
 {% block main %}
 <script type="application/json" id="learning-data">{{ modules | map(attribute='slug') | list | json | safe }}</script>
@@ -38,7 +37,11 @@
     </div>
     <div class="two-col two-col-tight">
       <section class="col-main">
-        <h2 class="list-head h3">Khoá học của tôi</h2>
+        <h2 class="list-head h3">Lộ trình của tôi</h2>
+        <div class="path-grid path-grid-2">
+          {% for p in paths if p.lkeys %}{% include "_path_card.html" %}{% endfor %}
+        </div>
+        <h2 class="list-head h3 mt">Khoá học của tôi</h2>
         <ul class="my-modules" data-my-modules></ul>
       </section>
       <aside class="col-side">

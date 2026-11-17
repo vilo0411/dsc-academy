@@ -1,6 +1,8 @@
 ---
 title: Lạm phát và chỉ số CPI
 slug: lam-phat-va-cpi
+group: chi-tieu-kinh-te
+keyword: lạm phát và cpi
 order: 3
 minutes: 8
 tier: free

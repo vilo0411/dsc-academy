@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set nav = 'courses' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Khoá học</span></nav>
+    <h1>Khoá học</h1>
+    <p class="lead">Khoá miễn phí để học nền tảng, khoá trả phí để học kỹ năng nghề. Một khoá có thể nằm trong nhiều lộ trình và nhiều chủ đề.</p>
+  </div>
+</section>
+<div class="wrap section section-last" data-facets>
+  <div class="facet-bar">
+    <div class="chips" role="group" aria-label="Học phí" data-facet="price">
+      <button type="button" class="chip" aria-pressed="true" data-value="all">Tất cả</button>
+      <button type="button" class="chip" aria-pressed="false" data-value="free">Miễn phí</button>
+      <button type="button" class="chip" aria-pressed="false" data-value="paid">Trả phí</button>
+    </div>
+    <div class="chips" role="group" aria-label="Chủ đề" data-facet="topic">
+      <button type="button" class="chip" aria-pressed="true" data-value="all">Mọi chủ đề</button>
+      {% for tp in topics %}<button type="button" class="chip" aria-pressed="false" data-value="{{ tp.slug }}">{{ tp.title }}</button>{% endfor %}
+    </div>
+    <div class="chips" role="group" aria-label="Trình độ" data-facet="level">
+      <button type="button" class="chip" aria-pressed="true" data-value="all">Mọi trình độ</button>
+      {% for k, v in level_label.items() %}<button type="button" class="chip" aria-pressed="false" data-value="{{ k }}">{{ v }}</button>{% endfor %}
+    </div>
+  </div>
+  <div class="module-grid">
+    {% for m in modules %}
+    {% include "_course_card.html" %}
+    {% endfor %}
+  </div>
+  <p class="muted small" data-facet-empty hidden>Chưa có khoá học phù hợp bộ lọc.</p>
+</div>
+{% endblock %}

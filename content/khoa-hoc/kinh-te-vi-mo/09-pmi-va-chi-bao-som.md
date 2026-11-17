@@ -1,6 +1,8 @@
 ---
 title: PMI và các chỉ báo sớm
 slug: pmi-va-chi-bao-som
+group: chi-tieu-kinh-te
+keyword: pmi và chỉ báo sớm
 order: 9
 minutes: 7
 tier: acct

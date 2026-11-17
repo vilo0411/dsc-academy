@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set nav = 'courses' %}
+{% block head %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": mod.title,
+  "description": mod.desc,
+  "provider": {"@type": "Organization", "name": site.name, "sameAs": "https://www.dsc.com.vn/"},
+  "offers": {"@type": "Offer", "price": mod.price, "priceCurrency": "VND", "category": "Paid"},
+  "inLanguage": "vi"
+} | json | safe }}</script>
+{% endblock %}
+{% block main %}
+<section class="module-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/khoa-hoc/">Khoá học</a><span aria-hidden="true">/</span><span>{{ mod.title }}</span>
+    </nav>
+    <div class="module-hero-row">
+      <div class="module-hero-copy">
+        <span class="big-num">{{ mod.num }}</span>
+        <h1>{{ mod.title }}</h1>
+        <p class="lead">{{ mod.intro or mod.desc }}</p>
+      </div>
+      <div class="module-hero-side">
+        <p class="price">{{ mod.price | vnd }}{% if mod.price_old and mod.price_old > mod.price %} <s class="price-old">{{ mod.price_old | vnd }}</s>{% endif %}</p>
+        <dl class="stats stats-light">
+          <div><dt>Hình thức</dt><dd class="small">{{ mod.format }}</dd></div>
+          <div><dt>Trình độ</dt><dd>{{ level_label[mod.level] }}</dd></div>
+        </dl>
+        <a class="btn btn-primary btn-lg btn-block" href="{{ mod.register_url | link }}">Đăng ký khoá học</a>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap two-col">
+  <div class="col-main">
+    {% if mod.outcomes %}
+    <h2 class="h3">Bạn sẽ học được</h2>
+    <ul class="checks">{% for o in mod.outcomes %}<li>{{ o }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if mod.audience %}
+    <h2 class="h3 mt">Khoá học dành cho</h2>
+    <ul class="checks">{% for o in mod.audience %}<li>{{ o }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if in_paths %}
+    <h2 class="h3 mt">Nằm trong lộ trình</h2>
+    <p class="small">Xem khoá này đứng ở chặng nào và nên học gì trước.</p>
+    <div class="path-grid path-grid-2">
+      {% for p in in_paths %}{% include "_path_card.html" %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <aside class="col-side">
+    {% if careers %}
+    <section class="card card-mint">
+      <h2 class="h4">Dành cho nghề</h2>
+      <ul class="link-list">{% for c in careers %}<li><a href="{{ c.url }}">{{ c.title }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="card">
+      <h2 class="h4">Chủ đề</h2>
+      <ul class="link-list">{% for tp in topics if tp.slug in mod.topics %}<li><a href="{{ tp.url }}">{{ tp.title }}</a></li>{% endfor %}</ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

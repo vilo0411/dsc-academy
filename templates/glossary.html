@@ -2,7 +2,7 @@
 {% set nav = 'glossary' %}
 {% block head %}
 <script type="application/ld+json">{{ {
-  "@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Thuật ngữ đầu tư — DSC Academy",
+  "@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Thuật ngữ đầu tư — DSC Tài Chính Số",
   "hasDefinedTerm": glossary | map(attribute='term') | list
 } | json | safe }}</script>
 {% endblock %}
