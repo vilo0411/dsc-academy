@@ -4,31 +4,25 @@
 <section class="page-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Khoá học</span></nav>
-    <h1>Khoá học</h1>
-    <p class="lead">Khoá miễn phí để học nền tảng, khoá trả phí để học kỹ năng nghề. Một khoá có thể nằm trong nhiều lộ trình và nhiều chủ đề.</p>
+    <h1>Khoá học chuyên sâu</h1>
+    <p class="lead">Khoá trả phí để học kỹ năng nghề cùng người làm nghề: video, bài tập case thật, chữa bài với chuyên viên DSC. Mỗi khoá là một chặng trong lộ trình nghề tài chính.</p>
   </div>
 </section>
-<div class="wrap section section-last" data-facets>
-  <div class="facet-bar">
-    <div class="chips" role="group" aria-label="Học phí" data-facet="price">
-      <button type="button" class="chip" aria-pressed="true" data-value="all">Tất cả</button>
-      <button type="button" class="chip" aria-pressed="false" data-value="free">Miễn phí</button>
-      <button type="button" class="chip" aria-pressed="false" data-value="paid">Trả phí</button>
-    </div>
-    <div class="chips" role="group" aria-label="Chủ đề" data-facet="topic">
-      <button type="button" class="chip" aria-pressed="true" data-value="all">Mọi chủ đề</button>
-      {% for tp in topics %}<button type="button" class="chip" aria-pressed="false" data-value="{{ tp.slug }}">{{ tp.title }}</button>{% endfor %}
-    </div>
-    <div class="chips" role="group" aria-label="Trình độ" data-facet="level">
-      <button type="button" class="chip" aria-pressed="true" data-value="all">Mọi trình độ</button>
-      {% for k, v in level_label.items() %}<button type="button" class="chip" aria-pressed="false" data-value="{{ k }}">{{ v }}</button>{% endfor %}
-    </div>
-  </div>
+<div class="wrap section-tight">
+  <a class="survey-banner" href="{{ base }}/kien-thuc/">
+    <span class="survey-banner-copy">
+      <span class="eyebrow">Mới bắt đầu?</span>
+      <strong>Đọc Kiến thức miễn phí trước, rồi học khoá chuyên sâu</strong>
+      <span class="small">Kinh tế vĩ mô, tài chính cá nhân, đầu tư chứng khoán, ngân hàng.</span>
+    </span>
+    <span class="btn btn-primary">Xem Kiến thức</span>
+  </a>
+</div>
+<div class="wrap section section-last">
   <div class="module-grid">
     {% for m in modules %}
     {% include "_course_card.html" %}
     {% endfor %}
   </div>
-  <p class="muted small" data-facet-empty hidden>Chưa có khoá học phù hợp bộ lọc.</p>
 </div>
 {% endblock %}

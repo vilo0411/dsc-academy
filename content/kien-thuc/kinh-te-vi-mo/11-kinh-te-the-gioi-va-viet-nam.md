@@ -25,6 +25,28 @@ quiz:
     options: ["Khai thác dầu khí", "Hàng không", "Dịch vụ kỹ thuật dầu khí"]
     answer: 1
     explain: Nhiên liệu là chi phí lớn của hãng hàng không; trong khi nhóm khai thác và dịch vụ dầu khí thường hưởng lợi.
+scenario:
+  who: Trưởng phòng
+  ask: "Giá dầu thế giới vừa tăng mạnh. Em ước tính giúp chi phí của khách hàng doanh nghiệp vận tải bên mình tăng thêm bao nhiêu."
+  rows:
+    - ["Giá dầu Brent đầu quý", "70 USD/thùng"]
+    - ["Giá dầu Brent hiện tại", "84 USD/thùng"]
+    - ["Tổng chi phí hoạt động một năm của doanh nghiệp", "1.000 tỷ đồng"]
+    - ["Tỷ trọng chi phí nhiên liệu", "30%"]
+  note: Số liệu giả định để luyện tập. Giả sử giá nhiên liệu trong nước tăng cùng tỷ lệ với giá dầu thế giới.
+exercises:
+  - q: Giá dầu Brent đã tăng bao nhiêu phần trăm?
+    answer: 20
+    tol: 0.05
+    unit: "%"
+    hint: "Mức tăng = (giá mới ÷ giá cũ − 1) × 100."
+    solution: "(84 ÷ 70 − 1) × 100 = 20%."
+  - q: Chi phí một năm của doanh nghiệp tăng thêm bao nhiêu tỷ đồng?
+    answer: 60
+    tol: 0.1
+    unit: tỷ đồng
+    hint: "Chi phí nhiên liệu = 1.000 × 30%. Phần tăng thêm = chi phí nhiên liệu × mức tăng giá dầu."
+    solution: "1.000 × 30% = 300 tỷ. 300 × 20% = 60 tỷ đồng. Một biến động ở thị trường thế giới đã ăn thẳng vào lợi nhuận của doanh nghiệp trong nước."
 ---
 
 Việt Nam là nền kinh tế mở, xuất khẩu lớn và nhận nhiều vốn ngoại. Vì vậy những gì xảy ra ở Washington, Bắc Kinh hay trên thị trường dầu mỏ đều có thể ảnh hưởng đến danh mục của nhà đầu tư trong nước.

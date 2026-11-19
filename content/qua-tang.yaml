@@ -1,0 +1,45 @@
+# Quà đổi bằng Điểm DSC (trang /doi-qua/).
+# kind: digital | course | physical
+# need: acct (đã mở tài khoản) | ekyc (đã eKYC, bắt buộc với quà hiện vật để có địa chỉ giao và chống lạm dụng)
+# limit: số lần đổi tối đa mỗi tài khoản (bỏ trống = không giới hạn)
+# art: hình minh hoạ (frame, ticket, coupon, sticker, notebook, bottle, pillow, shirt)
+# Bản demo: đổi quà lưu trên trình duyệt; bản chính thức cần server kiểm tra điểm, tồn kho và giao hàng.
+groups:
+  - title: Quà số
+    desc: Nhận ngay trên tài khoản.
+    items:
+      - {id: khung-avatar, name: Khung avatar "Nhà đầu tư chăm học", desc: Khung viền xanh cho ảnh đại diện trên Tài Chính Số và DSC Forum., cost: 100, kind: digital, need: acct, art: frame}
+      - {id: ve-hoi-trainer, name: Vé hỏi ưu tiên Trainer, desc: Câu hỏi của bạn được Trainer trả lời đầu tiên trong buổi live 16:00., cost: 150, kind: digital, need: acct, art: ticket}
+  - title: Ưu đãi khoá học
+    desc: Áp dụng cho khoá trả phí của DSC Tài Chính Số.
+    items:
+      - {id: giam-excel, name: Giảm 20% khoá Excel, desc: Áp dụng cho Excel ứng dụng nhân sự hoặc Excel dashboard ngân hàng., cost: 500, kind: course, need: acct, art: coupon, limit: 1}
+      - {id: giam-nghe, name: Giảm 20% khoá Nhà phân tích hoặc Nhà tư vấn, desc: Học nghề cùng người làm nghề với chi phí thấp hơn., cost: 1000, kind: course, need: acct, art: coupon, limit: 1}
+  - title: Quà hiện vật DSC
+    desc: Giao tận nơi cho tài khoản đã eKYC.
+    items:
+      - {id: sticker, name: Bộ sticker DSC, desc: 8 sticker chủ đề đầu tư, dán laptop và bình nước., cost: 300, kind: physical, need: ekyc, art: sticker, limit: 1}
+      - {id: so-tay, name: Sổ tay DSC, desc: Sổ tay ghi chép kế hoạch giao dịch, bìa cứng., cost: 800, kind: physical, need: ekyc, art: notebook, limit: 1}
+      - {id: binh-nuoc, name: Bình nước DSC, desc: Bình giữ nhiệt 500ml màu xanh DSC., cost: 1500, kind: physical, need: ekyc, art: bottle, limit: 1}
+      - {id: goi-ngu, name: Gối ngủ văn phòng DSC, desc: Gối chữ U cho giấc ngủ trưa sau phiên sáng., cost: 2500, kind: physical, need: ekyc, art: pillow, limit: 1}
+      - {id: ao-dsc, name: Áo thun DSC, desc: Áo cotton in logo DSC, chọn size khi xác nhận giao hàng., cost: 3000, kind: physical, need: ekyc, art: shirt, limit: 1}
+# Cách kiếm điểm (hiển thị trên trang)
+earn:
+  - [Hoàn thành 1 bài học, "+10"]
+  - [Đúng hết quiz ngay lần đầu, "+5"]
+  - [Nhiệm vụ hôm nay, "+10 đến +20 mỗi nhiệm vụ"]
+  - [Xong cả 4 nhiệm vụ trong ngày, "+30"]
+  - [Điểm danh 7 ngày liên tiếp, "+100 cả 7 ngày"]
+  - [Nhận huy hiệu, "+10 đến +150"]
+  - [Đố vui tài chính mỗi ngày, "+3 mỗi câu đúng"]
+  - [Giải đúng 1 bài tập tính toán, "+5"]
+  - [Nhập mã quà từ sự kiện, hội thảo, "Theo từng mã"]
+
+# Mã nhận quà cho sự kiện offline, hội thảo ở trường, buổi live (ô "Nhập mã nhận quà" trên /doi-qua/).
+# code: mã phát cho người tham dự (không phân biệt hoa thường, bỏ khoảng trắng)
+# points: Điểm DSC cộng khi nhập đúng; mỗi tài khoản dùng mỗi mã 1 lần
+# until: ngày hết hạn (YYYY-MM-DD), bỏ trống = không hết hạn
+# Trang chỉ chứa mã đã mã hoá, không lộ mã gốc. Bản demo kiểm tra trên trình duyệt; bản chính thức cần server giới hạn số lượt.
+codes:
+  - {code: TCS-HOITHAO-2026, points: 100, note: Hội thảo Tài Chính Số tại trường đại học, until: 2026-12-31}
+  - {code: LIVE1600, points: 30, note: Mã tặng trong buổi live 16:00}

@@ -25,6 +25,27 @@ quiz:
     options: ["Vì làm tăng tỷ suất chiết khấu và tăng sức hấp dẫn của kênh trái phiếu", "Vì làm doanh thu doanh nghiệp giảm ngay lập tức", "Vì cổ phiếu và trái phiếu luôn cùng chiều"]
     answer: 0
     explain: Lãi suất phi rủi ro cao hơn kéo theo mức sinh lời đòi hỏi cao hơn với cổ phiếu, tức P/E hợp lý thấp hơn.
+scenario:
+  who: Khách hàng
+  ask: "Tôi có một khoản tiền để lâu dài. Nên mua trái phiếu chính phủ 10 năm cho chắc, hay mua cổ phiếu cả thị trường thì lợi hơn?"
+  rows:
+    - ["Lợi suất trái phiếu chính phủ 2 năm", "2,1%"]
+    - ["Lợi suất trái phiếu chính phủ 10 năm", "3,0%"]
+    - ["P/E của VN-Index", "12 lần"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Độ dốc đường cong lợi suất (lợi suất 10 năm − 2 năm) là bao nhiêu điểm cơ bản?
+    answer: 90
+    tol: 0.5
+    unit: điểm cơ bản
+    hint: "1 điểm phần trăm = 100 điểm cơ bản (bps)."
+    solution: "3,0% − 2,1% = 0,9 điểm % = 90 điểm cơ bản. Đường cong dốc lên: thị trường kỳ vọng kinh tế tăng trưởng bình thường."
+  - q: Lợi suất thu nhập của thị trường cổ phiếu (E/P = 1 ÷ P/E) cao hơn lợi suất trái phiếu 10 năm bao nhiêu điểm phần trăm? (làm tròn 2 chữ số thập phân)
+    answer: 5.33
+    tol: 0.02
+    unit: điểm %
+    hint: "E/P = 1 ÷ 12 × 100%. Lấy kết quả trừ lợi suất trái phiếu 10 năm."
+    solution: "1 ÷ 12 ≈ 8,33%. 8,33% − 3,0% ≈ 5,33 điểm %. Đây là phần bù rủi ro cổ phiếu: khoản bù thêm cho việc chịu biến động giá. Phần bù càng cao, cổ phiếu càng rẻ so với trái phiếu."
 ---
 
 Trái phiếu chính phủ có thể không phải kênh đầu tư quen thuộc với nhà đầu tư cá nhân, nhưng [[lợi suất trái phiếu|Lợi suất trái phiếu]] chính phủ là con số mà mọi nhà phân tích định giá cổ phiếu đều phải dùng.

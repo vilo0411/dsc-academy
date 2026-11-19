@@ -13,10 +13,10 @@
 <section class="page-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs">
-      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span>
       {% if group %}<a href="{{ t.url }}">{{ t.title }}</a><span aria-hidden="true">/</span><span>{{ group.title }}</span>{% else %}<span>{{ t.title }}</span>{% endif %}
     </nav>
-    <p class="eyebrow">Chủ đề</p>
+    <p class="eyebrow">Kiến thức · {{ t.title }}</p>
     <h1>{{ group.title if group else t.title }}</h1>
     <p class="lead">{{ t.desc }}</p>
     {% if t.groups | selectattr('lessons') | list | length > 1 %}
@@ -42,7 +42,7 @@
         <li>
           <a class="strong" href="{{ a.url }}">{{ a.title }}</a>
           <span class="small">{{ a.description }}</span>
-          <span class="xsmall muted">Khoá {{ a.module.title }} · ~{{ a.minutes }} phút</span>
+          <span class="xsmall muted">~{{ a.minutes }} phút · có quiz{% if a.tier != 'free' %} · {{ tier_label[a.tier] }}{% endif %}</span>
         </li>
         {% endfor %}
       </ul>
@@ -55,17 +55,6 @@
     {% endfor %}
   </div>
   <aside class="col-side">
-    {% if t.courses %}
-    <section class="card">
-      <h2 class="h4">Khoá học về {{ t.title | lower }}</h2>
-      <ul class="link-list">
-        {% for m in t.courses %}
-        <li>{% if m.live %}<a href="{{ m.url }}">{{ m.title }}</a>{% else %}<span>{{ m.title }}</span>{% endif %}
-          <span class="xsmall muted">{% if m.paid %}{{ m.price | vnd }}{% elif m.live %}Miễn phí{% else %}Sắp ra mắt{% endif %}</span></li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
     {% if t.paths %}
     <section class="card card-mint">
       <h2 class="h4">Lộ trình liên quan</h2>

@@ -1,157 +1,489 @@
-# Lộ trình học: trả lời "học gì, theo thứ tự nào" để đạt một mục tiêu.
-# Bản đồ nghề (nghe-nghiep.yaml) đứng trên và trỏ xuống các lộ trình này.
+# Lộ trình học: xương sống của DSC Tài Chính Số. Mỗi lộ trình trả lời "học gì, theo thứ tự nào" để làm được một việc.
 #
-# branch: dau-tu (cho bản thân) | nghe-nghiep (cho công việc)
-# kind:   muc-tieu (theo mục tiêu) | ky-nang (theo kỹ năng)
-# Mỗi chặng (stages) gồm các mục (items), mỗi mục là MỘT trong các dạng:
-#   {lesson: <khoa>/<bai>}   một bài học, tính vào tiến độ lộ trình
-#   {course: <khoa>}         cả khoá học (bài của khoá miễn phí tính vào tiến độ)
-#   {exam: <khoa>}           bài thi cuối khoá
-#   {live: <trainer>, text}  buổi live của Trainer
-#   {text: ..., url: ...}    mục khác (khảo sát, công cụ…); url có thể bỏ trống
-# cta: nút cuối lộ trình. url bắt đầu bằng "/" là trang trong site; "open_account" = link mở tài khoản.
-- slug: doc-hieu-vi-mo
-  branch: dau-tu
-  kind: ky-nang
-  title: Đọc hiểu vĩ mô để đầu tư
-  goal: Tự đọc được số liệu GDP, CPI, lãi suất, tỷ giá và biết chúng tác động tới nhóm ngành nào trong danh mục.
-  level: basic
-  stages:
-    - title: Nền tảng
-      desc: Vĩ mô là gì, đo tăng trưởng và lạm phát.
-      items:
-        - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
-        - {lesson: kinh-te-vi-mo/gdp-va-chu-ky-kinh-te}
-        - {lesson: kinh-te-vi-mo/lam-phat-va-cpi}
-    - title: Tiền tệ và lãi suất
-      desc: NHNN điều hành lãi suất, cung tiền, tỷ giá thế nào và cổ phiếu phản ứng ra sao.
-      items:
-        - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
-        - {lesson: kinh-te-vi-mo/cung-tien-va-tin-dung}
-        - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
-        - {lesson: kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong}
-    - title: Đối ngoại và tài khoá
-      desc: Dòng vốn ngoại, cán cân thương mại, đầu tư công và tác động từ kinh tế thế giới.
-      items:
-        - {lesson: kinh-te-vi-mo/can-can-thuong-mai-fdi}
-        - {lesson: kinh-te-vi-mo/chinh-sach-tai-khoa}
-        - {lesson: kinh-te-vi-mo/kinh-te-the-gioi-va-viet-nam}
-    - title: Ứng dụng
-      desc: Đọc chỉ báo sớm, theo dõi lịch kinh tế và làm bài thi lấy chứng nhận.
-      items:
-        - {lesson: kinh-te-vi-mo/pmi-va-chi-bao-som}
-        - {lesson: kinh-te-vi-mo/doc-lich-kinh-te}
-        - {exam: kinh-te-vi-mo}
-        - {live: hieu, text: "Live thứ Năm: Kịch bản theo báo cáo cùng Hiếu"}
-  cta: {label: Mở tài khoản để lưu tiến độ và nhận chứng nhận, url: open_account}
+# group:  nen-tang (nền tảng kinh tế tài chính) | dau-tu (đầu tư) | nghe (nghề tài chính)
+# hours:  thời gian học ước tính (giờ), dùng cho khảo sát "Tìm lộ trình"
+# outcome: sau lộ trình bạn làm được gì (hiện ở đầu trang)
+# Lộ trình nghề có thêm: job (nghề này làm gì), ladder (thang cấp bậc), audience, certificate
+#
+# Mỗi chặng (stages) có tên, mô tả và 2 hộp kỹ năng hai bên: left / right = {label, items}.
+# Mỗi mục (item) là MỘT trong các dạng:
+#   {lesson: <khoa>/<bai>}        bài học (tính vào tiến độ)
+#   {category: <danh-muc>}        danh mục Kiến thức miễn phí (kien-thuc.yaml), bài trong danh mục tính vào tiến độ
+#   {course: <khoa>}              khoá học trả phí (modules.yaml)
+#   {exam: <danh-muc>}            bài thi của danh mục
+#   {live: <trainer>, text}       buổi live của Trainer
+#   {demo: "việc cần làm"}        thực hành trên DSC Demo
+#   {forum: "việc cần làm"}       hỏi, chia sẻ trên DSC Forum
+#   {internship: "tên"}           Thực tập số (trang /thuc-tap-so/)
+#   {text: ..., url: ...}         mục khác; thêm soon: true nếu chưa có nội dung
+# learners: số người đang học (tuỳ chọn, chỉ điền số thật) · community: link nhóm Zalo/Facebook của lộ trình (tuỳ chọn)
+# finish: nút cuối lộ trình. url "/..." = trang trong site; open_account | demo | forum = link đặc biệt.
 
-- slug: bat-dau-dau-tu
-  branch: dau-tu
-  kind: muc-tieu
-  title: Bắt đầu đầu tư từ con số 0
-  goal: Hiểu thị trường, mở tài khoản và đặt lệnh đầu tiên một cách an toàn, với số tiền phù hợp.
+# ---------- Nền tảng kinh tế tài chính ----------
+- slug: doc-hieu-vi-mo
+  group: nen-tang
+  title: Kinh tế vĩ mô căn bản
+  goal: Đọc hiểu tin tức kinh tế mỗi ngày và biết GDP, lạm phát, lãi suất, tỷ giá ảnh hưởng tới túi tiền, doanh nghiệp và thị trường ra sao.
+  outcome: ["Giải thích được các chỉ số GDP, CPI, lãi suất, tỷ giá", "Đọc lịch kinh tế và đoán tác động tới nhóm ngành", "Có chứng nhận Kinh tế vĩ mô của DSC"]
   level: basic
+  hours: 6
+  stages:
+    - title: Kinh tế vận hành thế nào
+      desc: Vĩ mô là gì và hai thước đo quan trọng nhất của một nền kinh tế.
+      left:
+        label: Khái niệm
+        items:
+          - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
+          - {lesson: kinh-te-vi-mo/gdp-va-chu-ky-kinh-te}
+      right:
+        label: Giá cả
+        items:
+          - {lesson: kinh-te-vi-mo/lam-phat-va-cpi}
+          - {forum: "Hỏi: CPI tháng này ảnh hưởng gì tới chi tiêu của tôi?"}
+    - title: Tiền, lãi suất và tỷ giá
+      desc: Ngân hàng Nhà nước điều hành tiền tệ thế nào và vì sao thị trường phản ứng.
+      left:
+        label: Chính sách tiền tệ
+        items:
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+          - {lesson: kinh-te-vi-mo/cung-tien-va-tin-dung}
+      right:
+        label: Thị trường vốn
+        items:
+          - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
+          - {lesson: kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong}
+    - title: Nhà nước và thế giới
+      desc: Ngân sách, đầu tư công, dòng vốn ngoại và tác động từ kinh tế toàn cầu.
+      left:
+        label: Tài khoá và đối ngoại
+        items:
+          - {lesson: kinh-te-vi-mo/chinh-sach-tai-khoa}
+          - {lesson: kinh-te-vi-mo/can-can-thuong-mai-fdi}
+      right:
+        label: Toàn cầu
+        items:
+          - {lesson: kinh-te-vi-mo/kinh-te-the-gioi-va-viet-nam}
+    - title: Ứng dụng và chứng nhận
+      desc: Đọc chỉ báo sớm, theo dõi lịch kinh tế, thử kịch bản và lấy chứng nhận.
+      left:
+        label: Đọc tín hiệu
+        items:
+          - {lesson: kinh-te-vi-mo/pmi-va-chi-bao-som}
+          - {lesson: kinh-te-vi-mo/doc-lich-kinh-te}
+      right:
+        label: Áp dụng
+        items:
+          - {live: hieu, text: "Live thứ Năm: Kịch bản theo báo cáo"}
+          - {demo: "Dựng danh mục theo kịch bản lãi suất"}
+          - {exam: kinh-te-vi-mo}
+  finish: {label: Học tiếp lộ trình Đầu tư cho người mới, url: /lo-trinh/bat-dau-dau-tu/}
+
+- slug: tai-chinh-ca-nhan
+  group: nen-tang
+  title: Tài chính cá nhân cho người mới
+  goal: "Quản lý tiền của chính mình: lập ngân sách, tiết kiệm, có quỹ dự phòng và hiểu sức mạnh của lãi kép trước khi nghĩ tới đầu tư."
+  outcome: ["Lập được ngân sách tháng", "Có kế hoạch quỹ dự phòng", "Biết khi nào nên bắt đầu đầu tư"]
+  level: basic
+  hours: 5
+  stages:
+    - title: Hiểu dòng tiền của bạn
+      desc: Tiền vào, tiền ra và thói quen chi tiêu.
+      left:
+        label: Ngân sách
+        items:
+          - {text: "Lập ngân sách 50/30/20", soon: true}
+          - {text: "Theo dõi chi tiêu trong 30 ngày", soon: true}
+      right:
+        label: Thói quen
+        items:
+          - {text: "Phân biệt nhu cầu và mong muốn", soon: true}
+    - title: Tiết kiệm và lãi kép
+      desc: Vì sao bắt đầu sớm quan trọng hơn bắt đầu nhiều.
+      left:
+        label: Lãi suất
+        items:
+          - {text: "Lãi đơn, lãi kép và quy tắc 72", soon: true}
+          - {lesson: kinh-te-vi-mo/lam-phat-va-cpi}
+      right:
+        label: Công cụ
+        items:
+          - {text: "Gửi tiết kiệm, chứng chỉ tiền gửi, quỹ trái phiếu", soon: true}
+    - title: An toàn tài chính
+      desc: Quỹ dự phòng, nợ tốt và nợ xấu, bảo hiểm.
+      left:
+        label: Phòng thủ
+        items:
+          - {text: "Quỹ dự phòng 3–6 tháng chi tiêu", soon: true}
+          - {text: "Thẻ tín dụng và nợ tiêu dùng", soon: true}
+      right:
+        label: Hỏi đáp
+        items:
+          - {forum: "Hỏi: Tôi nên trả nợ trước hay tiết kiệm trước?"}
+    - title: Sẵn sàng đầu tư
+      desc: Đặt mục tiêu tài chính và biết khi nào nên bắt đầu đầu tư.
+      left:
+        label: Mục tiêu
+        items:
+          - {text: "Đặt mục tiêu tài chính SMART", soon: true}
+      right:
+        label: Bước tiếp theo
+        items:
+          - {text: "Khảo sát: Bạn đã sẵn sàng đầu tư chưa?", url: /tim-lo-trinh/}
+  finish: {label: Học tiếp lộ trình Đầu tư cho người mới, url: /lo-trinh/bat-dau-dau-tu/}
+
+# ---------- Đầu tư ----------
+- slug: bat-dau-dau-tu
+  group: dau-tu
+  title: Đầu tư cho người mới (F0)
+  goal: Hiểu thị trường trước khi xuống tiền, thử bằng tiền ảo trên DSC Demo, rồi mở tài khoản và đặt lệnh đầu tiên an toàn.
+  outcome: ["Hiểu cổ phiếu, trái phiếu, quỹ khác nhau thế nào", "Đặt lệnh thử thành thạo trên DSC Demo", "Biết chọn số tiền và mức rủi ro phù hợp"]
+  level: basic
+  hours: 8
   stages:
     - title: Hiểu trước khi xuống tiền
-      items:
-        - {course: nhap-mon-chung-khoan}
-        - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
-        - {text: "Khảo sát: Bạn đã sẵn sàng đầu tư chưa?"}
+      desc: Thị trường chứng khoán là gì và vì sao kinh tế ảnh hưởng tới giá.
+      left:
+        label: Thị trường
+        items:
+          - {category: nhap-mon-chung-khoan}
+          - {lesson: kinh-te-vi-mo/vi-mo-la-gi}
+      right:
+        label: Sẵn sàng chưa
+        items:
+          - {text: "Khảo sát: Bạn đã sẵn sàng đầu tư chưa?", url: /tim-lo-trinh/}
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
     - title: Chọn kênh phù hợp
-      items:
-        - {course: quy-dau-tu-etf}
-        - {course: quan-tri-rui-ro}
-  cta: {label: Mở tài khoản DSC, url: open_account}
+      desc: "Cổ phiếu, quỹ, ETF hay trái phiếu: mỗi kênh hợp với ai."
+      left:
+        label: Sản phẩm
+        items:
+          - {category: quy-dau-tu-etf}
+          - {category: trai-phieu}
+      right:
+        label: Rủi ro
+        items:
+          - {category: quan-tri-rui-ro}
+    - title: Thử bằng tiền ảo
+      desc: Đặt lệnh, theo dõi danh mục và rút kinh nghiệm mà không mất tiền thật.
+      left:
+        label: Thực hành
+        items:
+          - {demo: "Đặt lệnh mua, bán đầu tiên"}
+          - {demo: "Giữ danh mục mô phỏng 30 ngày"}
+      right:
+        label: Hỏi đáp
+        items:
+          - {forum: "Chia sẻ danh mục mô phỏng, nhờ chuyên gia nhận xét"}
+          - {live: tu, text: "Live thứ Tư: Chữa bài Playback"}
+    - title: Đầu tư thật
+      desc: Mở tài khoản, eKYC và bắt đầu với số tiền bạn chấp nhận được.
+      left:
+        label: Tài khoản
+        items:
+          - {text: "Mở tài khoản DSC và eKYC 3 phút", url: open_account}
+      right:
+        label: Kỷ luật
+        items:
+          - {text: "Kế hoạch đầu tư cá nhân", soon: true}
+  finish: {label: Mở tài khoản DSC, url: open_account}
 
 - slug: tu-chon-co-phieu
-  branch: dau-tu
-  kind: muc-tieu
+  group: dau-tu
   title: Tự chọn cổ phiếu tốt
   goal: Tự phân tích một doanh nghiệp, đọc báo cáo của BP Phân tích và lập checklist chọn mã của riêng mình.
+  outcome: ["Đọc được báo cáo tài chính cơ bản", "Có checklist chọn cổ phiếu", "Đặt bối cảnh vĩ mô cho từng ngành"]
   level: mid
+  hours: 14
   stages:
     - title: Bối cảnh vĩ mô
-      items:
-        - {course: kinh-te-vi-mo}
+      desc: Chu kỳ kinh tế và lãi suất quyết định ngành nào thuận lợi.
+      left:
+        label: Kinh tế
+        items:
+          - {lesson: kinh-te-vi-mo/gdp-va-chu-ky-kinh-te}
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+      right:
+        label: Ngành
+        items:
+          - {lesson: kinh-te-vi-mo/pmi-va-chi-bao-som}
     - title: Phân tích doanh nghiệp
-      items:
-        - {course: phan-tich-co-ban}
-        - {text: "Khảo sát: Checklist chọn cổ phiếu"}
-        - {live: hieu, text: "Live thứ Ba: Đọc vị doanh nghiệp cùng Hiếu"}
+      desc: Đọc báo cáo tài chính, định giá đơn giản và tự lập checklist.
+      left:
+        label: Báo cáo tài chính
+        items:
+          - {category: phan-tich-co-ban}
+      right:
+        label: Thực hành
+        items:
+          - {text: "Checklist chọn cổ phiếu", soon: true}
+          - {live: hieu, text: "Live thứ Ba: Đọc vị doanh nghiệp"}
     - title: Bảo vệ danh mục
-      items:
-        - {course: quan-tri-rui-ro}
-  cta: {label: Mở tài khoản DSC, url: open_account}
+      desc: Phân bổ vốn và quản trị rủi ro khi đã chọn được mã.
+      left:
+        label: Rủi ro
+        items:
+          - {category: quan-tri-rui-ro}
+      right:
+        label: Thử nghiệm
+        items:
+          - {demo: "Danh mục 5 mã theo checklist của bạn"}
+          - {forum: "Đăng luận điểm đầu tư, nhận góp ý"}
+  finish: {label: Mở tài khoản DSC, url: open_account}
 
 - slug: giao-dich-co-ke-hoach
-  branch: dau-tu
-  kind: muc-tieu
+  group: dau-tu
   title: Giao dịch có kế hoạch
   goal: Đọc xu hướng, xác định điểm vào, điểm cắt lỗ và giữ kỷ luật bằng kế hoạch giao dịch viết ra giấy.
+  outcome: ["Đọc được xu hướng và vùng giá quan trọng", "Tính được khối lượng vị thế theo rủi ro", "Có nhật ký giao dịch"]
   level: mid
+  hours: 12
   stages:
     - title: Đọc biểu đồ
-      items:
-        - {course: phan-tich-ky-thuat}
-        - {live: tu, text: "Live thứ Hai: Xu hướng, hỗ trợ, kháng cự cùng Tú"}
+      desc: Xu hướng, hỗ trợ, kháng cự và khối lượng.
+      left:
+        label: Kỹ thuật
+        items:
+          - {category: phan-tich-ky-thuat}
+      right:
+        label: Live
+        items:
+          - {live: tu, text: "Live thứ Hai: Xu hướng, hỗ trợ, kháng cự"}
     - title: Quản trị rủi ro
-      items:
-        - {course: quan-tri-rui-ro}
-        - {text: "Công cụ: Máy tính khối lượng vị thế và cắt lỗ"}
+      desc: Cắt lỗ, khối lượng vị thế và tâm lý giao dịch.
+      left:
+        label: Rủi ro
+        items:
+          - {category: quan-tri-rui-ro}
+      right:
+        label: Công cụ
+        items:
+          - {text: "Máy tính khối lượng vị thế và cắt lỗ", soon: true}
     - title: Luyện tập
-      items:
-        - {live: tu, text: "Live thứ Tư: Chữa bài Playback cùng Tú"}
-  cta: {label: Mở tài khoản để luyện Playback trên DSC One, url: open_account}
+      desc: Viết kế hoạch, thử trên DSC Demo và chữa bài cùng Trainer.
+      left:
+        label: Thực hành
+        items:
+          - {demo: "10 giao dịch mô phỏng có kế hoạch viết trước"}
+      right:
+        label: Chữa bài
+        items:
+          - {live: tu, text: "Live thứ Tư: Chữa bài Playback"}
+          - {forum: "Đăng nhật ký giao dịch, nhờ nhận xét"}
+  finish: {label: Mở tài khoản DSC, url: open_account}
 
-- slug: excel-tai-chinh
-  branch: nghe-nghiep
-  kind: ky-nang
-  title: Excel cho dân tài chính
-  goal: Dùng thành thạo hàm, Pivot và dựng dashboard báo cáo cho công việc ở ngân hàng, chứng khoán, văn phòng.
+# ---------- Nghề tài chính ----------
+- slug: nha-moi-gioi
+  group: nghe
+  title: Trở thành nhà môi giới chứng khoán
+  goal: Đủ kiến thức thị trường, sản phẩm và kỹ năng tư vấn để bắt đầu nghề môi giới, rồi vào làm thật qua Thực tập số.
+  audience: Sinh viên kinh tế, tài chính, ngân hàng và người muốn chuyển sang nghề môi giới.
+  job: ["Tư vấn, mở tài khoản và chăm sóc nhà đầu tư", "Theo dõi thị trường và tin tức mỗi ngày", "Giúp khách đặt lệnh đúng kế hoạch và khẩu vị rủi ro"]
+  ladder: [Thực tập sinh, Chuyên viên môi giới, Chuyên viên cao cấp, Trưởng nhóm / Giám đốc khối]
+  certificate: Làm môi giới tại công ty chứng khoán cần chứng chỉ hành nghề môi giới chứng khoán do Uỷ ban Chứng khoán Nhà nước cấp.
+  level: mid
+  hours: 40
+  stages:
+    - title: Hiểu nghề và thị trường
+      desc: Môi giới làm gì một ngày và thị trường chứng khoán vận hành thế nào.
+      left:
+        label: Hiểu nghề
+        items:
+          - {text: "Môi giới chứng khoán làm gì một ngày", soon: true}
+          - {forum: "Hỏi người trong nghề về công việc môi giới"}
+      right:
+        label: Thị trường
+        items:
+          - {category: nhap-mon-chung-khoan}
+    - title: Nền tảng kinh tế vĩ mô
+      desc: Khách hàng sẽ hỏi bạn về lãi suất, lạm phát, tỷ giá. Bạn cần trả lời được.
+      left:
+        label: Chỉ số
+        items:
+          - {lesson: kinh-te-vi-mo/lam-phat-va-cpi}
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+          - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
+      right:
+        label: Theo dõi
+        items:
+          - {lesson: kinh-te-vi-mo/doc-lich-kinh-te}
+          - {live: hieu, text: "Live thứ Năm: Kịch bản theo báo cáo"}
+    - title: Sản phẩm và phân tích
+      desc: Hiểu từng sản phẩm bạn sẽ tư vấn và cách đọc một doanh nghiệp.
+      left:
+        label: Sản phẩm
+        items:
+          - {category: quy-dau-tu-etf}
+          - {category: trai-phieu}
+          - {category: chung-khoan-phai-sinh}
+      right:
+        label: Phân tích
+        items:
+          - {category: phan-tich-co-ban}
+          - {category: phan-tich-ky-thuat}
+    - title: Tư vấn và tuân thủ
+      desc: Hiểu khách hàng, quản trị rủi ro danh mục và làm đúng quy định.
+      left:
+        label: Kỹ năng tư vấn
+        items:
+          - {course: nha-tu-van}
+          - {category: quan-tri-rui-ro}
+      right:
+        label: Chứng chỉ
+        items:
+          - {text: "Ôn chứng chỉ hành nghề môi giới", soon: true}
+    - title: Thực hành như người làm nghề
+      desc: Quản lý danh mục mô phỏng và trả lời câu hỏi của nhà đầu tư thật.
+      left:
+        label: Luyện tập
+        items:
+          - {demo: "Quản lý danh mục mô phỏng 30 ngày"}
+          - {live: tu, text: "Live thứ Tư: Chữa bài Playback"}
+      right:
+        label: Giao tiếp
+        items:
+          - {forum: "Trả lời 3 câu hỏi của nhà đầu tư"}
+          - {forum: "Viết nhận định thị trường tuần"}
+    - title: Vào nghề
+      desc: Làm bài thi, nhận chứng nhận và đăng ký Thực tập số.
+      left:
+        label: Chứng nhận
+        items:
+          - {exam: kinh-te-vi-mo}
+      right:
+        label: Việc làm
+        items:
+          - {internship: "Thực tập số tại DSC"}
+  finish: {label: Đăng ký Thực tập số, url: /thuc-tap-so/}
+
+- slug: chuyen-vien-phan-tich
+  group: nghe
+  title: Trở thành chuyên viên phân tích
+  goal: Đủ kỹ năng viết một báo cáo phân tích doanh nghiệp hoàn chỉnh, từ vĩ mô, báo cáo tài chính đến định giá, rồi vào làm thật qua Thực tập số.
+  audience: Sinh viên kinh tế, tài chính, kế toán, ngân hàng muốn làm phân tích đầu tư.
+  job: ["Phân tích doanh nghiệp, ngành và vĩ mô", "Cập nhật mô hình định giá theo báo cáo quý", "Viết báo cáo và bảo vệ luận điểm đầu tư"]
+  ladder: [Thực tập sinh, Chuyên viên phân tích, Chuyên viên cao cấp, Trưởng nhóm / Giám đốc phân tích]
+  certificate: Làm phân tích tại công ty chứng khoán cần chứng chỉ hành nghề phân tích tài chính do Uỷ ban Chứng khoán Nhà nước cấp.
+  level: mid
+  hours: 45
+  stages:
+    - title: Hiểu nghề phân tích
+      desc: Chuyên viên phân tích làm gì và đọc một báo cáo phân tích mẫu.
+      left:
+        label: Hiểu nghề
+        items:
+          - {text: "Chuyên viên phân tích làm gì", soon: true}
+          - {text: "Đọc báo cáo của BP Phân tích DSC", url: "https://www.dsc.com.vn/bao-cao-phan-tich"}
+      right:
+        label: Hỏi đáp
+        items:
+          - {forum: "Hỏi chuyên viên phân tích DSC về nghề"}
+    - title: Vĩ mô cho phân tích
+      desc: Chu kỳ, lãi suất, tỷ giá và cách chúng đi vào giả định định giá.
+      left:
+        label: Tăng trưởng
+        items:
+          - {lesson: kinh-te-vi-mo/gdp-va-chu-ky-kinh-te}
+          - {lesson: kinh-te-vi-mo/pmi-va-chi-bao-som}
+      right:
+        label: Lãi suất
+        items:
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+          - {lesson: kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong}
+    - title: Báo cáo tài chính và Excel
+      desc: Đọc ba báo cáo tài chính và dựng mô hình trên Excel.
+      left:
+        label: Báo cáo tài chính
+        items:
+          - {category: phan-tich-co-ban}
+      right:
+        label: Excel
+        items:
+          - {course: excel-ung-dung-nhan-su}
+    - title: Định giá và viết báo cáo
+      desc: Định giá doanh nghiệp, viết luận điểm và trình bày.
+      left:
+        label: Định giá
+        items:
+          - {course: nha-phan-tich}
+      right:
+        label: Chứng chỉ
+        items:
+          - {text: "Ôn chứng chỉ hành nghề phân tích tài chính", soon: true}
+          - {live: hieu, text: "Live thứ Ba: Đọc vị doanh nghiệp"}
+    - title: Vào nghề
+      desc: Đăng báo cáo của bạn lên DSC Forum, làm bài thi và đăng ký Thực tập số.
+      left:
+        label: Sản phẩm của bạn
+        items:
+          - {forum: "Đăng báo cáo phân tích đầu tiên, nhận góp ý"}
+          - {exam: kinh-te-vi-mo}
+      right:
+        label: Việc làm
+        items:
+          - {internship: "Thực tập số tại DSC"}
+  finish: {label: Đăng ký Thực tập số, url: /thuc-tap-so/}
+
+- slug: lam-viec-o-ngan-hang
+  group: nghe
+  title: Làm việc ở ngân hàng
+  goal: Hiểu ngành ngân hàng, đọc được chỉ tiêu NIM, CASA, nợ xấu và dựng báo cáo quản trị trên Excel như người trong nghề.
+  audience: Sinh viên ngân hàng, tài chính và người muốn vào khối ngân hàng.
+  job: ["Theo dõi chỉ tiêu huy động, tín dụng, nợ xấu", "Lập báo cáo quản trị và dashboard cho lãnh đạo", "Phân tích hồ sơ khách hàng và khả năng trả nợ"]
+  ladder: [Thực tập sinh / Giao dịch viên, Chuyên viên, Chuyên viên cao cấp, Trưởng phòng]
+  certificate: Không có chứng chỉ hành nghề chung bắt buộc. Mỗi ngân hàng có chương trình đào tạo và sát hạch nội bộ.
   level: basic
+  hours: 30
   stages:
-    - title: Nền tảng
-      items:
-        - {course: excel-ung-dung-nhan-su}
-    - title: Báo cáo quản trị
-      items:
-        - {course: excel-dashboard-ngan-hang}
-  cta: {label: Xem các khoá Excel, url: /excel/}
-
-- slug: phan-tich-doanh-nghiep
-  branch: nghe-nghiep
-  kind: ky-nang
-  title: Phân tích doanh nghiệp chuyên nghiệp
-  goal: Đủ kỹ năng viết một báo cáo phân tích doanh nghiệp hoàn chỉnh, từ đọc báo cáo tài chính đến định giá.
-  level: mid
-  stages:
-    - title: Nền tảng (miễn phí)
-      items:
-        - {course: kinh-te-vi-mo}
-        - {course: phan-tich-co-ban}
-    - title: Công cụ
-      items:
-        - {course: excel-ung-dung-nhan-su}
-    - title: Thực chiến
-      items:
-        - {course: nha-phan-tich}
-        - {live: hieu, text: "Live thứ Ba: Đọc báo cáo phân tích cùng Hiếu"}
-  cta: {label: Đăng ký Thực tập số, url: internship}
-
-- slug: tu-van-dau-tu
-  branch: nghe-nghiep
-  kind: ky-nang
-  title: Tư vấn đầu tư chứng khoán
-  goal: Hiểu sản phẩm, đánh giá khẩu vị rủi ro của khách và tư vấn đúng quy định.
-  level: mid
-  stages:
-    - title: Nền tảng (miễn phí)
-      items:
-        - {course: nhap-mon-chung-khoan}
-        - {course: kinh-te-vi-mo}
-        - {course: quan-tri-rui-ro}
-    - title: Thực chiến
-      items:
-        - {course: nha-tu-van}
-        - {text: "Khảo sát: Bạn có hợp làm tư vấn đầu tư?"}
-  cta: {label: Đăng ký Thực tập số, url: internship}
+    - title: Hiểu ngân hàng
+      desc: Ngân hàng kiếm tiền thế nào và các vị trí trong ngân hàng.
+      left:
+        label: Ngành
+        items:
+          - {text: "Ngân hàng kiếm tiền thế nào: NIM, CASA, nợ xấu", soon: true}
+          - {lesson: kinh-te-vi-mo/cung-tien-va-tin-dung}
+      right:
+        label: Nghề
+        items:
+          - {text: "Các vị trí trong ngân hàng", soon: true}
+          - {forum: "Hỏi người đang làm ngân hàng"}
+    - title: Lãi suất và tỷ giá
+      desc: Hai biến số ngân hàng theo dõi mỗi ngày.
+      left:
+        label: Lãi suất
+        items:
+          - {lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te}
+      right:
+        label: Tỷ giá
+        items:
+          - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
+    - title: Excel cho ngân hàng
+      desc: Hàm, Pivot và dashboard báo cáo quản trị.
+      left:
+        label: Nền tảng
+        items:
+          - {course: excel-ung-dung-nhan-su}
+      right:
+        label: Báo cáo quản trị
+        items:
+          - {course: excel-dashboard-ngan-hang}
+    - title: Phân tích khách hàng
+      desc: Đọc báo cáo tài chính doanh nghiệp để thẩm định khả năng trả nợ.
+      left:
+        label: Báo cáo tài chính
+        items:
+          - {category: phan-tich-co-ban}
+      right:
+        label: Rủi ro
+        items:
+          - {category: quan-tri-rui-ro}
+    - title: Vào nghề
+      desc: Làm bài thi, nhận chứng nhận và đăng ký Thực tập số.
+      left:
+        label: Chứng nhận
+        items:
+          - {exam: kinh-te-vi-mo}
+      right:
+        label: Việc làm
+        items:
+          - {internship: "Thực tập số tại DSC"}
+  finish: {label: Đăng ký Thực tập số, url: /thuc-tap-so/}

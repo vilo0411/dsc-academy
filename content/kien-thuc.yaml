@@ -1,0 +1,92 @@
+# Kiến thức: thư viện bài viết miễn phí, chia theo danh mục (trước đây là các "khoá miễn phí").
+# - sections: nhóm danh mục trên trang /kien-thuc/
+# - categories: mỗi danh mục có trang /<slug>/; bài viết có URL /<slug>/<group>/<bai>/ (giữ ổn định vì đang có traffic)
+#   Bài viết đặt ở content/kien-thuc/<slug>/*.md. Danh mục chưa có bài hiển thị "Đang biên soạn" và không vào sitemap.
+#   groups: nhóm bài trong danh mục (tuỳ chọn). intro, outcomes: hiện ở trang danh mục.
+#   learners: số người đang học (tuỳ chọn, chỉ điền số thật). community: link nhóm Zalo/Facebook của danh mục (tuỳ chọn).
+# Lộ trình (lo-trinh.yaml) trỏ tới danh mục bằng {category: <slug>}; khoá trả phí bằng {course: <slug>} (modules.yaml).
+sections:
+  - {slug: kinh-te, title: Kinh tế, desc: "Hiểu nền kinh tế vận hành thế nào qua các chỉ số và chính sách."}
+  - {slug: tai-chinh-ca-nhan, title: Tài chính cá nhân, desc: "Quản lý tiền của chính mình trước khi nghĩ tới đầu tư."}
+  - {slug: dau-tu, title: Đầu tư chứng khoán, desc: "Thị trường, sản phẩm, phân tích và quản trị rủi ro."}
+  - {slug: ngan-hang, title: Ngân hàng, desc: "Ngân hàng kiếm tiền thế nào và các nghiệp vụ cơ bản."}
+
+categories:
+  - slug: kinh-te-vi-mo
+    section: kinh-te
+    order: 1
+    title: Kinh tế vĩ mô
+    desc: GDP, lạm phát, lãi suất, tỷ giá, chính sách tiền tệ và tài khoá, đọc hiểu để ra quyết định đầu tư.
+    intro: Thị trường chứng khoán phản ánh sức khoẻ nền kinh tế. Danh mục này giúp bạn đọc hiểu các chỉ số vĩ mô quan trọng và biết chúng ảnh hưởng thế nào đến từng nhóm ngành, từng quyết định đầu tư.
+    level: basic
+    outcomes:
+      - Đọc hiểu các chỉ số GDP, CPI, PMI và biết số liệu được công bố ở đâu, khi nào.
+      - Hiểu cách NHNN điều hành lãi suất, tỷ giá và tác động đến định giá cổ phiếu.
+      - Nhận diện giai đoạn của chu kỳ kinh tế và các nhóm ngành hưởng lợi theo từng giai đoạn.
+      - Đánh giá ảnh hưởng của Fed, đồng USD và giá hàng hoá thế giới lên thị trường Việt Nam.
+    groups:
+      - {slug: tong-quan, title: Tổng quan}
+      - {slug: chi-tieu-kinh-te, title: Chỉ tiêu kinh tế}
+      - {slug: chinh-sach-tien-te, title: Chính sách tiền tệ}
+      - {slug: chinh-sach-tai-khoa, title: Chính sách tài khoá}
+      - {slug: kinh-te-the-gioi, title: Kinh tế thế giới}
+  - slug: tai-chinh-ca-nhan
+    section: tai-chinh-ca-nhan
+    order: 2
+    title: Tài chính cá nhân
+    desc: Ngân sách, tiết kiệm, lãi kép, quỹ dự phòng, nợ và mục tiêu tài chính.
+    level: basic
+  - slug: nhap-mon-chung-khoan
+    section: dau-tu
+    order: 3
+    title: Nhập môn thị trường chứng khoán
+    desc: Thị trường vận hành thế nào, các chủ thể tham gia, mở tài khoản và đặt lệnh đầu tiên.
+    level: basic
+  - slug: quy-dau-tu-etf
+    section: dau-tu
+    order: 4
+    title: Quỹ đầu tư và ETF
+    desc: Chọn quỹ, đọc bản cáo bạch và xây danh mục dài hạn.
+    level: basic
+  - slug: trai-phieu
+    section: dau-tu
+    order: 5
+    title: Trái phiếu
+    desc: Lợi suất, kỳ hạn, xếp hạng tín nhiệm và rủi ro khi đầu tư trái phiếu.
+    level: mid
+  - slug: phan-tich-co-ban
+    section: dau-tu
+    order: 6
+    title: Phân tích cơ bản
+    desc: Đọc báo cáo tài chính, tính các chỉ số và định giá doanh nghiệp.
+    level: mid
+  - slug: phan-tich-ky-thuat
+    section: dau-tu
+    order: 7
+    title: Phân tích kỹ thuật
+    desc: Biểu đồ, mô hình giá, chỉ báo và cách xác định điểm mua bán.
+    level: mid
+  - slug: quan-tri-rui-ro
+    section: dau-tu
+    order: 8
+    title: Quản trị rủi ro và tâm lý giao dịch
+    desc: Quản lý vốn, cắt lỗ và giữ kỷ luật khi thị trường biến động.
+    level: mid
+  - slug: chung-khoan-phai-sinh
+    section: dau-tu
+    order: 9
+    title: Chứng khoán phái sinh
+    desc: Hợp đồng tương lai chỉ số, ký quỹ, đòn bẩy và phòng hộ.
+    level: adv
+  - slug: chung-quyen
+    section: dau-tu
+    order: 10
+    title: Chứng quyền có bảo đảm
+    desc: Cơ chế, định giá và chiến lược giao dịch chứng quyền.
+    level: adv
+  - slug: ngan-hang
+    section: ngan-hang
+    order: 11
+    title: Ngân hàng căn bản
+    desc: NIM, CASA, nợ xấu, sản phẩm ngân hàng và cách đọc báo cáo tài chính ngân hàng.
+    level: basic

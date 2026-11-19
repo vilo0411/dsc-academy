@@ -10,97 +10,216 @@
   "parentOrganization": {"@type": "Organization", "name": "Công ty Cổ phần Chứng khoán DSC", "url": "https://www.dsc.com.vn/"}
 } | json | safe }}</script>
 {% endblock %}
+{% from "_gift_art.html" import gift_art %}
 {% block main %}
-<section class="hero">
+{% set H = site.home %}
+<script type="application/json" id="home-paths">{{ home_paths | json | safe }}</script>
+
+{# 1. Web này là gì #}
+<section class="hero home-hero">
   <div class="wrap hero-row">
     <div class="hero-copy">
-      <p class="eyebrow eyebrow-mint">{{ site.name }} · Đào tạo tài chính thực chiến của Chứng khoán DSC</p>
-      <h1>{{ site.tagline }}</h1>
-      <p class="lead">{{ site.positioning }}</p>
-      <p class="hero-q">Bạn muốn làm được gì?</p>
-      <div class="doors">
-        <a class="door" href="#dau-tu">
-          <span class="door-kicker">Cho bản thân</span>
-          <span class="door-title">Đầu tư cho bản thân</span>
-          <span class="door-desc">Từ khoản đầu tư đầu tiên đến tự chọn cổ phiếu và giao dịch có kế hoạch.</span>
-        </a>
-        <a class="door" href="#nghe-nghiep">
-          <span class="door-kicker">Cho công việc</span>
-          <span class="door-title">Làm nghề tài chính</span>
-          <span class="door-desc">Nhà phân tích, nhà tư vấn, nhân sự ngân hàng, Excel cho dân tài chính.</span>
-        </a>
+      <p class="eyebrow eyebrow-mint">{{ site.name }} · Một sản phẩm của Chứng khoán DSC</p>
+      <h1>{{ H.headline }}</h1>
+      <p class="lead">{{ H.subhead }}</p>
+      <div class="btn-row hero-ctas">
+        <a class="btn btn-primary btn-lg" href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn · 1 phút</a>
+        <a class="btn btn-outline-light btn-lg" href="{{ base }}/lo-trinh/">Xem tất cả lộ trình</a>
       </div>
+      <ul class="hero-facts" data-countup>
+        <li><strong>Miễn phí</strong><span>kiến thức nền tảng</span></li>
+        <li><strong>{{ paths | length }}</strong><span>lộ trình theo mục tiêu</span></li>
+        <li><strong>16:00</strong><span>live thứ Hai – thứ Năm</span></li>
+      </ul>
     </div>
-    <div class="hero-blocks" aria-hidden="true">
-      <div class="b-lime b-2x2"></div><div class="b-emerald"></div><div class="b-mint"></div>
-      <div class="b-pine b-2x1"></div><div class="b-pine"></div><div class="b-mint"></div><div class="b-emerald b-2x1"></div>
+    {% include "_hero_art.html" %}
+  </div>
+</section>
+
+<div class="home-flow">
+
+{# Tài Chính Số là gì: định vị, sứ mệnh, tầm nhìn #}
+<section class="about" aria-labelledby="about-title">
+  <div class="wrap about-row" data-reveal>
+    <p id="about-title" class="about-statement">{{ H.about }}</p>
+    <dl class="about-mv">
+      <div><dt>Sứ mệnh</dt><dd>{{ H.mission }}</dd></div>
+      <div><dt>Tầm nhìn</dt><dd>{{ H.vision }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+
+<section class="wrap section-tight home-continue" data-show="member" hidden aria-label="Tiếp tục học">
+  <div class="home-me">
+  <a class="continue-card home-continue-card" href="{{ base }}/lo-trinh/" data-home-continue>
+    <span class="small mint" data-hc-kicker>Tiếp tục học</span>
+    <span class="continue-title" data-hc-title>Chọn một lộ trình để bắt đầu</span>
+    <span class="continue-meta"><span class="bar bar-dark"><span data-hc-fill></span></span><span class="small" data-hc-count></span></span>
+    <span class="btn btn-primary" data-hc-btn>Xem lộ trình</span>
+  </a>
+  <div class="ms-mini" data-ms-mini>
+    <span class="ms-mini-row"><span class="small">Điểm danh hôm nay</span><strong data-mini-ci>Chưa điểm danh</strong></span>
+    <span class="ms-mini-row"><span class="small">Đố vui hôm nay</span><strong data-mini-trivia>0/5</strong></span>
+    <span class="ms-mini-row"><span class="small">Nhiệm vụ hôm nay</span><strong><span data-mini-done>0</span>/{{ missions.daily | length }}</strong></span>
+    <span class="bar"><span data-mini-fill></span></span>
+    <span class="btn-row ms-mini-ctas">
+      <a class="btn btn-dark btn-sm" href="{{ base }}/hoc-tap/#nhiem-vu">Điểm danh, nhiệm vụ</a>
+      <a class="btn btn-outline btn-sm" href="{{ base }}/do-vui/" data-mini-trivia-btn>Đố vui 1 phút</a>
+    </span>
+  </div>
+  </div>
+</section>
+
+{# 2 + 5. Cho ai, họ gặp vấn đề gì, web giải quyết ra sao #}
+<section class="wrap section" aria-labelledby="who-title">
+  <div class="section-head section-head-plain">
+    <h2 id="who-title">Bạn đang gặp vấn đề nào?</h2>
+  </div>
+  <ol class="problems" data-reveal>
+    {% for x in H.personas %}{% set pp = path_by[x.path] %}
+    <li class="problem">
+      <div class="problem-pain">
+        <span class="problem-who">{{ x.who }}</span>
+        <p class="problem-quote">{{ x.pain }}</p>
+      </div>
+      <span class="problem-arrow" aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h34M26 3l10 9-10 9"/></svg></span>
+      <div class="problem-fix">
+        <span class="problem-label">Tài Chính Số giúp bạn</span>
+        <p>{{ x.fix }}</p>
+        <a class="problem-go" href="{{ pp.url }}">{{ pp.title }} <span aria-hidden="true">→</span></a>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# 3 + 4. Vì sao chọn, khác gì nơi khác #}
+<section class="wrap section" aria-labelledby="why-title">
+  <div class="section-head section-head-plain">
+    <h2 id="why-title">Khác gì tự học trên mạng hay khoá học online?</h2>
+  </div>
+  <div class="compare-wrap" data-reveal>
+    <table class="compare">
+      <thead><tr><th scope="col"><span class="sr-only">Tiêu chí</span></th>{% for c in H.compare_cols %}<th scope="col"{% if loop.first %} class="is-us"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for r in H.compare %}
+        <tr>
+          <th scope="row">{{ r[0] }}</th>
+          {% for v in r[1:] %}
+          <td{% if loop.first %} class="is-us"{% endif %}>
+            {% if v is sameas true %}<span class="cmp-yes" aria-label="Có">✓</span>
+            {% elif v is sameas false %}<span class="cmp-no" aria-label="Không">–</span>
+            {% elif v == 'part' %}<span class="cmp-part">Một phần</span>
+            {% else %}<span class="cmp-text">{{ v }}</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% macro step_icon(k) %}<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if k == "book" %}<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>{% endif %}{% if k == "chart" %}<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>{% endif %}{% if k == "chat" %}<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/>{% endif %}{% if k == "flag" %}<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>{% endif %}</svg>{% endmacro %}
+{# Cách học: hành trình 4 bước qua các sản phẩm DSC #}
+<section class="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="how-head">
+      <p class="eyebrow eyebrow-mint">Học thế nào</p>
+      <h2 id="how-title">Từ con số 0 đến tự tin đầu tư, trong một hành trình</h2>
+      <p class="lead">Mỗi bước là một sản phẩm thật của DSC. Bạn đi lần lượt, hoặc quay lại bước trước bất cứ lúc nào.</p>
     </div>
+    <ol class="how-steps" data-reveal>
+      {% for st in H.steps %}
+      <li class="how-step">
+        <span class="how-node"><span class="how-num">{{ '%02d' % loop.index }}</span>{{ step_icon(st.icon) }}</span>
+        <span class="how-title">{{ st.title }}</span>
+        <span class="how-where">{{ st.where }}</span>
+        <p class="how-desc">{{ st.desc }}</p>
+        {% set u = st.url | link %}
+        <a class="how-go" href="{{ u }}"{% if st.url in ('demo', 'forum') %} target="_blank" rel="noopener" data-eco="{{ st.url }}"{% endif %}>{{ st.cta }} <span aria-hidden="true">{{ '↗' if st.url in ('demo', 'forum') else '→' }}</span></a>
+      </li>
+      {% endfor %}
+    </ol>
   </div>
 </section>
 
-<section class="wrap section pillars-sec" aria-label="Vì sao học ở DSC Tài Chính Số">
-  <div class="pillars">
-    {% for x in site.pillars %}
-    <div class="pillar"><span class="pillar-num">{{ '%02d' % loop.index }}</span><h2 class="h4">{{ x.title }}</h2><p class="small">{{ x.desc }}</p></div>
-    {% endfor %}
-  </div>
-</section>
-
-<section id="dau-tu" class="wrap section">
+{# Tính năng: tương tác, điểm danh, huy hiệu, quà #}
+<section class="wrap section" aria-labelledby="play-title">
   <div class="section-head">
-    <h2>Đầu tư cho bản thân</h2>
-    <a href="{{ base }}/lo-trinh/" class="link-strong">Tất cả lộ trình</a>
+    <h2 id="play-title">Học vui hơn, có quà thật</h2>
+    <a href="{{ base }}/doi-qua/" class="link-strong">Xem quà đổi điểm</a>
   </div>
-  <div class="path-grid">
-    {% for p in paths if p.branch == 'dau-tu' %}
-    {% include "_path_card.html" %}
+  <ul class="play-grid" data-reveal>
+    <li class="play-tile">
+      <div class="play-visual play-quiz" aria-hidden="true">
+        <span class="pq-q">Lãi suất tăng, định giá cổ phiếu thường…?</span>
+        <span class="pq-o">Tăng</span><span class="pq-o is-right">Chịu áp lực giảm ✓</span>
+        <span class="pq-slider"><span></span></span>
+      </div>
+      <strong class="play-title">Bài học tương tác</strong>
+      <span class="small">Quiz, sơ đồ, thanh kéo mô phỏng. Hiểu bằng cách tự thử.</span>
+      {% if play_lesson %}<a class="play-go" href="{{ play_lesson.url }}">Thử một bài →</a>{% endif %}
+    </li>
+    <li class="play-tile">
+      <div class="play-visual play-checkin" aria-hidden="true">
+        {% for p in missions.checkin %}<span class="pc-day{% if loop.index <= 3 %} is-done{% endif %}{% if loop.last %} is-big{% endif %}">+{{ p }}</span>{% endfor %}
+      </div>
+      <strong class="play-title">Điểm danh, nhiệm vụ, đố vui mỗi ngày</strong>
+      <span class="small">{{ missions.daily | length }} việc nhỏ và 5 câu đố mỗi ngày, điểm danh đủ 7 ngày nhận thêm điểm.</span>
+      <span class="play-go play-go-2"><a href="{{ base }}/hoc-tap/#nhiem-vu">Xem nhiệm vụ →</a><a href="{{ base }}/do-vui/">Chơi đố vui →</a></span>
+    </li>
+    <li class="play-tile">
+      <div class="play-visual play-badges" aria-hidden="true">
+        {% for b in play_badges %}<img src="{{ b.img }}" alt="" width="64" height="64">{% endfor %}
+      </div>
+      <strong class="play-title">Huy hiệu và chứng nhận</strong>
+      <span class="small">{{ badges | length }} huy hiệu, chia sẻ được lên Facebook, LinkedIn.</span>
+      <a class="play-go" href="{{ base }}/huy-hieu/">Xem huy hiệu →</a>
+    </li>
+    <li class="play-tile play-tile-gift">
+      <div class="play-visual play-gifts" aria-hidden="true">
+        {% for gft in play_gifts %}<span class="pg-item">{{ gift_art(gft.art) }}<span class="pg-cost">{{ '{:,}'.format(gft.cost).replace(',', '.') }} điểm</span></span>{% endfor %}
+      </div>
+      <strong class="play-title">Đổi Điểm DSC lấy quà thật</strong>
+      <span class="small">Bình nước, gối ngủ văn phòng, áo DSC, ưu đãi khoá học.</span>
+      <a class="play-go" href="{{ base }}/doi-qua/">Xem quà →</a>
+    </li>
+  </ul>
+  <p class="play-cta" data-show="guest"><a class="btn btn-primary" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập để bắt đầu tích điểm</a><span class="small">Mở tài khoản DSC miễn phí. Điểm chỉ thưởng cho việc học.</span></p>
+</section>
+
+{# Lộ trình (gọn) #}
+<section id="lo-trinh" class="wrap section" aria-labelledby="paths-title">
+  <div class="section-head">
+    <h2 id="paths-title">Chọn lộ trình</h2>
+    <a href="{{ base }}/lo-trinh/" class="link-strong">Xem chi tiết các lộ trình</a>
+  </div>
+  <div class="path-cols" data-reveal>
+    {% for gk, g in groups.items() %}
+    <div class="path-col path-col-{{ gk }}">
+      <h3 class="path-col-title">{{ g.title }}</h3>
+      <ul>
+        {% for p in paths if p.group == gk %}
+        <li><a href="{{ p.url }}" data-path-keys="{{ p.lkeys | json }}"><span class="pc-name">{{ p.title }}</span><span class="xsmall muted">{{ p.stages | length }} chặng · ~{{ p.hours }} giờ</span><span class="xsmall strong" data-path-count></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
     {% endfor %}
   </div>
 </section>
 
-<section id="nghe-nghiep" class="wrap section">
+{# Học thử miễn phí: danh mục Kiến thức #}
+<section class="wrap section section-last" aria-labelledby="free-title">
   <div class="section-head">
-    <h2>Làm nghề tài chính</h2>
-    <a href="{{ base }}/nghe-nghiep/" class="link-strong">Bản đồ nghề</a>
+    <h2 id="free-title">Học thử miễn phí</h2>
+    <a href="{{ base }}/kien-thuc/" class="link-strong">Tất cả danh mục Kiến thức</a>
   </div>
-  <div class="career-grid">
-    {% for c in careers %}
-    {% include "_career_card.html" %}
-    {% endfor %}
-  </div>
-  <h3 class="h4 sub-head">Lộ trình kỹ năng cho công việc</h3>
-  <div class="path-grid">
-    {% for p in paths if p.branch == 'nghe-nghiep' %}
-    {% include "_path_card.html" %}
-    {% endfor %}
-  </div>
+  <ul class="topic-cards topic-cards-home" data-reveal>
+    {% for c in (topics | selectattr('articles') | list) + (topics | rejectattr('articles') | list) %}{% if loop.index <= 4 %}{% include "_category_card.html" %}{% endif %}{% endfor %}
+  </ul>
 </section>
 
-<section class="wrap section">
-  <div class="section-head">
-    <h2>Trực tiếp 16:00, thứ Hai đến thứ Năm</h2>
-    <a href="{{ base }}/truc-tiep/" class="link-strong">Lịch live</a>
-  </div>
-  <div class="trainer-grid">
-    {% for tr in trainers %}
-    {% include "_trainer_card.html" %}
-    {% endfor %}
-  </div>
-</section>
-
-<section class="wrap section section-last">
-  <div class="section-head">
-    <h2>Bài học mới cập nhật</h2>
-    <a href="{{ base }}/khoa-hoc/" class="link-strong">Tất cả khoá học</a>
-  </div>
-  <div class="latest">
-    {% for a in latest %}
-    <a class="latest-item" href="{{ a.url }}">
-      <span class="muted small strong">{{ a.topic.title if a.topic else a.module.title }} · {{ a.module.title }}</span>
-      <span class="latest-title">{{ a.title }}</span>
-      <span class="muted small">~{{ a.minutes }} phút đọc{% if a.tier != 'free' %} · {{ tier_label[a.tier] }}{% endif %}</span>
-    </a>
-    {% endfor %}
-  </div>
-</section>
+</div>
 {% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set nav = 'knowledge' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Kiến thức</span></nav>
+    <h1>Kiến thức kinh tế tài chính</h1>
+    <p class="lead">Thư viện bài viết miễn phí, chia theo danh mục. Mỗi bài có quiz ngắn và nằm trong một lộ trình, để bạn biết nên đọc gì tiếp theo. Muốn học sâu để đi làm? Xem <a href="{{ base }}/khoa-hoc/">khoá học chuyên sâu</a>. Cần file mẫu để tự làm? Vào <a href="{{ base }}/tai-nguyen/">kho tài nguyên</a>.</p>
+  </div>
+</section>
+
+<div class="wrap section-tight section-last" data-kt-views>
+  <div class="kt-toolbar">
+    <div class="kt-switch" role="group" aria-label="Chế độ xem">
+      <button type="button" class="kt-switch-btn" data-kt-view="chu-de" aria-pressed="true">Theo chủ đề</button>
+      <button type="button" class="kt-switch-btn" data-kt-view="bai-viet" aria-pressed="false">Theo bài viết <span class="kt-count">{{ lessons | length }}</span></button>
+    </div>
+    <a class="link-strong" href="{{ base }}/tim-lo-trinh/">Chưa biết đọc gì? Tìm lộ trình</a>
+  </div>
+
+  <div id="kt-chu-de" data-kt-panel="chu-de">
+    {% for sec in sections %}
+    <section id="{{ sec.slug }}" class="kt-section" aria-labelledby="sec-{{ sec.slug }}">
+      <div class="kt-section-head">
+        <h2 id="sec-{{ sec.slug }}" class="h3">{{ sec.title }}</h2>
+        <p class="small">{{ sec.desc }}</p>
+      </div>
+      <ul class="topic-cards">
+        {% for c in topics if c.section == sec.slug %}{% include "_category_card.html" %}{% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+    <a class="glossary-strip" href="{{ base }}/thuat-ngu/"><strong>Thuật ngữ</strong><span class="small">Tra nhanh các khái niệm kinh tế, tài chính, đầu tư</span><span aria-hidden="true">→</span></a>
+  </div>
+
+  <section id="kt-bai-viet" data-kt-panel="bai-viet" aria-label="Tất cả bài viết">
+    <ul class="art-cards" data-kt-list>
+      {% for a in lessons %}
+      <li class="art-card">
+        <a href="{{ a.url }}">
+          <span class="art-card-topic">{{ a.module.title }}{% if a.group_obj %} · {{ a.group_obj.title }}{% endif %}</span>
+          <span class="art-card-title">{{ a.title }}</span>
+          <span class="small">{{ a.description }}</span>
+          <span class="xsmall muted art-card-meta">~{{ a.minutes }} phút{% if a.video_url %} · có video{% endif %}{% if a.quiz %} · có quiz{% endif %}{% if a.tier != 'free' %} · {{ tier_label[a.tier] }}{% endif %}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if lessons | length > 9 %}
+    <div class="kt-more" hidden data-kt-more-wrap>
+      <button type="button" class="btn btn-outline" data-kt-more-btn>Xem thêm bài viết</button>
+      <p class="xsmall muted" data-kt-more-status aria-live="polite"></p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

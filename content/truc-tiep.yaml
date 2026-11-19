@@ -6,7 +6,7 @@ trainers:
     role: Digital Trainer · Phân tích cơ bản
     bio: Đọc báo cáo của BP Phân tích DSC cùng nhà đầu tư, chuyển luận điểm thành kịch bản giao dịch có điều kiện rõ ràng.
     topics: [Đọc vị doanh nghiệp, Đọc báo cáo phân tích, Kịch bản theo báo cáo]
-    paths: [tu-chon-co-phieu, phan-tich-doanh-nghiep]
+    paths: [tu-chon-co-phieu, chuyen-vien-phan-tich]
   - slug: tu
     name: Tú
     role: Digital Trainer · Phân tích kỹ thuật

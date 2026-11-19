@@ -25,6 +25,27 @@ quiz:
     options: ["Ổn định hơn, gắn bó dài hạn", "Biến động nhanh hơn, nhạy với lãi suất và tỷ giá", "Không ảnh hưởng đến tỷ giá"]
     answer: 1
     explain: Nhà đầu tư gián tiếp có thể mua bán nhanh, nên dòng vốn này dao động mạnh theo điều kiện thị trường toàn cầu.
+scenario:
+  who: Trưởng phòng
+  ask: "Số liệu xuất nhập khẩu 10 tháng vừa ra. Em tính giúp anh thặng dư thương mại và xuất khẩu tăng bao nhiêu so với cùng kỳ, để anh nhận định áp lực tỷ giá."
+  rows:
+    - ["Kim ngạch xuất khẩu 10 tháng 2026", "330 tỷ USD"]
+    - ["Kim ngạch nhập khẩu 10 tháng 2026", "308 tỷ USD"]
+    - ["Kim ngạch xuất khẩu 10 tháng 2025", "300 tỷ USD"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Cán cân thương mại 10 tháng thặng dư bao nhiêu tỷ USD?
+    answer: 22
+    tol: 0.05
+    unit: tỷ USD
+    hint: "Cán cân thương mại = xuất khẩu − nhập khẩu. Dương là thặng dư, âm là thâm hụt."
+    solution: "330 − 308 = 22 tỷ USD thặng dư. Nhiều ngoại tệ chảy vào hơn chảy ra, giúp giảm áp lực lên tỷ giá."
+  - q: Xuất khẩu tăng bao nhiêu phần trăm so với cùng kỳ năm trước?
+    answer: 10
+    tol: 0.05
+    unit: "%"
+    hint: "Tăng trưởng = (kỳ này ÷ cùng kỳ − 1) × 100."
+    solution: "(330 ÷ 300 − 1) × 100 = 10%."
 ---
 
 Việt Nam là một trong những nền kinh tế có độ mở thương mại cao. Vì vậy dòng tiền từ nước ngoài, qua xuất khẩu, đầu tư trực tiếp hay đầu tư trên thị trường chứng khoán, có ảnh hưởng lớn đến tỷ giá, thanh khoản và nhiều nhóm ngành niêm yết.

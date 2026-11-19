@@ -25,6 +25,27 @@ quiz:
     options: ["Các ngành phòng thủ như điện nước", "Các ngành chu kỳ như ngân hàng, chứng khoán, vật liệu", "Không có ngành nào tăng"]
     answer: 1
     explain: Khi kinh tế bắt đầu hồi phục và lãi suất còn thấp, nhóm ngành nhạy với chu kỳ thường hưởng lợi sớm nhất.
+scenario:
+  who: Trưởng phòng
+  ask: "Tổng cục Thống kê vừa công bố GDP. Em tính giúp anh tăng trưởng năm nay là bao nhiêu, và nếu năm sau đạt mục tiêu 6,5% thì quy mô nền kinh tế sẽ là bao nhiêu."
+  rows:
+    - ["GDP năm 2025 (giá so sánh)", "11.500 nghìn tỷ đồng"]
+    - ["GDP năm 2026 (giá so sánh)", "12.190 nghìn tỷ đồng"]
+    - ["Mục tiêu tăng trưởng năm 2027", "6,5%"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Tăng trưởng GDP năm 2026 là bao nhiêu phần trăm?
+    answer: 6
+    tol: 0.05
+    unit: "%"
+    hint: "Tăng trưởng GDP = (GDP năm nay ÷ GDP năm trước − 1) × 100. Dùng GDP giá so sánh để loại bỏ ảnh hưởng của lạm phát."
+    solution: "(12.190 ÷ 11.500 − 1) × 100 = 6%."
+  - q: Nếu năm 2027 tăng trưởng đúng 6,5%, GDP năm 2027 là bao nhiêu nghìn tỷ đồng? (làm tròn tới hàng đơn vị)
+    answer: 12982
+    tol: 1
+    unit: nghìn tỷ đồng
+    hint: "GDP năm sau = GDP năm nay × (1 + tốc độ tăng trưởng)."
+    solution: "12.190 × 1,065 ≈ 12.982 nghìn tỷ đồng."
 ---
 
 [[GDP]] (Gross Domestic Product, tổng sản phẩm trong nước) là chỉ số được nhắc đến nhiều nhất khi nói về sức khoẻ nền kinh tế. Bài này giải thích GDP được đo thế nào, đọc số liệu ra sao và cách dùng khái niệm [[chu kỳ kinh tế|Chu kỳ kinh tế]] trong đầu tư.

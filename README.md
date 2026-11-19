@@ -1,6 +1,6 @@
 # DSC Tài Chính Số
 
-Bản mẫu của **DSC Tài Chính Số** (taichinhso.dsc.com.vn): nền tảng đào tạo tài chính thực chiến của Chứng khoán DSC. Học theo mục tiêu (lộ trình), theo nghề (bản đồ nghề), qua khoá học miễn phí và trả phí, có Trainer live mỗi tuần. Bài học có quiz, bài thi cuối khoá, chứng nhận, thuật ngữ và phân quyền 3 tầng (Khách / Đã mở tài khoản / Đã eKYC).
+Bản mẫu của **DSC Tài Chính Số** (taichinhso.dsc.com.vn): nền tảng đào tạo kinh tế tài chính của Chứng khoán DSC cho người bắt đầu từ con số 0 (nhà đầu tư F0, học sinh, sinh viên, người đi làm). Lộ trình là xương sống: nền tảng kinh tế tài chính, đầu tư và nghề tài chính (chặng cuối là Thực tập số). Người mới làm khảo sát 4 câu để nhận lộ trình phù hợp. Bài học có quiz, bài thi cuối khoá, chứng nhận, thuật ngữ và phân quyền 3 tầng (Khách / Đã mở tài khoản / Đã eKYC).
 
 Phân vai với www.dsc.com.vn: taichinhso dạy **khái niệm, kỹ năng, nghề**; dsc.com.vn giữ **kiến thức ứng dụng vào đầu tư** và báo cáo phân tích. Mỗi từ khoá chỉ thuộc một URL (xem `content/keyword-map.csv`).
 
@@ -11,14 +11,17 @@ Website tĩnh, tự build và deploy lên GitHub Pages mỗi lần đẩy code l
 ```
 content/
   site.yaml              # tên site, định vị, bảng quyền lợi, link mở tài khoản / Thực tập số
-  chu-de.yaml            # chủ đề và nhóm bài → URL bài học /<chu-de>/<nhom>/<bai>/
-  modules.yaml           # khoá học miễn phí và trả phí (topic, topics, price…)
-  lo-trinh.yaml          # lộ trình học: các chặng, mỗi chặng gồm bài / khoá / bài thi / live
-  nghe-nghiep.yaml       # bản đồ nghề: thang cấp bậc, ma trận kỹ năng, lộ trình chính
+  kien-thuc.yaml         # Kiến thức miễn phí: nhóm danh mục + danh mục → URL /<danh-muc>/<nhom>/<bai>/
+  modules.yaml           # khoá học trả phí (price, related: danh mục nên đọc trước)
+  lo-trinh.yaml          # lộ trình học (3 nhóm), mỗi chặng có 2 hộp kỹ năng: bài / khoá / live / DSC Demo / Forum / bài thi
+  khao-sat.yaml          # khảo sát "Tìm lộ trình cho bạn": câu hỏi và luật gợi ý
+  nhiem-vu.yaml          # nhiệm vụ hôm nay, điểm danh
+  qua-tang.yaml          # quà đổi bằng Điểm DSC
   truc-tiep.yaml         # Trainer và lịch live
   keyword-map.csv        # keyword map chung với www.dsc.com.vn
   glossary.yaml          # thuật ngữ
-  khoa-hoc/<khoa-hoc>/   # mỗi bài học là 1 file .md
+  kien-thuc/<danh-muc>/  # mỗi bài viết miễn phí là 1 file .md
+  khoa-hoc/<khoa-hoc>/   # bài học riêng của khoá trả phí (nếu có)
   bai-thi/<khoa-hoc>.yaml
 templates/               # giao diện (Jinja)
 static/                  # CSS, JS, ảnh
@@ -27,13 +30,13 @@ build.py                 # tạo website vào thư mục dist/
 
 ## Thêm bài viết mới
 
-Tạo file `content/khoa-hoc/<slug-khoa-hoc>/<số>-<tên>.md`:
+Tạo file `content/kien-thuc/<slug-danh-muc>/<số>-<tên>.md`:
 
 ```markdown
 ---
 title: Tên bài viết
 slug: ten-bai-viet
-group: chi-tieu-kinh-te   # nhóm trong chủ đề của khoá (chu-de.yaml) → URL /<chu-de>/<group>/<slug>/
+group: chi-tieu-kinh-te   # nhóm trong danh mục (kien-thuc.yaml) → URL /<danh-muc>/<group>/<slug>/
 keyword: từ khoá chính    # mỗi từ khoá chỉ 1 URL; build báo lỗi nếu trùng
 order: 13            # thứ tự trong khoá
 minutes: 8           # thời gian đọc
@@ -43,6 +46,18 @@ description: Mô tả ngắn cho Google.
 takeaways:
   - Ý chính 1
   - Ý chính 2
+scenario:            # (tuỳ chọn) thẻ tình huống mở bài
+  who: Trưởng phòng
+  ask: "Câu hỏi thực tế người học sẽ trả lời được sau bài"
+  rows: [["Chỉ số", "Giá trị"]]
+  note: Số liệu giả định để luyện tập.
+exercises:           # (tuỳ chọn) bài tập tính toán, chấm tự động; +5 điểm mỗi bài giải đúng lần đầu
+  - q: Đề bài?
+    answer: 4.03     # đáp số (dùng dấu chấm thập phân)
+    tol: 0.02        # sai số chấp nhận
+    unit: "%"
+    hint: Công thức gợi ý.
+    solution: Lời giải hiện khi đúng hoặc sai 2 lần.
 quiz:
   - q: Câu hỏi?
     options: ["Đáp án A", "Đáp án B", "Đáp án C"]   # luôn đặt trong ngoặc kép
@@ -73,13 +88,22 @@ Huy hiệu khai báo trong `content/badges.yaml` (tên, mô tả, điều kiện
 - Điều kiện hỗ trợ: `articles`, `module`, `quiz_first`, `exam_perfect`, `streak`, `terms`, `explore`, `night_owl` (xem chú thích đầu file badges.yaml).
 - Chỉ thưởng cho việc học, không gắn với hành vi giao dịch.
 
-Thêm khoá học mới: thêm mục vào `modules.yaml` và tạo thư mục `content/khoa-hoc/<slug>/`. Khoá miễn phí chưa có thư mục sẽ hiển thị "Sắp ra mắt". Khoá trả phí (`price` > 0) có trang giới thiệu tạo từ YAML; bài học riêng của khoá trả phí tự gắn `noindex`.
+Thêm danh mục Kiến thức: thêm mục vào `kien-thuc.yaml` và tạo thư mục `content/kien-thuc/<slug>/`. Danh mục chưa có bài hiển thị "Đang biên soạn" và không vào sitemap. Thêm khoá trả phí: thêm mục vào `modules.yaml` (`price` > 0); trang giới thiệu `/khoa-hoc/<slug>/` tạo từ YAML, bài học riêng của khoá tự gắn `noindex`.
 
-## Lộ trình, nghề nghiệp, chủ đề
+## Nhiệm vụ hôm nay, điểm danh, đổi quà, hệ sinh thái
 
-- **Lộ trình** (`lo-trinh.yaml`) trả lời "học gì, theo thứ tự nào". Mỗi chặng liệt kê `{lesson: khoa/bai}`, `{course: khoa}`, `{exam: khoa}`, `{live: trainer, text}` hoặc `{text, url}`. Tiến độ lộ trình tính từ bài đã hoàn thành; bài học hiện thanh "Lộ trình · Chặng · Bài x/n".
-- **Bản đồ nghề** (`nghe-nghiep.yaml`) đứng trên lộ trình: mỗi nghề có thang cấp bậc, ma trận kỹ năng × cấp bậc (mỗi kỹ năng trỏ tới nơi học), 1 lộ trình chính và các lộ trình bổ trợ. Không tự điền thu nhập khi chưa có số liệu kèm nguồn.
-- **Chủ đề** (`chu-de.yaml`) sinh hub `/<chu-de>/` và trang nhóm `/<chu-de>/<nhom>/`. Một khoá thuộc nhiều chủ đề qua `topics`. Hub chưa có bài học được gắn `noindex`.
+- **Nhiệm vụ hôm nay** và **điểm danh 7 ngày** khai báo trong `content/nhiem-vu.yaml`. Khối nhiệm vụ hiện ở trang chủ và `/hoc-tap/`, làm mới lúc 00:00.
+- **Điểm DSC** = điểm học (bài, quiz, huy hiệu) + thưởng nhiệm vụ/điểm danh − điểm đã đổi quà. Số dư hiện trên header khi đã đăng nhập.
+- **Đổi quà** (`/doi-qua/`) khai báo trong `content/qua-tang.yaml`. Quà hiện vật cần eKYC. Bản demo lưu quà đã đổi trên trình duyệt.
+- **DSC Demo / DSC Forum**: link trong `site.yaml` (`demo_url`, `forum_url`). Cuối mỗi bài có khối dẫn sang hai sản phẩm. Gợi ý riêng cho từng bài đặt bằng `demo_task:` và `forum_task:` trong front matter. Mọi link có `data-eco="demo|forum"` đều được tính vào nhiệm vụ.
+- Kế hoạch và backlog: `docs/ke-hoach-trai-nghiem-hoc.md`.
+
+## Lộ trình, khảo sát, chủ đề
+
+- **Lộ trình** (`lo-trinh.yaml`) là xương sống của site, chia 3 nhóm (`group`): `nen-tang` (nền tảng kinh tế tài chính), `dau-tu`, `nghe` (nghề tài chính). Trang lộ trình vẽ thành bản đồ chặng: mỗi chặng có 2 hộp kỹ năng `left`/`right`, mỗi mục là `{lesson}`, `{course}`, `{exam}`, `{live, text}`, `{demo: "…"}`, `{forum: "…"}`, `{internship: "…"}` hoặc `{text, url}` (thêm `soon: true` nếu chưa có nội dung). Mỗi mục tự gắn nhãn: Bài free, Khoá trả phí, Live, DSC Demo, DSC Forum, Bài thi, Sắp có. Lộ trình nghề có thêm `job`, `ladder`, `certificate`; chặng cuối là Thực tập số (`/thuc-tap-so/`). Tiến độ tính từ bài đã hoàn thành; bài học hiện thanh "Lộ trình · Chặng · Bài x/n".
+- **Khảo sát "Tìm lộ trình cho bạn"** (`khao-sat.yaml`): 4 câu hỏi, luật gợi ý xét từ trên xuống. Hiện ở hero trang chủ, trang `/tim-lo-trinh/`, đầu trang Lộ trình và cuối bài viết chưa thuộc lộ trình nào. Thành viên nhận +20 Điểm DSC một lần; kết quả dùng cho "Tiếp tục học" trên trang chủ.
+- **Link cũ** (`/nghe-nghiep/…`, các lộ trình đổi tên) tự chuyển sang trang mới: danh sách `REDIRECTS` trong `build.py`.
+- **Kiến thức** (`kien-thuc.yaml`): trang `/kien-thuc/` liệt kê danh mục theo nhóm; mỗi danh mục có trang `/<slug>/` (bài viết, tiến độ, huy hiệu, bài thi `/<slug>/bai-thi/`) và trang nhóm `/<slug>/<nhom>/`. Trong lộ trình: `{category: slug}` trỏ tới danh mục miễn phí, `{course: slug}` trỏ tới khoá trả phí. Link cũ `/khoa-hoc/<danh-muc>/` tự chuyển sang `/<danh-muc>/`.
 - Build cảnh báo khi từ khoá của bài trùng với URL trên host khác trong `keyword-map.csv`.
 
 ## Chạy thử trên máy

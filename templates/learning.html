@@ -20,39 +20,105 @@
     </div>
   </div>
   <div data-show="member" hidden>
-    <h1>Chào <span data-user-name></span></h1>
-    <div class="learn-top">
-      <a class="continue-card" href="#" data-continue>
-        <span class="small mint">Tiếp tục học</span>
-        <span class="continue-title" data-continue-title></span>
-        <span class="continue-meta"><span class="bar bar-dark"><span data-continue-fill></span></span><span class="small" data-continue-count></span></span>
-        <span class="btn btn-primary">Đọc tiếp</span>
-      </a>
-      <dl class="stat-grid">
-        <div><dt>Điểm</dt><dd data-stat="points">0</dd></div>
-        <div><dt>Bài viết đã đọc</dt><dd data-stat="read">0</dd></div>
-        <div><dt>Chuỗi ngày học</dt><dd data-stat="streak">0</dd></div>
-        <div><dt>Huy hiệu</dt><dd data-stat="badges">0</dd></div>
-      </dl>
+    <div class="profile-head">
+      <span class="avatar avatar-lg" data-user-initial>A</span>
+      <div>
+        <h1 class="h3">Chào <span data-user-name></span></h1>
+        <p class="small"><span class="badge" data-tier-badge></span> · <strong data-stat="points">0</strong> Điểm DSC · chuỗi ngày học <strong data-stat="streak">0</strong></p>
+      </div>
     </div>
-    <div class="two-col two-col-tight">
-      <section class="col-main">
-        <h2 class="list-head h3">Lộ trình của tôi</h2>
-        <div class="path-grid path-grid-2">
-          {% for p in paths if p.lkeys %}{% include "_path_card.html" %}{% endfor %}
+    <div class="tabs" role="tablist" aria-label="Hồ sơ học tập" data-tabs>
+      <button type="button" role="tab" id="tab-tong-quan" aria-controls="tong-quan" data-tab="tong-quan">Tổng quan</button>
+      <button type="button" role="tab" id="tab-viec-hoc" aria-controls="viec-hoc" data-tab="viec-hoc">Việc học</button>
+      <button type="button" role="tab" id="tab-lich-hoc" aria-controls="lich-hoc" data-tab="lich-hoc">Lịch học</button>
+      <button type="button" role="tab" id="tab-huy-hieu" aria-controls="huy-hieu" data-tab="huy-hieu">Huy hiệu</button>
+      <button type="button" role="tab" id="tab-diem-qua" aria-controls="diem-qua" data-tab="diem-qua">Điểm và quà</button>
+      <button type="button" role="tab" id="tab-da-luu" aria-controls="da-luu" data-tab="da-luu">Đã lưu</button>
+    </div>
+
+    <section id="tong-quan" role="tabpanel" aria-labelledby="tab-tong-quan" class="tab-panel">
+      <div class="learn-top">
+        <a class="continue-card" href="#" data-continue>
+          <span class="small mint">Tiếp tục học</span>
+          <span class="continue-title" data-continue-title></span>
+          <span class="continue-meta"><span class="bar bar-dark"><span data-continue-fill></span></span><span class="small" data-continue-count></span></span>
+          <span class="btn btn-primary">Đọc tiếp</span>
+        </a>
+        <dl class="stat-grid">
+          <div><dt>Điểm DSC · <a href="{{ base }}/doi-qua/">Đổi quà</a></dt><dd data-stat="points">0</dd></div>
+          <div><dt>Bài viết đã đọc</dt><dd data-stat="read">0</dd></div>
+          <div><dt title="Ngày có mở bài học, giải bài tập hoặc chơi đố vui. Chỉ điểm danh thì không tính.">Chuỗi ngày học</dt><dd data-stat="streak">0</dd></div>
+          <div><dt>Huy hiệu</dt><dd data-stat="badges">0</dd></div>
+        </dl>
+      </div>
+      <div id="nhiem-vu" class="learn-missions">{% include "_missions.html" %}</div>
+    </section>
+
+    <section id="viec-hoc" role="tabpanel" aria-labelledby="tab-viec-hoc" class="tab-panel" hidden>
+      <div class="two-col two-col-tight">
+        <div class="col-main">
+          <h2 class="list-head h3">Lộ trình của tôi</h2>
+          <div class="path-grid path-grid-2">
+            {% for p in paths if p.lkeys %}{% include "_path_card.html" %}{% endfor %}
+          </div>
+          <h2 class="list-head h3 mt">Kiến thức đã học</h2>
+          <ul class="my-modules" data-my-modules></ul>
         </div>
-        <h2 class="list-head h3 mt">Khoá học của tôi</h2>
-        <ul class="my-modules" data-my-modules></ul>
-      </section>
-      <aside class="col-side">
-        <section class="card">
-          <h2 class="h4">Chứng chỉ</h2>
-          <div data-certs><p class="small muted">Chưa có chứng chỉ. Hoàn thành bài thi cuối khoá để nhận.</p></div>
-        </section>
-      </aside>
-    </div>
+        <aside class="col-side">
+          <section class="card">
+            <h2 class="h4">Chứng chỉ</h2>
+            <div data-certs><p class="small muted">Chưa có chứng chỉ. Hoàn thành bài thi cuối khoá để nhận.</p></div>
+          </section>
+          <section class="card card-mint">
+            <h2 class="h4">Thi đầu tư mô phỏng</h2>
+            <p class="small">Xếp hạng danh mục tiền ảo và các cuộc thi theo mùa nằm trên DSC Demo.</p>
+            <a class="btn btn-dark btn-sm" href="{{ site.demo_contest_url }}" target="_blank" rel="noopener" data-eco="demo">Mở DSC Demo ↗</a>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="lich-hoc" role="tabpanel" aria-labelledby="tab-lich-hoc" class="tab-panel" hidden>
+      <div class="list-head">
+        <h2 class="h3">35 ngày gần nhất</h2>
+        <span class="small" data-cal-summary></span>
+      </div>
+      <div class="cal-legend small">
+        <span><i class="cal-dot is-learn"></i>Có học</span>
+        <span><i class="cal-dot is-ci"></i>Điểm danh</span>
+        <span><i class="cal-dot is-tv"></i>Đố vui</span>
+      </div>
+      <ol class="cal" data-cal></ol>
+      <p class="xsmall muted">Ngày có học: mở bài học, giải bài tập hoặc chơi xong đố vui. Chuỗi ngày học tính theo các ngày này.</p>
+    </section>
+
+    <section id="diem-qua" role="tabpanel" aria-labelledby="tab-diem-qua" class="tab-panel" hidden>
+      <div class="two-col two-col-tight">
+        <div class="col-main">
+          <h2 class="list-head h3">Lịch sử điểm</h2>
+          <ul class="pts-log" data-pts-log></ul>
+        </div>
+        <aside class="col-side">
+          <section class="card">
+            <h2 class="h4">Số dư</h2>
+            <p class="balance-num balance-num-sm"><span data-points-balance>0</span></p>
+            <p class="xsmall">Đã tích luỹ <span data-points-earned>0</span> · đã dùng <span data-points-spent>0</span></p>
+            <a class="btn btn-primary btn-sm" href="{{ base }}/doi-qua/">Đổi quà</a>
+          </section>
+          <section class="card">
+            <h2 class="h4">Quà đã đổi</h2>
+            <ul class="link-list" data-my-gifts-lite><li class="small muted">Bạn chưa đổi quà nào.</li></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="da-luu" role="tabpanel" aria-labelledby="tab-da-luu" class="tab-panel" hidden>
+      <h2 class="list-head h3">Bài đã lưu và ghi chú</h2>
+      <ul class="saved-list" data-saved-list></ul>
+    </section>
   </div>
-  <section id="huy-hieu" class="badges-section">
+  <section id="huy-hieu" class="badges-section tab-panel" role="tabpanel" aria-labelledby="tab-huy-hieu">
     <div class="list-head">
       <h2 class="h3">Huy hiệu</h2>
       <span class="small" data-badge-count></span>

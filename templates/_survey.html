@@ -1,0 +1,6 @@
+{# Khảo sát "Tìm lộ trình cho bạn". Câu hỏi và luật gợi ý: content/khao-sat.yaml. JS: static/js/app.js (survey). #}
+<script type="application/json" id="survey-data">{{ survey_data | json | safe }}</script>
+<div class="survey{% if survey_compact %} survey-compact{% endif %}" data-survey aria-live="polite">
+  <noscript><a class="btn btn-primary" href="{{ base }}/lo-trinh/">Xem tất cả lộ trình</a></noscript>
+  <p class="small">Đang tải khảo sát…</p>
+</div>

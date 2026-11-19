@@ -25,6 +25,29 @@ quiz:
     options: [Thắt chặt chính sách tiền tệ, Hạ lãi suất mạnh, Không có phản ứng]
     answer: 0
     explain: Để kiểm soát lạm phát, ngân hàng trung ương thường tăng lãi suất hoặc hút bớt tiền khỏi hệ thống.
+scenario:
+  who: Trưởng phòng
+  ask: "Em xem nhanh giúp anh: CPI tháng 10 năm nay so với cùng kỳ năm ngoái thì lạm phát là bao nhiêu? Có vượt mục tiêu 4,5% không, để chiều anh báo cáo."
+  rows:
+    - ["CPI tháng 10/2025 (năm gốc = 100)", "104,2"]
+    - ["CPI tháng 10/2026", "108,4"]
+    - ["Mục tiêu lạm phát cả năm", "4,5%"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Lạm phát tháng 10/2026 so với cùng kỳ năm trước là bao nhiêu phần trăm? (làm tròn 2 chữ số thập phân)
+    answer: 4.03
+    tol: 0.02
+    unit: "%"
+    hint: "Lạm phát so với cùng kỳ = (CPI kỳ này ÷ CPI cùng kỳ năm trước − 1) × 100."
+    solution: "(108,4 ÷ 104,2 − 1) × 100 ≈ 4,03%. Thấp hơn mục tiêu 4,5% khoảng 0,47 điểm phần trăm."
+  - q: Một ly cà phê giá 30.000 đồng hôm nay. Nếu giá tăng đúng bằng mức lạm phát vừa tính, năm sau ly cà phê giá khoảng bao nhiêu đồng? (làm tròn tới trăm đồng)
+    answer: 31200
+    tol: 100
+    unit: đồng
+    hint: "Giá năm sau = giá hôm nay × (1 + lạm phát)."
+    solution: "30.000 × (1 + 4,03%) ≈ 31.209, làm tròn khoảng 31.200 đồng."
+demo_task: "Lập danh mục mô phỏng 2 mã: một doanh nghiệp bán lẻ hàng thiết yếu và một doanh nghiệp bất động sản. Theo dõi hai mã phản ứng ra sao vào ngày công bố CPI."
+forum_task: "Hỏi chuyên gia: CPI tháng này tăng thì nhóm ngành nào đáng chú ý?"
 ---
 
 Bạn có để ý một bát phở hay một ly cà phê ngày nay đắt hơn nhiều so với mười năm trước? Đó là [[lạm phát|Lạm phát]]. Với nhà đầu tư, lạm phát không chỉ là chuyện giá cả: nó là biến số then chốt quyết định hướng đi của lãi suất và định giá tài sản.

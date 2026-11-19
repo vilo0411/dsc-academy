@@ -25,6 +25,29 @@ quiz:
     options: ["Bán ngoại tệ từ dự trữ và hút bớt tiền đồng qua tín phiếu", "Hạ mạnh lãi suất điều hành", "Ngừng công bố tỷ giá"]
     answer: 0
     explain: Bán ngoại tệ tăng cung USD; phát hành tín phiếu làm giảm thanh khoản VND, nâng lãi suất ngắn hạn.
+scenario:
+  who: Trưởng phòng
+  ask: "Công ty khách hàng của mình nhập nguyên liệu, đang nợ nhà cung cấp 2 triệu USD. Tỷ giá vừa từ 25.000 lên 26.000. Em tính giúp khoản nợ quy ra tiền đồng đã tăng bao nhiêu."
+  rows:
+    - ["Nợ phải trả bằng ngoại tệ", "2.000.000 USD"]
+    - ["Tỷ giá USD/VND đầu năm", "25.000"]
+    - ["Tỷ giá USD/VND hiện tại", "26.000"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Tỷ giá USD/VND đã tăng bao nhiêu phần trăm?
+    answer: 4
+    tol: 0.05
+    unit: "%"
+    hint: "Mức tăng = (tỷ giá mới ÷ tỷ giá cũ − 1) × 100."
+    solution: "(26.000 ÷ 25.000 − 1) × 100 = 4%. Tức là cần nhiều hơn 4% tiền đồng để mua 1 USD: VND mất giá."
+  - q: Khoản nợ quy ra tiền đồng tăng thêm bao nhiêu tỷ đồng?
+    answer: 2
+    tol: 0.01
+    unit: tỷ đồng
+    hint: "Phần tăng thêm = số USD nợ × (tỷ giá mới − tỷ giá cũ). 1 tỷ = 1.000.000.000 đồng."
+    solution: "2.000.000 × (26.000 − 25.000) = 2.000.000.000 đồng = 2 tỷ đồng. Đây là khoản lỗ tỷ giá, ăn trực tiếp vào lợi nhuận của doanh nghiệp."
+demo_task: "Thêm vào danh mục mô phỏng một doanh nghiệp xuất khẩu và một doanh nghiệp nhập khẩu nguyên liệu, theo dõi khi tỷ giá USD/VND biến động."
+forum_task: "Hỏi trên Forum: tỷ giá tăng thì doanh nghiệp có nợ vay USD bị ảnh hưởng thế nào?"
 ---
 
 Tỷ giá là giá của một đồng tiền tính bằng một đồng tiền khác. Với Việt Nam, tỷ giá được quan tâm nhất là USD/VND. Một nền kinh tế mở, xuất nhập khẩu lớn và nhận nhiều vốn ngoại như Việt Nam rất nhạy cảm với biến động tỷ giá.

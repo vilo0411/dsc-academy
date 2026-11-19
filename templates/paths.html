@@ -4,23 +4,31 @@
 <section class="page-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Lộ trình</span></nav>
-    <h1>Lộ trình học</h1>
-    <p class="lead">Mỗi lộ trình trả lời một câu hỏi: học gì, theo thứ tự nào để làm được một việc cụ thể. Chọn theo mục tiêu của bạn, học từng chặng và theo dõi tiến độ.</p>
+    <h1>Lộ trình học kinh tế tài chính</h1>
+    <p class="lead">Mỗi lộ trình chỉ ra học gì, theo thứ tự nào để làm được một việc cụ thể: hiểu kinh tế, quản lý tiền, đầu tư hay vào nghề tài chính. Mỗi chặng gồm bài viết miễn phí, khoá học, buổi live và bài thực hành trên DSC Demo.</p>
   </div>
 </section>
-<div class="wrap section">
-  <div class="section-head section-head-plain"><h2 class="h3">Đầu tư cho bản thân</h2></div>
-  <div class="path-grid">
-    {% for p in paths if p.branch == 'dau-tu' %}{% include "_path_card.html" %}{% endfor %}
-  </div>
+
+<div class="wrap section-tight">
+  <a class="survey-banner" href="{{ base }}/tim-lo-trinh/">
+    <span class="survey-banner-copy">
+      <span class="eyebrow">Chưa biết bắt đầu từ đâu?</span>
+      <strong>Trả lời 4 câu, nhận lộ trình phù hợp với bạn</strong>
+      <span class="small">Khoảng 1 phút. Dành cho học sinh, sinh viên, người đi làm và nhà đầu tư mới.</span>
+    </span>
+    <span class="btn btn-primary">Làm khảo sát</span>
+  </a>
 </div>
-<div class="wrap section section-last">
-  <div class="section-head section-head-plain">
-    <h2 class="h3">Kỹ năng cho công việc</h2>
-    <a href="{{ base }}/nghe-nghiep/" class="link-strong">Chưa chọn được? Xem bản đồ nghề</a>
+
+{% for gk, g in groups.items() %}
+<section id="{{ gk }}" class="wrap section{% if loop.last %} section-last{% endif %}" aria-labelledby="g-{{ gk }}">
+  <div class="section-head">
+    <h2 id="g-{{ gk }}" class="h3">{{ g.title }}</h2>
+    <p class="small">{{ g.desc }}</p>
   </div>
   <div class="path-grid">
-    {% for p in paths if p.branch == 'nghe-nghiep' %}{% include "_path_card.html" %}{% endfor %}
+    {% for p in paths if p.group == gk %}{% include "_path_card.html" %}{% endfor %}
   </div>
-</div>
+</section>
+{% endfor %}
 {% endblock %}

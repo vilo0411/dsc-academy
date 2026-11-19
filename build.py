@@ -8,6 +8,7 @@ from ./templates, copies ./static, and writes the site to ./dist.
     BASE_PATH="" python build.py    # build for a domain root
 """
 import csv
+import hashlib
 import json
 import os
 import re
@@ -29,6 +30,25 @@ SITE_URL = os.environ.get("SITE_URL", "https://vilo0411.github.io").rstrip("/")
 TIER_RANK = {"free": 0, "acct": 1, "ekyc": 2}
 TIER_LABEL = {"free": "Miễn phí", "acct": "Cần mở tài khoản", "ekyc": "Cần eKYC"}
 LEVEL_LABEL = {"basic": "Cơ bản", "mid": "Trung cấp", "adv": "Nâng cao"}
+# Nhóm lộ trình (lo-trinh.yaml: group)
+PATH_GROUPS = {
+    "nen-tang": {"title": "Nền tảng kinh tế tài chính", "desc": "Hiểu kinh tế và quản lý tiền của chính mình. Bắt đầu ở đây nếu bạn chưa biết gì."},
+    "dau-tu": {"title": "Đầu tư", "desc": "Từ nhà đầu tư F0 đến tự chọn cổ phiếu và giao dịch có kế hoạch."},
+    "nghe": {"title": "Nghề tài chính", "desc": "Cho sinh viên kinh tế tài chính và người chuyển ngành. Chặng cuối là Thực tập số."},
+}
+# Link cũ → trang mới (bỏ Bản đồ nghề, gộp/đổi tên lộ trình)
+REDIRECTS = {
+    "dau-tu": "/kien-thuc/#dau-tu",
+    "excel": "/khoa-hoc/",
+    "nghe-nghiep": "/lo-trinh/#nghe",
+    "nghe-nghiep/nha-phan-tich": "/lo-trinh/chuyen-vien-phan-tich/",
+    "nghe-nghiep/nha-tu-van": "/lo-trinh/nha-moi-gioi/",
+    "nghe-nghiep/nhan-su-ngan-hang": "/lo-trinh/lam-viec-o-ngan-hang/",
+    "nghe-nghiep/nhan-su-van-phong": "/lo-trinh/lam-viec-o-ngan-hang/",
+    "lo-trinh/phan-tich-doanh-nghiep": "/lo-trinh/chuyen-vien-phan-tich/",
+    "lo-trinh/tu-van-dau-tu": "/lo-trinh/nha-moi-gioi/",
+    "lo-trinh/excel-tai-chinh": "/lo-trinh/lam-viec-o-ngan-hang/",
+}
 
 
 def slugify(value, separator="-"):
@@ -275,6 +295,104 @@ def need(value, msg):
     return value
 
 
+
+# ---------- file Excel mẫu (kho tài nguyên): tự viết .xlsx tối giản, không cần thư viện ngoài ----------
+XLSX_FMT = {"%": 2, "đ": 3, "x": 4}   # style index trong styles.xml
+
+
+def _col(n):
+    s = ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+def _xesc(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _cell(ref, v):
+    if v is None or v == "":
+        return ""
+    style = 0
+    if isinstance(v, str) and "|" in v and v.rsplit("|", 1)[1] in XLSX_FMT:
+        v, k = v.rsplit("|", 1)
+        style = XLSX_FMT[k]
+        if not v.startswith("="):
+            try:
+                v = float(v) if "." in v else int(v)
+            except ValueError:
+                pass
+    if isinstance(v, bool):
+        v = str(v)
+    st = f' s="{style}"' if style else ""
+    if isinstance(v, (int, float)):
+        return f'<c r="{ref}"{st}><v>{v}</v></c>'
+    if v.startswith("="):
+        return f'<c r="{ref}"{st}><f>{_xesc(v[1:])}</f></c>'
+    if v.startswith("**"):
+        return f'<c r="{ref}" t="inlineStr" s="1"><is><t>{_xesc(v[2:])}</t></is></c>'
+    return f'<c r="{ref}" t="inlineStr"><is><t xml:space="preserve">{_xesc(v)}</t></is></c>'
+
+
+def _expand_rows(rows):
+    out = []
+    for r in rows:
+        if isinstance(r, dict):
+            start = len(out) + 1
+            for n in range(1, int(r["repeat"]) + 1):
+                rn = start + n - 1
+                out.append([n if c == "{n}" else (c.replace("{r}", str(rn)) if isinstance(c, str) else c) for c in r["row"]])
+        else:
+            out.append(r or [])
+    return out
+
+
+def write_xlsx(path, sheets):
+    import zipfile
+    names = [sh["name"] for sh in sheets]
+    ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+          + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(1, len(sheets) + 1))
+          + "</Types>")
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+    wb = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+          '<sheets>' + "".join(f'<sheet name="{_xesc(n)}" sheetId="{i}" r:id="rId{i}"/>' for i, n in enumerate(names, 1)) + '</sheets>'
+          '<calcPr calcId="0" fullCalcOnLoad="1"/></workbook>')
+    wbrels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+              + "".join(f'<Relationship Id="rId{i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in range(1, len(sheets) + 1))
+              + f'<Relationship Id="rId{len(sheets) + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')
+    styles = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+              '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>'
+              '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+              '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+              '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+              '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+              '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+              '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+              '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+              '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+              '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ct)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("xl/workbook.xml", wb)
+        z.writestr("xl/_rels/workbook.xml.rels", wbrels)
+        z.writestr("xl/styles.xml", styles)
+        for i, sh in enumerate(sheets, 1):
+            cols = "".join(f'<col min="{j}" max="{j}" width="{w}" customWidth="1"/>' for j, w in enumerate(sh.get("cols") or [], 1))
+            body = "".join(
+                f'<row r="{ri}">' + "".join(_cell(f"{_col(ci)}{ri}", v) for ci, v in enumerate(row, 1)) + "</row>"
+                for ri, row in enumerate(_expand_rows(sh["rows"]), 1))
+            z.writestr(f"xl/worksheets/sheet{i}.xml",
+                       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                       + (f"<cols>{cols}</cols>" if cols else "") + f"<sheetData>{body}</sheetData></worksheet>")
+
+
 def main():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -282,13 +400,25 @@ def main():
     DIST.mkdir(exist_ok=True)
 
     site = load_yaml("site.yaml")
-    modules = load_yaml("modules.yaml")
+    # Kiến thức (danh mục miễn phí) + khoá học trả phí. Nội bộ cả hai đều là "module": cùng cơ chế bài viết, tiến độ, huy hiệu.
+    kt = load_yaml("kien-thuc.yaml")
+    sections, categories = kt["sections"], sorted(kt["categories"], key=lambda c: c["order"])
+    paid_courses = load_yaml("modules.yaml")
+    sec_by = {x["slug"]: x for x in sections}
+    for c in categories:
+        need(c.get("section") in sec_by, f"kien-thuc.yaml {c['slug']}: unknown section '{c.get('section')}'")
+        c["category"], c["price"] = True, 0
+    for m in paid_courses:
+        need((m.get("price") or 0) > 0, f"modules.yaml {m['slug']}: chỉ chứa khoá trả phí (price > 0); kiến thức miễn phí đặt ở kien-thuc.yaml")
+        m["category"] = False
+    modules = categories + paid_courses
     glossary = load_yaml("glossary.yaml")
     badges = load_yaml("badges.yaml")
-    topics = load_yaml("chu-de.yaml", [])
     paths = load_yaml("lo-trinh.yaml", [])
-    careers = load_yaml("nghe-nghiep.yaml", [])
+    survey = load_yaml("khao-sat.yaml", {"questions": [], "rules": [], "points": 0})
     live = load_yaml("truc-tiep.yaml", {"trainers": [], "schedule": []})
+    missions = load_yaml("nhiem-vu.yaml", {"daily": [], "chest": 0, "checkin": []})
+    gifts = load_yaml("qua-tang.yaml", {"groups": [], "earn": []})
     kmap = load_keyword_map()
 
     (DIST / "img" / "badges").mkdir(parents=True, exist_ok=True)
@@ -312,6 +442,10 @@ def main():
             return site.get("open_account_url", "#")
         if url == "internship":
             return site.get("internship_url", "#")
+        if url == "demo":
+            return site.get("demo_url", "#")
+        if url == "forum":
+            return site.get("forum_url", "#")
         if url and url.startswith("/"):
             return BASE + url
         return url or ""
@@ -325,7 +459,6 @@ def main():
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    import hashlib
     asset_v = hashlib.md5(
         (ROOT / "static" / "css" / "style.css").read_bytes() + (ROOT / "static" / "js" / "app.js").read_bytes()
     ).hexdigest()[:10]
@@ -339,6 +472,33 @@ def main():
     env.filters["vnd"] = vnd
     env.filters["link"] = link
 
+    # ---- daily missions + gifts (nhiem-vu.yaml, qua-tang.yaml)
+    kinds = {"read", "quiz", "demo", "forum"}
+    for m in missions["daily"]:
+        need(m.get("kind") in kinds, f"nhiem-vu.yaml {m.get('id')}: kind must be one of {sorted(kinds)}")
+        m.setdefault("target", 1)
+        if m.get("cta"):
+            m["cta"]["url"] = link(m["cta"]["url"])
+    need(len(missions.get("checkin", [])) == 7, "nhiem-vu.yaml: checkin needs 7 values (one per day)")
+    for ev in missions.get("events") or []:
+        need(ev.get("id") and ev.get("points") and ev.get("hosts"), f"nhiem-vu.yaml events: cần id, points, hosts ({ev.get('id')})")
+        ev["until"] = str(ev.get("until") or "")
+    missions.setdefault("events", [])
+    gift_ids = set()
+    for g in gifts["groups"]:
+        for it in g["items"]:
+            need(it["id"] not in gift_ids, f"qua-tang.yaml: duplicate id '{it['id']}'")
+            need(it.get("need") in ("acct", "ekyc"), f"qua-tang.yaml {it['id']}: need must be acct or ekyc")
+            gift_ids.add(it["id"])
+    # mã nhận quà: chỉ đưa mã đã băm (SHA-256) ra trang, không lộ mã gốc trong mã nguồn
+    gift_codes = []
+    for c in gifts.get("codes") or []:
+        code = re.sub(r"\s+", "", str(c.get("code", ""))).upper()
+        need(code and int(c.get("points") or 0) > 0, f"qua-tang.yaml codes: cần 'code' và 'points' > 0 ({c})")
+        gift_codes.append({"h": hashlib.sha256(code.encode()).hexdigest(), "points": int(c["points"]),
+                           "note": c.get("note", ""), "until": str(c.get("until") or "")})
+    env.globals["missions"] = missions
+
     pages = []
 
     def out(rel, template, noindex=False, **ctx):
@@ -350,7 +510,8 @@ def main():
         if not noindex:
             pages.append(ctx["canonical"])
 
-    # ---- topics (chu-de.yaml)
+    # ---- danh mục Kiến thức: trang /<slug>/, nhóm /<slug>/<group>/ (bài viết giữ URL cũ /<slug>/<group>/<bai>/)
+    topics = categories
     topic_by = {t["slug"]: t for t in topics}
     for t in topics:
         t["url"] = f"{BASE}/{t['slug']}/"
@@ -358,8 +519,8 @@ def main():
         for g in t["groups"]:
             g["url"] = f"{t['url']}{g['slug']}/"
             g["lessons"] = []
-        t["courses"] = []
         t["paths"] = []
+        t["section_obj"] = sec_by[t["section"]]
 
     # ---- modules & articles
     latest = []
@@ -368,17 +529,15 @@ def main():
     keywords = {}         # keyword -> url (must be unique on this site)
     for mod in modules:
         mod["num"] = f"{mod['order']:02d}"
-        mod["url"] = f"{BASE}/khoa-hoc/{mod['slug']}/"
+        mod["url"] = f"{BASE}/{mod['slug']}/" if mod["category"] else f"{BASE}/khoa-hoc/{mod['slug']}/"
         mod["price"] = mod.get("price") or 0
         mod["paid"] = mod["price"] > 0
-        mod["topics"] = mod.get("topics") or ([mod["topic"]] if mod.get("topic") else [])
         mod["articles"] = []
         mod["tiers"] = [{"f": "free", "a": "acct", "e": "ekyc"}[c] for c in mod.get("map", "")]
-        topic = topic_by.get(mod.get("topic"))
-        for ts in mod["topics"]:
-            need(ts in topic_by, f"modules.yaml {mod['slug']}: unknown topic '{ts}' (add it to chu-de.yaml)")
-            topic_by[ts]["courses"].append(mod)
-        folder = CONTENT / "khoa-hoc" / mod["slug"]
+        mod["related_objs"] = [need(topic_by.get(r), f"modules.yaml {mod['slug']}: unknown related category '{r}'")
+                               for r in mod.get("related") or []]
+        topic = mod if mod["category"] else None
+        folder = CONTENT / ("kien-thuc" if mod["category"] else "khoa-hoc") / mod["slug"]
         if not folder.exists():
             continue
         for f in sorted(folder.glob("*.md")):
@@ -392,8 +551,10 @@ def main():
             group = None
             if topic and a.get("group"):
                 group = need(next((g for g in topic["groups"] if g["slug"] == a["group"]), None),
-                             f"{f.name}: group '{a['group']}' not in chu-de.yaml topic '{topic['slug']}'")
+                             f"{f.name}: group '{a['group']}' not in kien-thuc.yaml category '{topic['slug']}'")
                 a["rel"] = f"{topic['slug']}/{group['slug']}/{a['slug']}"
+            elif topic:
+                a["rel"] = f"{topic['slug']}/{a['slug']}"
             else:
                 a["rel"] = f"khoa-hoc/{mod['slug']}/{a['slug']}"
             a["url"] = f"{BASE}/{a['rel']}/"
@@ -419,6 +580,13 @@ def main():
             for i, q in enumerate(a.get("quiz", [])):
                 q["id"] = f"q{i + 1}"
                 check_question(q, f"{f.name} quiz {i + 1}")
+            for i, ex in enumerate(a.get("exercises") or []):
+                need(ex.get("q") and isinstance(ex.get("answer"), (int, float)),
+                     f"{f.name} exercises {i + 1}: cần 'q' và 'answer' là số")
+                ex.setdefault("tol", 0.01)
+                ex.setdefault("unit", "")
+            if a.get("scenario"):
+                need(a["scenario"].get("ask"), f"{f.name}: scenario cần 'ask'")
             mod["articles"].append(a)
             lessons[f"{mod['slug']}/{a['slug']}"] = a
             old_urls[f"/khoa-hoc/{mod['slug']}/{a['slug']}/"] = a["url"]
@@ -465,12 +633,38 @@ def main():
     path_by = {p["slug"]: p for p in paths}
 
     def resolve_item(it, where):
+        r = _resolve_item(it, where)
+        # nhãn cho biết mục dẫn tới đâu (bài free, khoá trả phí, live, DSC Demo, Forum, bài thi, sắp có)
+        t = r["type"]
+        if r.get("soon"):
+            r["tag"], r["tagk"] = "Sắp có", "soon"
+        elif t == "lesson":
+            r["tag"], r["tagk"] = ("Bài free", "free") if r["tier"] == "free" else (TIER_LABEL[r["tier"]], "acct")
+        elif t == "course":
+            r["tag"], r["tagk"] = "Khoá trả phí", "pay"
+        elif t == "category":
+            r["tag"], r["tagk"] = "Kiến thức", "free"
+        else:
+            r["tag"], r["tagk"] = {"exam": ("Bài thi", "exam"), "live": ("Live", "live"), "demo": ("DSC Demo", "demo"),
+                                   "forum": ("DSC Forum", "forum"), "internship": ("Thực tập số", "intern"),
+                                   "text": ("Công cụ", "text")}[t]
+        r["external"] = t in ("demo", "forum") or (r.get("url") or "").startswith("http")
+        return r
+
+    def _resolve_item(it, where):
         if "lesson" in it:
             a = need(lessons.get(it["lesson"]), f"{where}: unknown lesson '{it['lesson']}'")
             return {"type": "lesson", "title": a["title"], "url": a["url"], "minutes": a.get("minutes", 0),
-                    "meta": f"Bài học · ~{a.get('minutes', 0)} phút", "lkeys": [it["lesson"]]}
+                    "meta": f"Bài học · ~{a.get('minutes', 0)} phút", "lkeys": [it["lesson"]], "tier": a["tier"]}
+        if "category" in it:
+            c = need(topic_by.get(it["category"]), f"{where}: unknown category '{it['category']}' (kien-thuc.yaml)")
+            n = len(c["articles"])
+            return {"type": "category", "slug": c["slug"], "title": c["title"], "url": c["url"] if n else None,
+                    "minutes": c.get("minutes", 0), "meta": f"Kiến thức · {n} bài" if n else "Kiến thức · đang biên soạn",
+                    "lkeys": [f"{c['slug']}/{a['slug']}" for a in c["articles"]], "paid": False, "soon": not n}
         if "course" in it:
             m = need(mod_by.get(it["course"]), f"{where}: unknown course '{it['course']}'")
+            need(m["paid"], f"{where}: '{it['course']}' là danh mục Kiến thức, dùng {{category: {it['course']}}}")
             if m["paid"]:
                 meta = f"Khoá trả phí · {vnd(m['price'])}"
             elif m["articles"]:
@@ -490,29 +684,53 @@ def main():
             tr = need(trainer_by.get(it["live"]), f"{where}: unknown trainer '{it['live']}'")
             return {"type": "live", "title": it.get("text") or f"Live cùng {tr['name']}", "url": tr["url"],
                     "minutes": 0, "meta": f"Livestream · {tr['name']}", "lkeys": []}
-        need(it.get("text"), f"{where}: item needs lesson/course/exam/live/text")
-        return {"type": "text", "title": it["text"], "url": link(it.get("url")) or None, "minutes": 0,
-                "meta": it.get("meta", "Khảo sát, công cụ"), "lkeys": []}
+        if "demo" in it:
+            return {"type": "demo", "title": it["demo"], "url": site.get("demo_url"), "minutes": 0,
+                    "meta": "Thực hành bằng tiền ảo", "lkeys": [], "eco": "demo"}
+        if "forum" in it:
+            return {"type": "forum", "title": it["forum"], "url": site.get("forum_url"), "minutes": 0,
+                    "meta": "Hỏi chuyên gia, cộng đồng", "lkeys": [], "eco": "forum"}
+        if "internship" in it:
+            return {"type": "internship", "title": it["internship"], "url": f"{BASE}/thuc-tap-so/", "minutes": 0,
+                    "meta": "Làm việc thật cùng DSC", "lkeys": []}
+        need(it.get("text"), f"{where}: item needs lesson/course/exam/live/demo/forum/internship/text")
+        soon = bool(it.get("soon"))
+        return {"type": "text", "title": it["text"], "url": None if soon else (link(it.get("url")) or None), "minutes": 0,
+                "meta": "Đang biên soạn" if soon else it.get("meta", "Khảo sát, công cụ"), "lkeys": [], "soon": soon}
 
     for p in paths:
+        need(p.get("group") in PATH_GROUPS, f"lo-trinh {p['slug']}: group must be one of {list(PATH_GROUPS)}")
         p["url"] = f"{BASE}/lo-trinh/{p['slug']}/"
+        p["group_title"] = PATH_GROUPS[p["group"]]["title"]
         p["lkeys"], p["course_slugs"], minutes = [], [], 0
         for si, st in enumerate(p["stages"], 1):
             st["num"] = si
-            st["entries"] = [resolve_item(it, f"lo-trinh {p['slug']} stage {si}") for it in st.pop("items")]
+            where = f"lo-trinh {p['slug']} stage {si}"
+            for side in ("left", "right"):
+                box = need(st.get(side), f"{where}: needs '{side}' box with label and items")
+                box["entries"] = [resolve_item(it, where) for it in box.pop("items")]
+            st["entries"] = st["left"]["entries"] + st["right"]["entries"]
+            st["lkeys"] = [k for it in st["entries"] for k in it["lkeys"]]
+            st["count"] = len(st["entries"])
             for it in st["entries"]:
                 minutes += it["minutes"]
                 for k in it["lkeys"]:
                     if k not in p["lkeys"]:
                         p["lkeys"].append(k)
-                if it["type"] == "course":
+                if it["type"] in ("course", "category"):
                     p["course_slugs"].append(it["slug"])
         p["minutes"] = minutes
-        p["cta_url"] = link((p.get("cta") or {}).get("url"))
-        p["careers"] = []
+        p["hours"] = p.get("hours") or max(1, round(minutes / 60))
+        p["finish_url"] = link((p.get("finish") or {}).get("url"))
+        p["items_total"] = sum(st["count"] for st in p["stages"])
+        p["free_lessons"] = sum(1 for st in p["stages"] for it in st["entries"] if it["type"] == "lesson" and it["tier"] == "free")
+        p["paid_courses"] = [it["title"] for st in p["stages"] for it in st["entries"] if it["type"] == "course" and it["paid"]]
+        first = next((it for st in p["stages"] for it in st["entries"] if it["type"] == "lesson"), None) \
+            or next((it for st in p["stages"] for it in st["entries"] if it["url"] and not it.get("soon")), None)
+        p["first"] = {"title": first["title"], "url": first["url"]} if first else {"title": p["title"], "url": p["url"]}
         p["mods"] = sorted({k.split("/")[0] for k in p["lkeys"]} | set(p["course_slugs"]))
         for t in topics:
-            if any(m["slug"] in p["mods"] for m in t["courses"]):
+            if t["slug"] in p["mods"]:
                 t["paths"].append(p)
 
     # context bar on a lesson: first path that lists it directly, else the first that includes it via a course
@@ -526,39 +744,6 @@ def main():
                     for k in it["lkeys"]:
                         lesson_path.setdefault(k, {"path": p, "stage": st["num"], "pos": p["lkeys"].index(k) + 1})
 
-    # ---- careers (nghe-nghiep.yaml)
-    def resolve_link(lk, where):
-        if not lk:
-            return None
-        if "path" in lk:
-            p = need(path_by.get(lk["path"]), f"{where}: unknown path '{lk['path']}'")
-            return {"url": p["url"], "label": f"Lộ trình: {p['title']}"}
-        if "course" in lk:
-            m = need(mod_by.get(lk["course"]), f"{where}: unknown course '{lk['course']}'")
-            return {"url": m["url"] if m["live"] else None, "label": f"Khoá: {m['title']}" + ("" if m["live"] else " (sắp ra mắt)")}
-        if "lesson" in lk:
-            a = need(lessons.get(lk["lesson"]), f"{where}: unknown lesson '{lk['lesson']}'")
-            return {"url": a["url"], "label": f"Bài: {a['title']}"}
-        if "topic" in lk:
-            t = need(topic_by.get(lk["topic"]), f"{where}: unknown topic '{lk['topic']}'")
-            return {"url": t["url"], "label": f"Chủ đề: {t['title']}"}
-        raise ValueError(f"{where}: bad link {lk}")
-
-    for c in careers:
-        c["url"] = f"{BASE}/nghe-nghiep/{c['slug']}/"
-        n = len(c["ladder"])
-        for s in c["skills"]:
-            need(len(s["levels"]) == n, f"nghe-nghiep {c['slug']}: skill '{s['name']}' needs {n} levels (one per ladder step)")
-            s["link_obj"] = resolve_link(s.get("link"), f"nghe-nghiep {c['slug']}")
-        c["primary"] = need(path_by.get(c["primary_path"]), f"nghe-nghiep {c['slug']}: unknown primary_path '{c['primary_path']}'")
-        c["extras"] = [need(path_by.get(s), f"nghe-nghiep {c['slug']}: unknown path '{s}'") for s in c.get("extra_paths", [])]
-        c["primary"]["careers"].append(c)
-        c["faq_ld"] = {
-            "@context": "https://schema.org", "@type": "FAQPage",
-            "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
-                           for f in c.get("faq") or []],
-        } if c.get("faq") else None
-
     for tr in trainer_by.values():
         tr["sessions"] = [s for s in live.get("schedule", []) if s["trainer"] == tr["slug"]]
         tr["path_objs"] = [path_by[s] for s in tr.get("paths", []) if s in path_by]
@@ -570,21 +755,51 @@ def main():
         if "module" in b["rule"]:
             b["total"] = totals.get(b["rule"]["module"], 0)
 
-    env.globals.update(topics=topics)
+    env.globals.update(topics=topics, sections=sections)
+
+    # ---- kho tài nguyên: file Excel mẫu (content/tai-nguyen.yaml → dist/tai-nguyen/<id>.xlsx)
+    resources = load_yaml("tai-nguyen.yaml", [])
+    (DIST / "tai-nguyen").mkdir(parents=True, exist_ok=True)
+    for r in resources:
+        need(r.get("tier", "free") in ("free", "acct", "ekyc"), f"tai-nguyen.yaml {r['id']}: tier phải là free, acct hoặc ekyc")
+        r.setdefault("tier", "free")
+        r["lesson_objs"] = [need(lessons.get(k), f"tai-nguyen.yaml {r['id']}: không có bài '{k}'") for k in r.get("lessons") or []]
+        r["path_objs"] = [need(path_by.get(k), f"tai-nguyen.yaml {r['id']}: không có lộ trình '{k}'") for k in r.get("paths") or []]
+        if not r.get("soon"):
+            f = DIST / "tai-nguyen" / f"{r['id']}.xlsx"
+            write_xlsx(f, r["sheets"])
+            r["url"] = f"{BASE}/tai-nguyen/{r['id']}.xlsx"
+            r["size"] = f"{max(1, round(f.stat().st_size / 1024))} KB"
+        for a_ in r["lesson_objs"]:
+            a_.setdefault("resources", []).append(r)
+        for p_ in r["path_objs"]:
+            p_.setdefault("resources", []).append(r)
+    out("tai-nguyen", "resources.html", title="Kho tài nguyên",
+        description="File Excel mẫu miễn phí: ngân sách 50/30/20, máy tính lãi kép, lạm phát và lãi suất thực, kế hoạch giao dịch, lịch kinh tế.",
+        resources=resources)
 
     # ---- pages: courses and lessons
     for mod in modules:
         arts = mod["articles"]
         in_paths = [p for p in paths if mod["slug"] in p["mods"]]
-        if mod["paid"] and not arts:
+        lite = [{"slug": a["slug"], "num": a["num"], "title": a["title"], "url": a["url"], "tier": a["tier"]} for a in arts]
+        if mod["category"]:
+            # trang danh mục: chưa có bài thì vẫn có trang (điều hướng) nhưng không index
+            out(mod["slug"], "category.html", noindex=not arts, title=mod["title"], description=mod["desc"],
+                mod=mod, t=mod, lite=lite, in_paths=in_paths)
+            for g in mod["groups"]:
+                if g["lessons"]:
+                    out(f"{mod['slug']}/{g['slug']}", "topic.html", title=f"{g['title']} · {mod['title']}",
+                        description=f"Các bài viết {g['title'].lower()} trong danh mục {mod['title']}.", t=mod, group=g)
+        elif not arts:
             out(f"khoa-hoc/{mod['slug']}", "course.html", title=mod["title"], description=mod["desc"], mod=mod,
-                in_paths=in_paths, careers=[c for c in careers if c["primary"] in in_paths])
+                in_paths=in_paths)
             continue
+        else:
+            out(f"khoa-hoc/{mod['slug']}", "module.html", title=mod["title"], description=mod["desc"], mod=mod, lite=lite,
+                in_paths=in_paths)
         if not arts:
             continue
-        lite = [{"slug": a["slug"], "num": a["num"], "title": a["title"], "url": a["url"], "tier": a["tier"]} for a in arts]
-        out(f"khoa-hoc/{mod['slug']}", "module.html", title=mod["title"], description=mod["desc"], mod=mod, lite=lite,
-            in_paths=in_paths)
         for i, a in enumerate(arts):
             prev_a = arts[i - 1] if i > 0 else None
             next_a = arts[i + 1] if i + 1 < len(arts) else None
@@ -594,45 +809,109 @@ def main():
                 prev=prev_a, next=next_a, lite=lite, ctx_path=lesson_path.get(f"{mod['slug']}/{a['slug']}"),
             )
         if mod["exam"]:
-            out(f"khoa-hoc/{mod['slug']}/bai-thi", "exam.html", noindex=True, title=f"Bài thi: {mod['title']}",
+            out(mod["exam_url"][len(BASE) + 1:].rstrip("/"), "exam.html", noindex=True, title=f"Bài thi: {mod['title']}",
                 description=f"Bài thi cuối khoá {mod['title']}", mod=mod, exam=mod["exam"])
         latest.extend(arts)
 
-    latest = sorted(latest, key=lambda a: str(a.get("updated", "")), reverse=True)[:4]
-
-    # ---- pages: topic hubs and group pages
-    for t in topics:
-        # a hub without lessons is thin content: keep it for navigation, out of the index
-        has_lessons = any(g["lessons"] for g in t["groups"])
-        out(t["slug"], "topic.html", noindex=not has_lessons, title=t["title"], description=t["desc"], t=t, group=None)
-        for g in t["groups"]:
-            if g["lessons"]:
-                out(f"{t['slug']}/{g['slug']}", "topic.html", title=f"{g['title']} · {t['title']}",
-                    description=f"Các bài học {g['title'].lower()} trong chủ đề {t['title']}.", t=t, group=g)
+    latest = sorted(latest, key=lambda a: str(a.get("updated", "")), reverse=True)
 
     # ---- pages: paths, careers, catalog, live
-    out("lo-trinh", "paths.html", title="Lộ trình học",
-        description="Chọn lộ trình theo mục tiêu: đầu tư cho bản thân hoặc kỹ năng cho công việc.", paths=paths)
+    out("lo-trinh", "paths.html", title="Lộ trình học kinh tế tài chính",
+        description="Lộ trình học kinh tế tài chính từ con số 0: nền tảng kinh tế, đầu tư cho người mới và nghề tài chính.",
+        paths=paths, groups=PATH_GROUPS)
     for p in paths:
-        out(f"lo-trinh/{p['slug']}", "path.html", title=p["title"], description=p["goal"], p=p)
-    out("nghe-nghiep", "career-map.html", title="Bản đồ nghề tài chính",
-        description="Các nghề trong ngành tài chính: làm gì, cần kỹ năng gì, học gì để bắt đầu.", careers=careers)
-    for c in careers:
-        out(f"nghe-nghiep/{c['slug']}", "career.html", title=f"Nghề {c['title']}", description=c["summary"], c=c)
-    out("khoa-hoc", "catalog.html", title="Khoá học",
-        description="Khoá học miễn phí và trả phí về đầu tư, ngân hàng, Excel và nghề tài chính.", modules=modules)
+        out(f"lo-trinh/{p['slug']}", "path.html", title=p["title"], description=p["goal"], p=p, paths=paths)
+
+    # ---- khảo sát "Tìm lộ trình cho bạn"
+    for r in survey["rules"]:
+        for sl in r["paths"]:
+            need(sl in path_by, f"khao-sat.yaml: unknown path '{sl}'")
+    survey_data = {
+        "points": survey.get("points", 0),
+        "questions": survey["questions"],
+        "rules": survey["rules"],
+        "paths": {p["slug"]: {"title": p["title"], "url": p["url"], "group": p["group_title"], "goal": p["goal"],
+                              "stages": len(p["stages"]), "hours": p["hours"], "first": p["first"]} for p in paths},
+    }
+    env.globals["survey_data"] = survey_data
+    out("tim-lo-trinh", "survey.html", title="Tìm lộ trình học cho bạn",
+        description="Trả lời 4 câu hỏi để nhận lộ trình học kinh tế tài chính phù hợp với bạn, kèm bài học miễn phí đầu tiên.")
+
+    # ---- Thực tập số, Kiến thức
+    out("thuc-tap-so", "internship.html", title="Thực tập số",
+        description="Chương trình Thực tập số của DSC Tài Chính Số: chặng cuối của các lộ trình nghề tài chính.",
+        careers=[p for p in paths if p["group"] == "nghe"])
+    all_lessons = sorted((a for a in lessons.values() if a["module"]["category"]), key=lambda a: (a["module"]["order"], a["order"]))
+    out("kien-thuc", "knowledge.html", title="Kiến thức kinh tế tài chính",
+        description="Thư viện bài viết miễn phí về kinh tế vĩ mô, tài chính cá nhân, đầu tư chứng khoán và ngân hàng.",
+        lessons=all_lessons)
+
+    # ---- link cũ: chuyển sang trang mới (giữ link đã chia sẻ và thứ hạng tìm kiếm)
+    redirects = dict(REDIRECTS)
+    for c in categories:   # khoá miễn phí cũ /khoa-hoc/<slug>/ → danh mục Kiến thức /<slug>/
+        redirects[f"khoa-hoc/{c['slug']}"] = f"/{c['slug']}/"
+        if c.get("exam"):
+            redirects[f"khoa-hoc/{c['slug']}/bai-thi"] = f"/{c['slug']}/bai-thi/"
+    for old, new in redirects.items():
+        out(old, "redirect.html", noindex=True, title="Trang đã chuyển", description="Trang đã chuyển",
+            canonical=f"{BASE}{new}", target=f"{BASE}{new}")
+    out("khoa-hoc", "catalog.html", title="Khoá học chuyên sâu",
+        description="Khoá học trả phí cho nghề tài chính: nhà phân tích, nhà tư vấn, Excel cho ngân hàng và văn phòng.",
+        modules=paid_courses)
     out("truc-tiep", "live.html", title="Trực tiếp cùng Trainer",
         description="Lịch livestream 16:00 thứ Hai đến thứ Năm và các Trainer của DSC Tài Chính Số.",
         trainers=list(trainer_by.values()), schedule=live.get("schedule", []))
     for tr in trainer_by.values():
         out(f"truc-tiep/trainer/{tr['slug']}", "trainer.html", title=f"Trainer {tr['name']}", description=tr["bio"], tr=tr)
 
-    out("", "home.html", title=site["name"], description=site["positioning"], modules=modules, latest=latest,
-        paths=paths, careers=careers, trainers=list(trainer_by.values()))
+    H = site.get("home", {})
+    play_lesson = need(lessons.get(H.get("play_lesson")), f"site.yaml home.play_lesson: unknown lesson '{H.get('play_lesson')}'") if H.get("play_lesson") else None
+    badge_by = {b["id"]: b for b in badges_public}
+    gift_by = {it["id"]: it for g in gifts["groups"] for it in g["items"]}
+    play_badges = [need(badge_by.get(i), f"site.yaml home.play_badges: unknown badge '{i}'") for i in H.get("play_badges", [])]
+    play_gifts = [need(gift_by.get(i), f"site.yaml home.play_gifts: unknown gift '{i}'") for i in H.get("play_gifts", [])]
+    for x in site.get("home", {}).get("personas", []):
+        need(x.get("path") in path_by, f"site.yaml home.personas '{x.get('who')}': unknown path '{x.get('path')}'")
+    home_paths = [{"slug": p["slug"], "title": p["title"], "url": p["url"], "lkeys": p["lkeys"],
+                   "lessons": {k: {"title": lessons[k]["title"], "url": lessons[k]["url"]} for k in p["lkeys"]}} for p in paths]
+    out("", "home.html", title=site["name"], description=site["positioning"], modules=paid_courses,
+        paths=paths, groups=PATH_GROUPS, home_paths=home_paths, trainers=list(trainer_by.values()), path_by=path_by,
+        play_lesson=play_lesson, play_badges=play_badges, play_gifts=play_gifts)
     out("thuat-ngu", "glossary.html", title="Thuật ngữ đầu tư", description="Giải thích các thuật ngữ tài chính, đầu tư.", glossary=glossary)
     out("dang-nhap", "login.html", noindex=True, title="Đăng nhập", description="Đăng nhập DSC Tài Chính Số")
     out("hoc-tap", "learning.html", noindex=True, title="Học tập của tôi", description="Tiến độ học tập",
         modules=[m for m in modules if m["articles"]], paths=paths)
+    out("doi-qua", "rewards.html", title="Đổi quà bằng Điểm DSC",
+        description="Học mỗi ngày để tích Điểm DSC, đổi quà số, ưu đãi khoá học và quà hiện vật DSC.", gifts=gifts,
+        gift_codes=gift_codes)
+
+    # ---- Đố vui tài chính mỗi ngày: ngân hàng câu hỏi = quiz của các bài Kiến thức miễn phí
+    trivia_bank = [{"q": q["q"], "o": q["options"], "a": q["answer"], "e": q.get("explain", ""),
+                    "t": a["title"], "u": a["url"]}
+                   for a in all_lessons if a["tier"] == "free" for q in a.get("quiz", [])]
+    need(len(trivia_bank) >= 5, "Đố vui cần ít nhất 5 câu quiz trong các bài miễn phí")
+    out("do-vui", "trivia.html", title="Đố vui tài chính mỗi ngày",
+        description="Mỗi ngày 5 câu đố kinh tế tài chính, mọi người cùng làm một bộ câu. Làm xong chia sẻ kết quả và nhận Điểm DSC.",
+        bank=trivia_bank)
+    # ---- trang nội bộ trình bày ý tưởng trải nghiệm học (cho Design/Lead): số liệu lấy thẳng từ YAML để luôn khớp site
+    m_total = sum(m["points"] for m in missions["daily"])
+    lesson_ex = max((len(a.get("exercises") or []) for a in all_lessons), default=0)
+    day_plan = [
+        ("Điểm danh (trung bình 7 ngày)", round(sum(missions["checkin"]) / 7)),
+        ("Đố vui đúng cả 5 câu", 15),
+        ("Học 1 bài, đúng hết quiz lần đầu", 15),
+        (f"Giải {lesson_ex} bài tập trong bài", lesson_ex * 5),
+        (f"{len(missions['daily'])} nhiệm vụ hôm nay", m_total),
+        ("Rương xong cả nhiệm vụ", missions["chest"]),
+    ]
+    day_total = sum(v for _, v in day_plan)
+    all_gifts = [it for g in gifts["groups"] for it in g["items"]]
+    out("y-tuong", "idea.html", noindex=True, title="Thiết kế trải nghiệm học",
+        description="Cơ chế thưởng, sitemap, userflow và các hoạt động học của DSC Tài Chính Số.",
+        paths=paths, groups=PATH_GROUPS, gifts=gifts, all_gifts=all_gifts, all_badges=badges, paid=paid_courses,
+        day_plan=day_plan, day_total=day_total, m_total=m_total,
+        n_exercises=sum(len(a.get("exercises") or []) for a in all_lessons),
+        n_scenarios=sum(1 for a in all_lessons if a.get("scenario")), n_trivia=len(trivia_bank), resources=resources)
     out("quyen-loi", "access.html", title="Quyền lợi theo tài khoản", description="Nội dung miễn phí và nội dung dành cho khách hàng DSC", modules=modules)
 
     for b in badges:

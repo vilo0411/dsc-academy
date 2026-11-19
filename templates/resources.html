@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set nav = 'knowledge' %}
+{% block body_attrs %}data-page="resources"{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span><span>Kho tài nguyên</span></nav>
+    <h1>Kho tài nguyên</h1>
+    <p class="lead">File Excel mẫu để tự làm theo bài học: lập ngân sách, tính lãi kép, lạm phát, kế hoạch giao dịch. Công thức có sẵn, bạn chỉ cần nhập số của mình.</p>
+  </div>
+</section>
+<div class="wrap section-tight section-last">
+  <ul class="res-grid">
+    {% for r in resources %}
+    <li class="res-card{% if r.soon %} is-soon{% endif %}">
+      <span class="res-ico" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span>
+      <div class="res-body">
+        <h2 class="h4">{{ r.title }}</h2>
+        <p class="small">{{ r.desc }}</p>
+        {% if r.lesson_objs or r.path_objs %}
+        <p class="xsmall muted">Dùng trong:
+          {% for l in r.lesson_objs %}<a href="{{ l.url }}">{{ l.title }}</a>{% if not loop.last or r.path_objs %} · {% endif %}{% endfor %}
+          {% for p in r.path_objs %}<a href="{{ p.url }}">Lộ trình {{ p.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+      </div>
+      <div class="res-foot">
+        {% if r.soon %}
+        <span class="tag tag-outline tag-sm">Sắp có</span>
+        {% else %}
+        <span class="xsmall muted">Excel · {{ r.size }}</span>
+        {% if r.tier != 'free' %}<span class="tag tag-outline tag-sm">{{ tier_label[r.tier] }}</span>{% endif %}
+        <a class="btn btn-dark btn-sm" href="{{ r.url }}" download data-require="{{ r.tier }}">Tải về</a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small muted res-note">Mở được bằng Excel, Google Trang tính hoặc Numbers. Số trong file là ví dụ, hãy thay bằng số của bạn. Nội dung chỉ nhằm mục đích học tập, không phải khuyến nghị đầu tư.</p>
+</div>
+{% endblock %}

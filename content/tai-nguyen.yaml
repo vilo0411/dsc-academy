@@ -1,0 +1,102 @@
+# Kho tài nguyên (/tai-nguyen/): file Excel mẫu, build.py tự tạo file .xlsx từ mô tả bên dưới.
+# tier: free (ai cũng tải) | acct (cần đăng nhập tài khoản DSC)
+# lessons: bài học dùng file này ("<danh mục>/<bài>"); paths: lộ trình dùng file này
+# sheets: mỗi trang tính là một bảng; ô bắt đầu bằng "=" là công thức; ô bắt đầu bằng "**" là chữ đậm
+# Định dạng ô: thêm "|%" (phần trăm), "|đ" (số tiền có dấu chấm nghìn) hoặc "|x" (2 số thập phân) vào cuối ô, ví dụ "0.5|%", "=B2*C2|đ"
+# soon: true = đang chuẩn bị, chưa có file
+- id: ngan-sach-50-30-20
+  title: Bảng ngân sách 50/30/20
+  desc: Nhập thu nhập, bảng tự chia 50% thiết yếu, 30% mong muốn, 20% tiết kiệm. Ghi chi tiêu hằng ngày, bảng tự cộng theo nhóm.
+  tier: free
+  paths: [tai-chinh-ca-nhan]
+  sheets:
+    - name: Ngân sách
+      cols: [44, 12, 18, 18, 18]
+      rows:
+        - ["**Bảng ngân sách 50/30/20 · DSC Tài Chính Số"]
+        - []
+        - ["Thu nhập sau thuế mỗi tháng (sửa ô bên cạnh)", "15000000|đ"]
+        - []
+        - ["**Nhóm", "**Tỷ lệ", "**Ngân sách", "**Đã chi", "**Còn lại"]
+        - ["Thiết yếu: nhà, ăn uống, đi lại, hoá đơn", "0.5|%", "=$B$3*B6|đ", "=SUMIF('Chi tiêu'!C:C,\"Thiết yếu\",'Chi tiêu'!D:D)|đ", "=C6-D6|đ"]
+        - ["Mong muốn: ăn ngoài, mua sắm, giải trí", "0.3|%", "=$B$3*B7|đ", "=SUMIF('Chi tiêu'!C:C,\"Mong muốn\",'Chi tiêu'!D:D)|đ", "=C7-D7|đ"]
+        - ["Tiết kiệm và đầu tư", "0.2|%", "=$B$3*B8|đ", "=SUMIF('Chi tiêu'!C:C,\"Tiết kiệm\",'Chi tiêu'!D:D)|đ", "=C8-D8|đ"]
+        - ["**Tổng", "=SUM(B6:B8)|%", "=SUM(C6:C8)|đ", "=SUM(D6:D8)|đ", "=SUM(E6:E8)|đ"]
+        - []
+        - ["Ghi chi tiêu ở trang \"Chi tiêu\". Cột Nhóm ghi đúng: Thiết yếu, Mong muốn hoặc Tiết kiệm."]
+    - name: Chi tiêu
+      cols: [14, 36, 16, 16]
+      rows:
+        - ["**Ngày", "**Khoản chi", "**Nhóm", "**Số tiền"]
+        - ["01/12", "Tiền nhà", "Thiết yếu", "4000000|đ"]
+        - ["01/12", "Chuyển vào tài khoản tiết kiệm", "Tiết kiệm", "3000000|đ"]
+        - ["02/12", "Cà phê với bạn", "Mong muốn", "60000|đ"]
+- id: lai-kep
+  title: Máy tính lãi kép
+  desc: Nhập số vốn ban đầu, số tiền góp mỗi tháng và lãi suất. Bảng cho thấy tiền của bạn lớn lên thế nào qua 30 năm.
+  tier: free
+  paths: [tai-chinh-ca-nhan, bat-dau-dau-tu]
+  sheets:
+    - name: Lãi kép
+      cols: [32, 20, 22, 20]
+      rows:
+        - ["**Máy tính lãi kép · DSC Tài Chính Số"]
+        - ["Vốn ban đầu (đồng)", "10000000|đ"]
+        - ["Góp thêm mỗi tháng (đồng)", "1000000|đ"]
+        - ["Lãi suất mỗi năm", "0.06|%"]
+        - []
+        - ["**Năm", "**Tổng tiền đã góp", "**Giá trị cuối năm", "**Tiền lãi"]
+        - {repeat: 30, row: ["{n}", "=$B$2+$B$3*12*A{r}|đ", "=FV($B$4/12,A{r}*12,-$B$3,-$B$2)|đ", "=C{r}-B{r}|đ"]}
+- id: lam-phat-lai-suat-thuc
+  title: Tính lạm phát và lãi suất thực
+  desc: Tính lạm phát từ chỉ số CPI, và lãi suất thực của khoản tiết kiệm sau khi trừ lạm phát.
+  tier: free
+  lessons: [kinh-te-vi-mo/lam-phat-va-cpi, kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te]
+  sheets:
+    - name: Lạm phát
+      cols: [44, 16]
+      rows:
+        - ["**Lạm phát từ CPI"]
+        - ["CPI kỳ này", 108.4]
+        - ["CPI cùng kỳ năm trước", 104.2]
+        - ["**Lạm phát so với cùng kỳ", "=B2/B3-1|%"]
+        - []
+        - ["**Lãi suất thực"]
+        - ["Lãi suất tiết kiệm mỗi năm", "0.052|%"]
+        - ["Lạm phát dự kiến mỗi năm", "0.038|%"]
+        - ["Lãi suất thực (xấp xỉ = lãi suất − lạm phát)", "=B7-B8|%"]
+        - ["**Lãi suất thực (chính xác)", "=(1+B7)/(1+B8)-1|%"]
+- id: ke-hoach-giao-dich
+  title: Nhật ký và kế hoạch giao dịch
+  desc: Viết kế hoạch trước khi đặt lệnh, bảng tự tính rủi ro mỗi lệnh, tỷ lệ lợi nhuận/rủi ro và khối lượng tối đa theo quy tắc 1% vốn.
+  tier: acct
+  paths: [giao-dich-co-ke-hoach]
+  sheets:
+    - name: Kế hoạch
+      cols: [12, 10, 30, 12, 12, 12, 12, 16, 16, 14, 18, 16]
+      rows:
+        - ["**Vốn", "100000000|đ", "Rủi ro tối đa mỗi lệnh", "0.01|%"]
+        - []
+        - ["**Ngày", "**Mã", "**Lý do vào lệnh", "**Giá vào", "**Giá cắt lỗ", "**Giá chốt lời", "**Khối lượng", "**Rủi ro (đồng)", "**Lợi nhuận kỳ vọng", "**Lợi nhuận/rủi ro", "**KL tối đa theo quy tắc", "**Kết quả"]
+        - {repeat: 20, row: ["", "", "", "", "", "", "", "=IF(D{r}=\"\",\"\",(D{r}-E{r})*G{r})|đ", "=IF(D{r}=\"\",\"\",(F{r}-D{r})*G{r})|đ", "=IF(OR(D{r}=\"\",D{r}<=E{r}),\"\",(F{r}-D{r})/(D{r}-E{r}))|x", "=IF(OR(D{r}=\"\",D{r}<=E{r}),\"\",ROUNDDOWN($B$1*$D$1/(D{r}-E{r}),-2))|đ", ""]}
+- id: theo-doi-lich-kinh-te
+  title: Bảng theo dõi lịch kinh tế
+  desc: Ghi dự báo và số thực tế của các chỉ số vĩ mô. Bảng tự báo khi chênh lệch vượt ngưỡng bạn đặt cho danh mục.
+  tier: acct
+  lessons: [kinh-te-vi-mo/doc-lich-kinh-te]
+  sheets:
+    - name: Lịch kinh tế
+      cols: [12, 28, 12, 12, 12, 16, 22]
+      rows:
+        - ["**Ngày", "**Chỉ số", "**Dự báo", "**Thực tế", "**Chênh lệch", "**Ngưỡng hành động", "**Gợi ý"]
+        - ["", "CPI so với cùng kỳ (%)", "", "", "=IF(D2=\"\",\"\",D2-C2)", 0.3, "=IF(E2=\"\",\"\",IF(ABS(E2)>=F2,\"Xem lại danh mục\",\"Giữ nguyên\"))"]
+        - ["", "PMI sản xuất", "", "", "=IF(D3=\"\",\"\",D3-C3)", 1, "=IF(E3=\"\",\"\",IF(ABS(E3)>=F3,\"Xem lại danh mục\",\"Giữ nguyên\"))"]
+        - ["", "Tăng trưởng GDP quý (%)", "", "", "=IF(D4=\"\",\"\",D4-C4)", 0.5, "=IF(E4=\"\",\"\",IF(ABS(E4)>=F4,\"Xem lại danh mục\",\"Giữ nguyên\"))"]
+        - ["", "Tăng trưởng tín dụng từ đầu năm (%)", "", "", "=IF(D5=\"\",\"\",D5-C5)", 1, "=IF(E5=\"\",\"\",IF(ABS(E5)>=F5,\"Xem lại danh mục\",\"Giữ nguyên\"))"]
+        - ["", "Lãi suất Fed (%)", "", "", "=IF(D6=\"\",\"\",D6-C6)", 0.25, "=IF(E6=\"\",\"\",IF(ABS(E6)>=F6,\"Xem lại danh mục\",\"Giữ nguyên\"))"]
+- id: du-lieu-vi-mo
+  title: Dữ liệu vĩ mô Việt Nam hằng tháng
+  desc: CPI, GDP, tín dụng, tỷ giá, PMI… tổng hợp sẵn để vẽ biểu đồ và luyện phân tích.
+  tier: ekyc
+  soon: true
+  paths: [doc-hieu-vi-mo]

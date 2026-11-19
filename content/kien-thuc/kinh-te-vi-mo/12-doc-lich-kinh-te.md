@@ -25,6 +25,28 @@ quiz:
     options: ["Mua bán theo mỗi tin công bố", "Điều chỉnh tỷ trọng ngành và mức rủi ro theo xu hướng vĩ mô", "Bỏ qua hoàn toàn"]
     answer: 1
     explain: Vĩ mô phù hợp để định hướng phân bổ, còn lựa chọn cổ phiếu cụ thể vẫn cần phân tích doanh nghiệp.
+scenario:
+  who: Khách hàng
+  ask: "CPI vừa công bố. Theo kế hoạch mình đã thống nhất, nếu lạm phát vượt dự báo hơn 0,3 điểm phần trăm thì giảm cổ phiếu bất động sản. Tôi có phải bán không, bán bao nhiêu?"
+  rows:
+    - ["CPI dự báo (kỳ vọng thị trường)", "3,8%"]
+    - ["CPI thực tế công bố", "4,3%"]
+    - ["Giá trị danh mục", "500 triệu đồng"]
+    - ["Tỷ trọng bất động sản: hiện tại → theo kế hoạch", "30% → 20%"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: CPI thực tế cao hơn dự báo bao nhiêu điểm phần trăm?
+    answer: 0.5
+    tol: 0.01
+    unit: điểm %
+    hint: "Chênh lệch = thực tế − dự báo. So với ngưỡng 0,3 điểm % trong kế hoạch."
+    solution: "4,3% − 3,8% = 0,5 điểm %, vượt ngưỡng 0,3. Theo kế hoạch, cần giảm tỷ trọng bất động sản."
+  - q: Cần bán bao nhiêu triệu đồng cổ phiếu bất động sản để về đúng tỷ trọng kế hoạch?
+    answer: 50
+    tol: 0.1
+    unit: triệu đồng
+    hint: "Giá trị cần bán = giá trị danh mục × (tỷ trọng hiện tại − tỷ trọng kế hoạch)."
+    solution: "500 × (30% − 20%) = 50 triệu đồng. Quyết định dựa trên quy tắc viết sẵn, không phải cảm xúc khi thấy tin."
 ---
 
 Sau 11 bài, bạn đã nắm được các chỉ số vĩ mô quan trọng. Bài cuối gom tất cả lại thành một thói quen thực tế: theo dõi lịch kinh tế và biến thông tin thành quyết định cho danh mục.

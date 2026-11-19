@@ -1,0 +1,9 @@
+{% set n = c.articles | length %}
+<li class="topic-card{% if not n %} is-empty{% endif %}">
+  <a href="{{ c.url }}">
+    <span class="topic-card-sec">{{ c.section_obj.title }}</span>
+    <span class="topic-card-title">{{ c.title }}</span>
+    <span class="small">{{ c.desc }}</span>
+    <span class="xsmall strong topic-card-meta">{% if n %}{{ n }} bài viết · có quiz · miễn phí{% if c.learners %} · {{ '{:,}'.format(c.learners).replace(',', '.') }} người học{% endif %}{% else %}Đang biên soạn{% endif %}</span>
+  </a>
+</li>

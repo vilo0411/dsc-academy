@@ -7,7 +7,7 @@
   <span class="module-title">{{ m.title }}</span>
   <span class="module-desc">{{ m.desc }}</span>
   <span class="module-meta">
-    {% if m.articles %}{{ m.articles | length }} bài học · {% endif %}{{ level_label[m.level] }}
+    {% if m.articles %}{{ m.articles | length }} bài học · {% endif %}{{ level_label[m.level] }}{% if m.learners %} · {{ '{:,}'.format(m.learners).replace(',', '.') }} người học{% endif %}
     {% if m.articles and not m.paid %} · <span data-module-progress="{{ m.slug }}" data-total="{{ m.articles | length }}"></span>{% endif %}
   </span>
 </a>

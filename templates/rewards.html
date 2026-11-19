@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_gift_art.html" import gift_art %}
+{% block body_attrs %}data-page="rewards"{% endblock %}
+{% block main %}
+<section class="module-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Đổi quà</span>
+    </nav>
+    <div class="module-hero-row">
+      <div class="module-hero-copy">
+        <p class="eyebrow eyebrow-mint">Điểm DSC · Học mỗi ngày, nhận quà thật</p>
+        <h1>Đổi quà bằng Điểm DSC</h1>
+        <p class="lead">Mỗi bài học, quiz, nhiệm vụ và huy hiệu đều cho bạn Điểm DSC. Dùng điểm để đổi quà số, ưu đãi khoá học hoặc quà hiện vật như bình nước và gối ngủ văn phòng DSC.</p>
+      </div>
+      <div class="module-hero-side">
+        <div class="balance-box" data-show="member" hidden>
+          <span class="small mint">Điểm hiện có</span>
+          <span class="balance-num"><span data-points-balance>0</span></span>
+          <span class="xsmall">Đã tích luỹ <span data-points-earned>0</span> · đã dùng <span data-points-spent>0</span></span>
+          <a class="btn btn-primary btn-sm" href="{{ base }}/hoc-tap/#nhiem-vu">Làm nhiệm vụ hôm nay</a>
+        </div>
+        <div class="balance-box" data-show="guest">
+          <span class="small mint">Bạn chưa đăng nhập</span>
+          <p class="small">Đăng nhập để tích điểm và đổi quà. Mở tài khoản DSC không mất phí.</p>
+          <a class="btn btn-primary btn-sm" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap section section-last">
+  <section class="earn" aria-labelledby="earn-title">
+    <h2 id="earn-title" class="h4">Cách kiếm Điểm DSC</h2>
+    <ul class="earn-list">
+      {% for e in gifts.earn %}<li><span>{{ e[0] }}</span><strong>{{ e[1] }}</strong></li>{% endfor %}
+    </ul>
+  </section>
+
+  <section id="nhap-ma" class="code-box" aria-labelledby="code-title">
+    <script type="application/json" id="gift-codes">{{ gift_codes | json | safe }}</script>
+    <div>
+      <h2 id="code-title" class="h4">Nhập mã nhận quà</h2>
+      <p class="small">Có mã từ hội thảo ở trường, sự kiện offline hay buổi live 16:00? Nhập vào đây để nhận Điểm DSC. Mỗi mã dùng 1 lần.</p>
+    </div>
+    <form class="code-form" data-code-form>
+      <label class="sr-only" for="gift-code">Mã nhận quà</label>
+      <input id="gift-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: TCS-XXXX" data-code-input>
+      <button type="submit" class="btn btn-dark">Nhận quà</button>
+    </form>
+    <p class="small" aria-live="polite" data-code-msg></p>
+  </section>
+
+  {% for g in gifts.groups %}
+  <section class="gift-group" aria-labelledby="gg-{{ loop.index }}">
+    <div class="section-head section-head-plain">
+      <h2 id="gg-{{ loop.index }}" class="h3">{{ g.title }}</h2>
+      <p class="small muted">{{ g.desc }}</p>
+    </div>
+    <ul class="gift-grid">
+      {% for it in g['items'] %}
+      <li class="gift-card gift-{{ it.kind }}" data-gift="{{ it.id }}" data-cost="{{ it.cost }}" data-need="{{ it.need }}" data-limit="{{ it.limit or 0 }}" data-name="{{ it.name }}" data-kind="{{ it.kind }}">
+        {{ gift_art(it.art) }}
+        <div class="gift-body">
+          <h3 class="gift-name">{{ it.name }}</h3>
+          <p class="small muted">{{ it.desc }}</p>
+          <div class="gift-foot">
+            <span class="gift-cost">{{ '{:,}'.format(it.cost).replace(',', '.') }} điểm</span>
+            {% if it.need == 'ekyc' %}<span class="tag tag-outline tag-sm">Cần eKYC</span>{% endif %}
+          </div>
+          <button type="button" class="btn btn-dark btn-sm btn-block" data-gift-btn>Đổi quà</button>
+          <p class="xsmall" data-gift-note aria-live="polite"></p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+
+  <section class="card my-gifts" data-show="member" hidden aria-labelledby="my-gifts-title">
+    <h2 id="my-gifts-title" class="h4">Quà của tôi</h2>
+    <ul class="link-list" data-my-gifts><li class="small muted">Bạn chưa đổi quà nào.</li></ul>
+  </section>
+
+  <section class="gift-rules" aria-labelledby="rules-title">
+    <h2 id="rules-title" class="h4">Lưu ý khi đổi quà</h2>
+    <ul class="checks checks-sm">
+      <li>Điểm chỉ thưởng cho việc học: đọc bài, làm quiz, nhiệm vụ, huy hiệu. Không có điểm cho giao dịch thật.</li>
+      <li>Quà hiện vật dành cho tài khoản đã xác thực eKYC, để DSC giao đúng người, đúng địa chỉ. Mỗi quà hiện vật đổi tối đa 1 lần.</li>
+      <li>Ưu đãi khoá học áp dụng một lần cho mỗi tài khoản, không quy đổi thành tiền.</li>
+    </ul>
+    <p class="xsmall muted">Bản demo: điểm và quà đổi được lưu trên trình duyệt này. Bản chính thức sẽ kiểm tra điểm, tồn kho và liên hệ giao quà qua tài khoản DSC.</p>
+  </section>
+</div>
+{% endblock %}

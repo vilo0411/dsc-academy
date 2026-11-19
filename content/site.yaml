@@ -8,6 +8,80 @@ pillars:
   - {title: "Người làm nghề hướng dẫn", desc: "Trainer live 16:00 từ thứ Hai đến thứ Năm và trả lời câu hỏi trong một ngày làm việc."}
   - {title: Từ học tới việc làm, desc: "Chứng nhận, Thực tập số và cơ hội làm việc tại DSC."}
 author: Ban biên tập DSC Tài Chính Số
+
+# ---- Trang chủ: mỗi khối trả lời một câu hỏi của người mới vào. BẢN NHÁP: cần Ban lãnh đạo/Marketing duyệt câu chữ.
+# Thanh thông báo trên đầu trang (sự kiện, tính năng mới). Bỏ trống "text" để tắt.
+# Người học bấm × thì ẩn; đổi "id" khi có thông báo mới để hiện lại cho mọi người.
+announcement:
+  id: do-vui-11-2026
+  text: "Mới: Đố vui tài chính mỗi ngày. 5 câu, cả nước cùng làm một bộ, đúng câu nào cộng điểm câu đó."
+  label: Chơi ngay
+  url: /do-vui/
+
+home:
+  # 1. Web này là gì (định vị)
+  headline: Học kinh tế tài chính từ con số 0
+  subhead: Miễn phí, theo lộ trình, do người làm nghề tại Chứng khoán DSC hướng dẫn.
+  # Định vị (khối "Tài Chính Số là gì" ngay sau hero)
+  about: DSC Tài Chính Số là nền tảng đào tạo kinh tế tài chính của Chứng khoán DSC, nơi người mới học từ nền tảng tới thực hành, cùng người đang làm nghề.
+  # Sứ mệnh, tầm nhìn
+  mission: Giúp mọi người Việt hiểu tiền và hiểu kinh tế, để tự ra quyết định tài chính đúng cho mình.
+  vision: Trở thành nơi đầu tiên người trẻ Việt Nam tìm đến khi bắt đầu học kinh tế tài chính.
+  # 2 + 5. Web cho ai, họ gặp vấn đề gì, web giải quyết ra sao
+  personas:
+    - who: Nhà đầu tư mới (F0)
+      pain: Muốn đầu tư nhưng không biết bắt đầu từ đâu, dễ nghe theo tin đồn.
+      fix: Học nền tảng, thử bằng tiền ảo trên DSC Demo trước khi xuống tiền thật.
+      path: bat-dau-dau-tu
+    - who: Sinh viên kinh tế, tài chính
+      pain: Học nhiều lý thuyết, thiếu kỹ năng thực tế để xin việc.
+      fix: Lộ trình nghề làm cùng người trong nghề, kết thúc bằng Thực tập số tại DSC.
+      path: nha-moi-gioi
+    - who: Người đi làm
+      pain: Lương về là hết, chưa biết tiết kiệm và để tiền sinh lời.
+      fix: Lập ngân sách, quỹ dự phòng, hiểu lãi kép rồi mới đầu tư.
+      path: tai-chinh-ca-nhan
+  # 3 + 4. Vì sao chọn, khác gì các nơi khác (so sánh với 2 cách học phổ biến, không nêu tên đơn vị nào)
+  compare_cols: [Tài Chính Số, Tự học trên mạng, Khoá học online thông thường]
+  compare:
+    - ["Lộ trình rõ: học gì trước, học gì sau", yes, no, part]
+    - [Người dạy đang làm nghề tại công ty chứng khoán, yes, part, part]
+    - [Thực hành đầu tư bằng tiền ảo, yes, no, no]
+    - [Hỏi chuyên gia và được trả lời, yes, no, part]
+    - [Học phí, Miễn phí phần nền tảng, Miễn phí, Trả phí]
+    - [Dẫn tới việc làm (Thực tập số), yes, no, no]
+    - ["Học có thưởng: điểm, huy hiệu, quà hiện vật", yes, no, no]
+  # Học vui hơn, có quà thật: bài mẫu có phần tương tác, huy hiệu và quà hiện ra trên trang chủ
+  play_lesson: kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te
+  play_badges: [bai-viet-dau-tien, chuoi-7-ngay, nha-quan-sat-vi-mo, diem-tuyet-doi]
+  play_gifts: [binh-nuoc, goi-ngu]
+  # Học thế nào: 4 bước, mỗi bước là một sản phẩm thật trong hệ sinh thái DSC
+  # url: "/..." trang trong site | demo | forum | open_account
+  steps:
+    - title: Học
+      where: DSC Tài Chính Số
+      desc: Bài viết 10 phút, có quiz, sơ đồ và mô phỏng. Live cùng Trainer 16:00 thứ Hai đến thứ Năm.
+      cta: Đọc bài đầu tiên
+      url: /kien-thuc/
+      icon: book
+    - title: Thử
+      where: DSC Demo
+      desc: Đặt lệnh, theo dõi danh mục bằng tiền ảo, so thứ hạng và thi đầu tư mô phỏng. Sai thì rút kinh nghiệm, không mất tiền thật.
+      cta: Mở DSC Demo
+      url: demo
+      icon: chart
+    - title: Hỏi
+      where: DSC Forum
+      desc: Chưa hiểu chỗ nào thì hỏi chuyên gia DSC và cộng đồng nhà đầu tư.
+      cta: Vào DSC Forum
+      url: forum
+      icon: chat
+    - title: Làm thật
+      where: Tài khoản DSC · Thực tập số
+      desc: Sẵn sàng thì mở tài khoản, eKYC 3 phút. Sinh viên đi tiếp tới Thực tập số tại DSC.
+      cta: Mở tài khoản
+      url: open_account
+      icon: flag
 disclaimer: Nội dung DSC Tài Chính Số chỉ nhằm mục đích giáo dục, không phải khuyến nghị đầu tư. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.
 # Link tới luồng mở tài khoản thật của DSC (thay khi có)
 open_account_url: "#"
@@ -16,6 +90,19 @@ internship_url: https://taichinhso.dsc.com.vn/thuc-tap-so
 # Phân vai với dsc.com.vn: kiến thức ứng dụng vào đầu tư và nghiên cứu nằm ở đó
 library_url: https://www.dsc.com.vn/kien-thuc
 research_url: https://www.dsc.com.vn/bao-cao-phan-tich
+# Hệ sinh thái: học xong thì thử trên DSC Demo (đầu tư mô phỏng) và hỏi, chia sẻ trên DSC Forum
+demo_url: https://demo.hvsvn.com/
+forum_url: https://forum.hvsvn.com/
+# DSC Demo tự làm xếp hạng đầu tư và thi đầu tư mô phỏng. Tài Chính Số chỉ dẫn sang, không làm trùng.
+# Đổi sang link trang xếp hạng / cuộc thi khi DSC Demo có.
+demo_ranking_url: https://demo.hvsvn.com/
+demo_contest_url: https://demo.hvsvn.com/
+# Cộng đồng chung (nhóm Zalo / Facebook). Bỏ trống = không hiện.
+# Nhóm riêng từng danh mục / lộ trình: thêm "community: <link>" vào danh mục trong kien-thuc.yaml hoặc lộ trình trong lo-trinh.yaml.
+community:
+  zalo: ""
+  facebook: ""
+
 
 principles:
   - "Khoá học cơ bản: gần như miễn phí toàn bộ, để kéo traffic tìm kiếm và tạo niềm tin."

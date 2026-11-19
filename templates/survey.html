@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set nav = 'survey' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Tìm lộ trình</span></nav>
+    <h1>Tìm lộ trình học cho bạn</h1>
+    <p class="lead">Trả lời 4 câu hỏi, mất khoảng 1 phút. Bạn sẽ nhận một lộ trình học kinh tế tài chính phù hợp, bài học miễn phí đầu tiên và thời gian dự kiến.</p>
+  </div>
+</section>
+<div class="wrap section-tight section-last survey-page">
+  <div class="survey-shell">
+    {% include "_survey.html" %}
+  </div>
+  <aside class="survey-aside">
+    <h2 class="h4">Khảo sát dành cho ai?</h2>
+    <ul class="checks checks-sm">
+      <li>Học sinh muốn hiểu kinh tế và tiền</li>
+      <li>Sinh viên kinh tế, tài chính muốn chọn nghề</li>
+      <li>Người đi làm muốn quản lý tiền tốt hơn</li>
+      <li>Nhà đầu tư mới chưa biết bắt đầu từ đâu</li>
+    </ul>
+    <p class="small"><span data-show="member" hidden>Hoàn thành khảo sát để nhận <strong>+{{ survey_data.points }} Điểm DSC</strong> (một lần).</span><span data-show="guest"><a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu kết quả và nhận +{{ survey_data.points }} Điểm DSC.</span></p>
+    <p class="small">Hoặc <a class="strong" href="{{ base }}/lo-trinh/">xem tất cả lộ trình</a>.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+# Khảo sát "Tìm lộ trình cho bạn" (trang /tim-lo-trinh/ và hero trang chủ).
+# questions: mỗi câu có key (k), câu hỏi (q) và các lựa chọn [giá trị, nhãn, mô tả ngắn].
+# rules: xét từ trên xuống, luật đầu tiên khớp được dùng. `when` so với câu trả lời (bỏ trống = khớp mọi giá trị;
+#        nhiều giá trị cách nhau bằng dấu |). `paths`: lộ trình chính trước, sau đó 2 gợi ý khác (slug trong lo-trinh.yaml).
+# time: giá trị của câu "time" là số giờ học mỗi tuần, dùng để ước tính số tuần.
+points: 20   # Điểm DSC thưởng một lần khi thành viên hoàn thành khảo sát
+questions:
+  - k: who
+    q: Bạn là ai?
+    o:
+      - [hs, Học sinh, "THPT, muốn hiểu kinh tế và tiền"]
+      - [sv-kt, "Sinh viên kinh tế, tài chính", "Ngân hàng, kế toán, kinh tế…"]
+      - [sv-khac, Sinh viên ngành khác, Muốn hiểu thêm về tài chính]
+      - [di-lam, Người đi làm, Muốn quản lý tiền hoặc đầu tư]
+  - k: goal
+    q: Bạn muốn học để làm gì?
+    o:
+      - [kinh-te, "Hiểu kinh tế, đọc tin tức", "Lạm phát, lãi suất, tỷ giá nói gì"]
+      - [tien, Quản lý tiền của mình, "Ngân sách, tiết kiệm, lãi kép"]
+      - [dau-tu, Bắt đầu đầu tư, "Cổ phiếu, quỹ, mở tài khoản"]
+      - [nghe, Làm nghề tài chính, "Môi giới, phân tích, ngân hàng"]
+  - k: level
+    q: Bạn đang biết đến đâu?
+    o:
+      - ["0", Chưa biết gì, Bắt đầu từ con số 0]
+      - ["1", Biết các khái niệm cơ bản, "Lãi suất, cổ phiếu là gì"]
+      - ["2", Đã đầu tư hoặc đọc báo cáo, Muốn đi sâu hơn]
+  - k: time
+    q: Mỗi tuần bạn dành bao lâu để học?
+    o:
+      - ["1", Dưới 1 giờ, 10–15 phút mỗi ngày]
+      - ["3", 1–3 giờ, Vài buổi mỗi tuần]
+      - ["5", Trên 3 giờ, Học đều đặn]
+rules:
+  - {when: {goal: kinh-te}, paths: [doc-hieu-vi-mo, tai-chinh-ca-nhan, bat-dau-dau-tu]}
+  - {when: {goal: tien}, paths: [tai-chinh-ca-nhan, doc-hieu-vi-mo, bat-dau-dau-tu]}
+  - {when: {goal: dau-tu, level: "0"}, paths: [bat-dau-dau-tu, doc-hieu-vi-mo, tai-chinh-ca-nhan]}
+  - {when: {goal: dau-tu, level: "1"}, paths: [tu-chon-co-phieu, bat-dau-dau-tu, doc-hieu-vi-mo]}
+  - {when: {goal: dau-tu}, paths: [giao-dich-co-ke-hoach, tu-chon-co-phieu, doc-hieu-vi-mo]}
+  - {when: {goal: nghe, who: hs}, paths: [doc-hieu-vi-mo, nha-moi-gioi, chuyen-vien-phan-tich]}
+  - {when: {goal: nghe, who: sv-kt, level: "0"}, paths: [nha-moi-gioi, chuyen-vien-phan-tich, lam-viec-o-ngan-hang]}
+  - {when: {goal: nghe, who: sv-kt}, paths: [chuyen-vien-phan-tich, nha-moi-gioi, lam-viec-o-ngan-hang]}
+  - {when: {goal: nghe}, paths: [nha-moi-gioi, lam-viec-o-ngan-hang, doc-hieu-vi-mo]}

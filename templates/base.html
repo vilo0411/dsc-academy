@@ -24,6 +24,16 @@
 </head>
 <body data-base="{{ base }}" {% block body_attrs %}{% endblock %}>
 <a class="skip" href="#main">Bỏ qua đến nội dung</a>
+{% set ann = site.announcement %}
+{% if ann and ann.text %}
+<div class="ann-bar" data-ann="{{ ann.id }}">
+  <div class="wrap ann-row">
+    <p class="ann-text">{{ ann.text }}{% if ann.url %} <a class="ann-link" href="{{ ann.url | link }}">{{ ann.label or 'Xem ngay' }} →</a>{% endif %}</p>
+    <button type="button" class="ann-close" aria-label="Ẩn thông báo" data-ann-close>×</button>
+  </div>
+</div>
+<script>try{var _a=(JSON.parse(localStorage.getItem('dsc-academy-v1'))||{}).ann||{};if(_a[{{ ann.id | json | safe }}])document.querySelector('[data-ann]').hidden=true;}catch(e){}</script>
+{% endif %}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="{{ base }}/">
@@ -32,19 +42,22 @@
     </a>
     <nav class="main-nav" aria-label="Điều hướng chính">
       <a href="{{ base }}/lo-trinh/" {% if nav == 'paths' %}aria-current="page"{% endif %}>Lộ trình</a>
-      <a href="{{ base }}/nghe-nghiep/" {% if nav == 'careers' %}aria-current="page"{% endif %}>Nghề nghiệp</a>
       <a href="{{ base }}/khoa-hoc/" {% if nav == 'courses' %}aria-current="page"{% endif %}>Khoá học</a>
+      <a href="{{ base }}/kien-thuc/" {% if nav in ('knowledge', 'topic') %}aria-current="page"{% endif %}>Kiến thức</a>
       <a href="{{ base }}/truc-tiep/" {% if nav == 'live' %}aria-current="page"{% endif %}>Trực tiếp</a>
-      <a href="{{ site.internship_url }}">Thực tập số</a>
     </nav>
+    <div class="header-actions">
+    <a class="btn btn-outline btn-sm nav-cta" href="{{ base }}/tim-lo-trinh/" aria-label="Tìm lộ trình cho bạn" {% if nav == 'survey' %}aria-current="page"{% endif %}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="nav-cta-text">Tìm lộ trình</span></a>
     <div class="auth" data-show="guest">
       <a class="btn btn-outline btn-sm" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a>
       <a class="btn btn-primary btn-sm" href="{{ base }}/quyen-loi/#mo-tai-khoan">Mở tài khoản</a>
     </div>
     <div class="auth" data-show="member" hidden>
       <span class="badge" data-tier-badge></span>
+      <a class="points-pill" href="{{ base }}/doi-qua/" aria-label="Điểm DSC của bạn, đổi quà"><span class="points-dot" aria-hidden="true"></span><span data-points-balance>0</span> điểm</a>
       <a class="avatar-link" href="{{ base }}/hoc-tap/" aria-label="Học tập của tôi"><span class="avatar" data-user-initial>A</span><span class="user-name" data-user-name></span></a>
       <button type="button" class="btn btn-ghost btn-sm" data-logout>Đăng xuất</button>
+    </div>
     </div>
   </div>
   <div class="ekyc-bar" data-show="acct" hidden>
@@ -62,17 +75,29 @@
 <footer class="site-footer">
   <div class="wrap footer-row">
     <img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33">
-    <nav aria-label="Chủ đề" class="footer-nav">
-      {% for tp in topics %}<a href="{{ tp.url }}">{{ tp.title }}</a>{% endfor %}
+    <nav aria-label="Kiến thức" class="footer-nav">
+      {% for tp in topics if tp.articles %}<a href="{{ tp.url }}">{{ tp.title }}</a>{% endfor %}
+      <a href="{{ base }}/kien-thuc/">Tất cả danh mục Kiến thức</a>
     </nav>
     <nav aria-label="Liên kết cuối trang" class="footer-nav">
+      <a href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn</a>
       <a href="{{ base }}/lo-trinh/">Lộ trình</a>
-      <a href="{{ base }}/nghe-nghiep/">Nghề nghiệp</a>
       <a href="{{ base }}/khoa-hoc/">Khoá học</a>
+      <a href="{{ base }}/kien-thuc/">Kiến thức</a>
       <a href="{{ base }}/thuat-ngu/">Thuật ngữ</a>
+      <a href="{{ base }}/tai-nguyen/">Kho tài nguyên</a>
+      <a href="{{ base }}/thuc-tap-so/">Thực tập số</a>
       <a href="{{ base }}/huy-hieu/">Huy hiệu</a>
+      <a href="{{ base }}/doi-qua/">Đổi quà</a>
+      <a href="{{ base }}/do-vui/">Đố vui mỗi ngày</a>
+      <a href="{{ site.demo_url }}" target="_blank" rel="noopener" data-eco="demo">DSC Demo · đầu tư mô phỏng</a>
+      <a href="{{ site.forum_url }}" target="_blank" rel="noopener" data-eco="forum">DSC Forum · hỏi chuyên gia</a>
+      <a href="{{ site.demo_contest_url }}" target="_blank" rel="noopener" data-eco="demo">Thi đầu tư mô phỏng trên DSC Demo</a>
+      {% if site.community and site.community.zalo %}<a href="{{ site.community.zalo }}" target="_blank" rel="noopener">Nhóm Zalo Tài Chính Số</a>{% endif %}
+      {% if site.community and site.community.facebook %}<a href="{{ site.community.facebook }}" target="_blank" rel="noopener">Nhóm Facebook Tài Chính Số</a>{% endif %}
       <a href="{{ base }}/quyen-loi/">Quyền lợi tài khoản</a>
       <a href="{{ site.library_url }}">Kiến thức thị trường trên dsc.com.vn</a>
+      <a href="{{ base }}/y-tuong/">Thiết kế trải nghiệm học (nội bộ)</a>
     </nav>
     <p class="disclaimer">{{ site.disclaimer }}</p>
   </div>
@@ -113,6 +138,7 @@
   </div>
 </div>
 <script type="application/json" id="badge-data">{{ badges | json | safe }}</script>
+<script type="application/json" id="mission-data">{{ missions | json | safe }}</script>
 
 <script src="{{ base }}/js/app.js?v={{ asset_v }}" defer></script>
 {% block scripts %}{% endblock %}

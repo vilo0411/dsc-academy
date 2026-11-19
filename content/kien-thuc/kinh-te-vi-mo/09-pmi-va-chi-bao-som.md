@@ -25,6 +25,27 @@ quiz:
     options: ["PMI", "Tỷ lệ thất nghiệp", "Đơn hàng xuất khẩu mới"]
     answer: 1
     explain: Doanh nghiệp thường chỉ cắt giảm hay tuyển thêm lao động sau khi tình hình kinh doanh đã thay đổi rõ.
+scenario:
+  who: Trưởng phòng
+  ask: "PMI tháng này vừa ra 51,8. Em xem giúp: sản xuất đang mở rộng hay thu hẹp, và xu hướng 3 tháng gần đây thế nào?"
+  rows:
+    - ["PMI tháng 8", "49,2"]
+    - ["PMI tháng 9", "50,4"]
+    - ["PMI tháng 10", "51,8"]
+    - ["Ngưỡng phân chia mở rộng / thu hẹp", "50"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: PMI trung bình 3 tháng là bao nhiêu? (làm tròn 2 chữ số thập phân)
+    answer: 50.47
+    tol: 0.02
+    hint: "Trung bình = tổng 3 tháng ÷ 3."
+    solution: "(49,2 + 50,4 + 51,8) ÷ 3 = 151,4 ÷ 3 ≈ 50,47. Trung bình trên 50 và tăng đều qua từng tháng: sản xuất đang mở rộng và mạnh dần."
+  - q: Trong 3 tháng, có bao nhiêu tháng sản xuất ở vùng mở rộng?
+    answer: 2
+    tol: 0
+    unit: tháng
+    hint: "PMI trên 50 là mở rộng, dưới 50 là thu hẹp."
+    solution: "Tháng 9 (50,4) và tháng 10 (51,8): 2 tháng. Tháng 8 (49,2) còn thu hẹp. PMI vượt 50 sau một thời gian dưới 50 thường là tín hiệu sớm của bước ngoặt."
 ---
 
 [[GDP]] là bức tranh đầy đủ nhưng được công bố theo quý và có độ trễ. Nhà đầu tư cần những tín hiệu nhanh hơn để nhận ra nền kinh tế đang tăng tốc hay chậm lại. Đó là vai trò của các **chỉ báo sớm**.

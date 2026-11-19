@@ -1,0 +1,100 @@
+{# Nhiệm vụ hôm nay + điểm danh 7 ngày. Trạng thái do static/js/app.js điền (data-*). #}
+{% set n = missions.daily | length %}
+<section id="nhiem-vu" class="missions" data-missions aria-labelledby="ms-title">
+  <div class="ms-head">
+    <div>
+      <p class="eyebrow">Mỗi ngày một chút</p>
+      <h2 id="ms-title" class="h3">Nhiệm vụ hôm nay</h2>
+      <p class="small">Làm {{ n }} việc nhỏ để tích Điểm DSC, rồi <a class="strong" href="{{ base }}/doi-qua/">đổi quà</a>: bình nước, gối ngủ văn phòng, áo DSC…</p>
+    </div>
+    <div class="ms-timer" aria-live="off">
+      <span class="xsmall">Làm mới sau</span>
+      <strong data-ms-countdown>--:--:--</strong>
+    </div>
+  </div>
+
+  <div class="checkin">
+    <div class="checkin-head">
+      <h3 class="h4">Điểm danh 7 ngày</h3>
+      <span class="small" data-ci-status>Điểm danh mỗi ngày, ngày thứ 7 nhận nhiều nhất.</span>
+    </div>
+    <ol class="checkin-days">
+      {% for p in missions.checkin %}
+      <li data-ci-day="{{ loop.index0 }}"{% if loop.last %} class="is-big"{% endif %}>
+        <span class="ci-label">Ngày {{ loop.index }}</span>
+        <span class="ci-pts">+{{ p }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <button type="button" class="btn btn-primary btn-sm" data-ci-btn>Điểm danh hôm nay</button>
+    <a class="ci-next" href="{{ base }}/do-vui/" data-ci-next hidden><strong>Bước tiếp: 5 câu đố vui hôm nay</strong><span class="small">khoảng 1 phút · +3 điểm mỗi câu đúng</span><span aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="ms-progress">
+    <span class="small strong"><span data-ms-done>0</span>/{{ n }} nhiệm vụ đã xong</span>
+    <span class="bar"><span data-ms-fill></span></span>
+  </div>
+  <ul class="ms-list">
+    {% for m in missions.daily %}
+    <li class="ms-item" data-ms="{{ m.id }}" data-ms-kind="{{ m.kind }}" data-ms-target="{{ m.target }}" data-ms-points="{{ m.points }}">
+      <span class="ms-ico" aria-hidden="true">
+        {% if m.kind == 'read' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+        {% elif m.kind == 'quiz' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+        {% elif m.kind == 'demo' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        {% else %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>{% endif %}
+      </span>
+      <div class="ms-body">
+        <h3 class="ms-title">{{ m.title }}</h3>
+        <p class="small muted">{{ m.desc }}</p>
+        <span class="ms-meta"><span class="bar bar-thin"><span data-ms-bar></span></span><span class="xsmall" data-ms-count>0/{{ m.target }}</span></span>
+      </div>
+      <div class="ms-side">
+        <span class="ms-pts">+{{ m.points }} điểm</span>
+        {% if m.cta %}
+        <a class="btn btn-outline btn-sm" href="{{ m.cta.url }}" data-ms-go{% if m.kind in ('demo', 'forum') %} target="_blank" rel="noopener" data-eco="{{ m.kind }}"{% endif %}>{{ m.cta.label }}{% if m.kind in ('demo', 'forum') %} <span aria-hidden="true">↗</span>{% endif %}</a>
+        {% endif %}
+        <button type="button" class="btn btn-primary btn-sm" data-ms-claim hidden>Nhận +{{ m.points }}</button>
+        <span class="ms-claimed small strong" data-ms-claimed hidden>Đã nhận ✓</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="ms-chest" data-ms-chest>
+    <span class="chest-ico" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="22" fill="#2ad03d" stroke="#272d2b" stroke-width="2.5"/><path d="M6 18c0-7 6-10 18-10s18 3 18 10z" fill="#8cffcc" stroke="#272d2b" stroke-width="2.5"/><rect x="20" y="22" width="8" height="9" fill="#272d2b"/></svg></span>
+    <div class="chest-copy">
+      <p class="eyebrow">Thưởng chốt ngày</p>
+      <strong>Xong cả {{ n }} nhiệm vụ: +{{ missions.chest }} điểm</strong>
+    </div>
+    <button type="button" class="btn btn-dark btn-sm" data-chest-btn disabled>Còn {{ n }} nhiệm vụ</button>
+  </div>
+  {% if missions.events %}
+  <div class="ms-events" data-ms-events>
+    <h3 class="h4">Nhiệm vụ sự kiện</h3>
+    <ul class="ms-ev-list">
+      {% for ev in missions.events %}
+      <li class="ms-ev" data-ev="{{ ev.id }}" data-ev-until="{{ ev.until }}" data-ev-hosts="{{ ev.hosts | join(',') }}" data-ev-points="{{ ev.points }}">
+        <div class="ms-ev-copy">
+          <strong>{{ ev.title }}</strong>
+          <span class="small">{{ ev.desc }}</span>
+          <span class="xsmall muted">+{{ ev.points }} điểm{% if ev.until %} · hết hạn {{ ev.until.split('-') | reverse | join('/') }}{% endif %}</span>
+        </div>
+        <form class="ms-ev-form" data-ev-form>
+          <label class="sr-only" for="ev-{{ ev.id }}">Link bài đăng</label>
+          <input id="ev-{{ ev.id }}" type="url" inputmode="url" placeholder="Dán link bài đăng" autocomplete="off" data-ev-input>
+          <button type="submit" class="btn btn-dark btn-sm">Gửi</button>
+        </form>
+        <p class="xsmall" aria-live="polite" data-ev-msg></p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <a class="ms-trivia" href="{{ base }}/do-vui/">
+    <span><span class="eyebrow">Thêm điểm hôm nay</span><strong>Đố vui tài chính: 5 câu, +3 điểm mỗi câu đúng</strong></span>
+    <span class="btn btn-outline btn-sm" data-trivia-cta>Chơi ngay</span>
+  </a>
+  <p class="xsmall muted ms-foot">
+    <span data-show="guest">Bạn vẫn làm được nhiệm vụ. <a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để nhận và lưu điểm.</span>
+    Điểm chỉ thưởng cho việc học, không gắn với giao dịch thật. Phần thưởng chưa nhận sẽ mất khi sang ngày mới.
+  </p>
+</section>

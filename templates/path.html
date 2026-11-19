@@ -9,81 +9,163 @@
   "itemListElement": p.stages | map(attribute='title') | list
 } | json | safe }}</script>
 {% endblock %}
+
+{% macro item(it) %}
+{% set inner %}<span class="ri-title">{{ it.title }}</span><span class="ri-tag ri-{{ it.tagk }}">{{ it.tag }}</span>{% endset %}
+<li class="ri{% if it.soon %} is-soon{% endif %}"{% if it.lkeys %} data-item-keys="{{ it.lkeys | json }}"{% endif %}>
+  {% if it.url and not it.soon %}
+  <a href="{{ it.url }}"{% if it.external %} target="_blank" rel="noopener"{% endif %}{% if it.eco %} data-eco="{{ it.eco }}"{% endif %} title="{{ it.meta }}">{{ inner }}{% if it.external %}<span class="sr-only"> (mở tab mới)</span>{% endif %}</a>
+  {% else %}
+  <span class="ri-static" title="{{ it.meta }}">{{ inner }}</span>
+  {% endif %}
+</li>
+{% endmacro %}
+
 {% block main %}
-<section class="module-hero">
+<section class="module-hero path-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
-      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/lo-trinh/">Lộ trình</a><span aria-hidden="true">/</span><span>{{ p.title }}</span>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/lo-trinh/">Lộ trình</a><span aria-hidden="true">/</span><a href="{{ base }}/lo-trinh/#{{ p.group }}">{{ p.group_title }}</a>
     </nav>
     <div class="module-hero-row">
       <div class="module-hero-copy">
-        <p class="eyebrow eyebrow-mint">Lộ trình {{ 'theo mục tiêu' if p.kind == 'muc-tieu' else 'kỹ năng' }} · {{ 'Đầu tư cho bản thân' if p.branch == 'dau-tu' else 'Làm nghề tài chính' }}</p>
+        <p class="eyebrow eyebrow-mint">{{ p.group_title }} · {{ level_label[p.level] }} · {{ p.stages | length }} chặng · ~{{ p.hours }} giờ</p>
         <h1>{{ p.title }}</h1>
-        <p class="lead">Mục tiêu: {{ p.goal }}</p>
+        <p class="lead">{{ p.goal }}</p>
+        {% if p.audience %}<p class="small path-audience">Dành cho: {{ p.audience }}</p>{% endif %}
       </div>
       <div class="module-hero-side">
-        <dl class="stats stats-light">
-          <div><dt>Chặng</dt><dd>{{ p.stages | length }}</dd></div>
-          <div><dt>Bài học</dt><dd>{{ p.lkeys | length }}</dd></div>
-          <div><dt>Trình độ</dt><dd>{{ level_label[p.level] }}</dd></div>
-        </dl>
-        {% if p.lkeys %}
-        <div class="path-progress" data-path-keys="{{ p.lkeys | json }}">
-          <div data-show="member" hidden>
-            <p class="small"><span data-path-count></span></p>
-            <div class="bar bar-dark"><span data-path-fill></span></div>
-          </div>
-          <p class="small" data-show="guest"><a class="strong mint" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu tiến độ lộ trình.</p>
+        <div class="jbox" data-journey='{{ p.stages | map(attribute="lkeys") | list | json }}'>
+          <span class="small mint">Hành trình của bạn</span>
+          <span class="jb-num"><span data-journey-done>0</span><span class="jb-of">/{{ p.stages | length }}</span></span>
+          <span class="small">chặng hoàn thành{% if p.lkeys %}<span data-show="member" hidden> · <span data-path-keys="{{ p.lkeys | json }}"><span data-path-count></span></span></span>{% endif %}</span>
+          <span class="bar bar-dark"><span data-journey-fill></span></span>
+          <a class="btn btn-primary btn-sm" href="{{ p.first.url }}" data-journey-next>Bắt đầu: {{ p.first.title }}</a>
+          <p class="xsmall" data-show="guest"><a class="mint strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu tiến độ lộ trình.</p>
         </div>
-        {% endif %}
       </div>
     </div>
   </div>
 </section>
 
-<div class="wrap two-col">
-  <div class="col-main">
-    <ol class="stages">
+<div class="wrap section-tight">
+  {% if p.job %}
+  <section class="path-intro" aria-labelledby="job-title">
+    <div class="pi-col">
+      <h2 id="job-title" class="h4">Nghề này làm gì</h2>
+      <ul class="checks checks-sm">{% for j in p.job %}<li>{{ j }}</li>{% endfor %}</ul>
+    </div>
+    <div class="pi-col">
+      <h2 class="h4">Thang cấp bậc</h2>
+      <ol class="p-ladder">{% for l in p.ladder %}<li><span>{{ loop.index }}</span>{{ l }}</li>{% endfor %}</ol>
+      {% if p.certificate %}<p class="xsmall muted">{{ p.certificate }}</p>{% endif %}
+    </div>
+  </section>
+  {% elif p.outcome %}
+  <section class="path-intro" aria-labelledby="outcome-title">
+    <div class="pi-col">
+      <h2 id="outcome-title" class="h4">Sau lộ trình, bạn làm được</h2>
+      <ul class="checks checks-sm">{% for o in p.outcome %}<li>{{ o }}</li>{% endfor %}</ul>
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="wrap section-tight section-last">
+  <div class="rmap-head">
+    <h2 class="h3">{{ p.stages | length }} chặng, đọc từ trên xuống</h2>
+    <p class="small">Hai bên mỗi chặng là kỹ năng cần nắm. Nhãn màu cho biết mỗi mục dẫn tới đâu.</p>
+    <ul class="ri-legend" aria-label="Chú thích">
+      <li><span class="ri-tag ri-free">Bài free</span></li>
+      <li><span class="ri-tag ri-pay">Khoá trả phí</span></li>
+      <li><span class="ri-tag ri-live">Live</span></li>
+      <li><span class="ri-tag ri-demo">DSC Demo</span></li>
+      <li><span class="ri-tag ri-forum">DSC Forum</span></li>
+      <li><span class="ri-tag ri-exam">Bài thi</span></li>
+      <li><span class="ri-tag ri-soon">Sắp có</span></li>
+    </ul>
+  </div>
+
+  <div class="rmap">
+    <span class="rmap-start">Bắt đầu từ đây</span>
+    <ol class="rstages">
       {% for st in p.stages %}
-      <li class="stage">
-        <div class="stage-head">
-          <span class="stage-num">{{ '%02d' % st.num }}</span>
-          <div>
-            <h2 class="h4">Chặng {{ st.num }} · {{ st.title }}</h2>
-            {% if st.desc %}<p class="small muted">{{ st.desc }}</p>{% endif %}
-          </div>
+      <li class="rstage{% if loop.last %} is-last{% endif %}" data-stage-keys="{{ st.lkeys | json }}">
+        <div class="rside rside-left">
+          <p class="rside-label">{{ st.left.label }}</p>
+          <ul>{% for it in st.left.entries %}{{ item(it) }}{% endfor %}</ul>
         </div>
-        <ul class="stage-items">
-          {% for it in st.entries %}
-          <li class="stage-item is-{{ it.type }}{% if it.soon %} is-soon{% endif %}"{% if it.lkeys %} data-item-keys="{{ it.lkeys | json }}"{% endif %}>
-            <span class="dot" aria-hidden="true"></span>
-            {% if it.url %}<a class="stage-title" href="{{ it.url }}">{{ it.title }}</a>{% else %}<span class="stage-title">{{ it.title }}</span>{% endif %}
-            <span class="xsmall muted">{{ it.meta }}</span>
-          </li>
-          {% endfor %}
-        </ul>
+        <div class="rcore">
+          <span class="rnum">{{ '%02d' % st.num }}</span>
+          <h3 class="rcore-title">{{ st.title }}</h3>
+          {% if st.desc %}<p class="small">{{ st.desc }}</p>{% endif %}
+          {% if st.lkeys %}<span class="xsmall rcore-count" data-stage-count>{{ st.lkeys | length }} bài trong chặng</span>{% endif %}
+        </div>
+        <div class="rside rside-right">
+          <p class="rside-label">{{ st.right.label }}</p>
+          <ul>{% for it in st.right.entries %}{{ item(it) }}{% endfor %}</ul>
+        </div>
       </li>
       {% endfor %}
     </ol>
-    {% if p.cta %}
-    <div class="card card-lime path-cta">
-      <h2 class="h4">Hoàn thành lộ trình</h2>
-      <a class="btn btn-dark btn-lg" href="{{ p.cta_url }}">{{ p.cta.label }}</a>
+    {% if p.finish %}
+    <div class="rmap-finish">
+      <div>
+        <p class="eyebrow">Hoàn thành lộ trình</p>
+        <h2 class="h4">{{ 'Bước tiếp theo: Thực tập số cùng DSC' if p.group == 'nghe' else 'Bước tiếp theo' }}</h2>
+      </div>
+      <a class="btn btn-dark btn-lg" href="{{ p.finish_url }}">{{ p.finish.label }}</a>
     </div>
     {% endif %}
   </div>
-  <aside class="col-side">
-    {% if p.careers %}
-    <section class="card card-mint">
-      <h2 class="h4">Lộ trình chính của nghề</h2>
-      <ul class="link-list">{% for c in p.careers %}<li><a href="{{ c.url }}">{{ c.title }}</a></li>{% endfor %}</ul>
-    </section>
-    {% endif %}
+
+  <div class="path-more">
     <section class="card">
       <h2 class="h4">Học cùng Trainer</h2>
       <p class="small">Live 16:00 từ thứ Hai đến thứ Năm. Gửi câu hỏi, Trainer trả lời trong một ngày làm việc.</p>
-      <a class="btn btn-outline btn-block" href="{{ base }}/truc-tiep/">Xem lịch live</a>
+      <a class="btn btn-outline" href="{{ base }}/truc-tiep/">Xem lịch live</a>
     </section>
-  </aside>
+    <section class="card card-mint">
+      <h2 class="h4">Thực hành song song</h2>
+      <p class="small">Học xong mỗi chặng, thử ngay bằng tiền ảo và hỏi chuyên gia khi còn thắc mắc.</p>
+      <div class="btn-row">
+        <a class="btn btn-dark btn-sm" href="{{ site.demo_url }}" target="_blank" rel="noopener" data-eco="demo">DSC Demo ↗</a>
+        <a class="btn btn-outline btn-sm" href="{{ site.forum_url }}" target="_blank" rel="noopener" data-eco="forum">DSC Forum ↗</a>
+      </div>
+    </section>
+    {% if p.group == 'dau-tu' %}
+    <section class="card card-dark contest-card">
+      <p class="eyebrow eyebrow-mint">Trên DSC Demo</p>
+      <h2 class="h4">Xếp hạng và thi đầu tư mô phỏng</h2>
+      <p class="small">Học xong lộ trình này, mang kế hoạch của bạn sang DSC Demo: so thứ hạng danh mục tiền ảo với người khác và tham gia các cuộc thi đầu tư mô phỏng theo mùa.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-sm" href="{{ site.demo_contest_url }}" target="_blank" rel="noopener" data-eco="demo">Xem cuộc thi ↗</a>
+        <a class="btn btn-outline-light btn-sm" href="{{ site.demo_ranking_url }}" target="_blank" rel="noopener" data-eco="demo">Bảng xếp hạng ↗</a>
+      </div>
+    </section>
+    {% endif %}
+    {% if p.resources %}
+    <section class="card">
+      <h2 class="h4">File mẫu cho lộ trình</h2>
+      <ul class="link-list">{% for r in p.resources %}<li>{% if r.soon %}<span class="strong">{{ r.title }}</span><span class="xsmall muted">Sắp có</span>{% else %}<a href="{{ r.url }}" download data-require="{{ r.tier }}">{{ r.title }}</a><span class="xsmall muted">Excel · {{ r.size }}{% if r.tier != 'free' %} · {{ tier_label[r.tier] }}{% endif %}</span>{% endif %}</li>{% endfor %}</ul>
+      <a class="btn btn-outline btn-sm" href="{{ base }}/tai-nguyen/">Kho tài nguyên</a>
+    </section>
+    {% endif %}
+    {% set cm = p.community or (site.community.zalo if site.community else '') or (site.community.facebook if site.community else '') %}
+    {% if cm %}
+    <section class="card">
+      <h2 class="h4">Học cùng cộng đồng</h2>
+      <p class="small">Vào nhóm của lộ trình để hỏi bài, chia sẻ ghi chú và rủ bạn học cùng.</p>
+      <a class="btn btn-outline btn-sm" href="{{ cm }}" target="_blank" rel="noopener">Vào nhóm ↗</a>
+    </section>
+    {% endif %}
+    {% set others = paths | selectattr('group', 'equalto', p.group) | rejectattr('slug', 'equalto', p.slug) | list %}
+    {% if others %}
+    <section class="card">
+      <h2 class="h4">Lộ trình khác trong nhóm {{ p.group_title }}</h2>
+      <ul class="link-list">{% for o in others %}<li><a href="{{ o.url }}">{{ o.title }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

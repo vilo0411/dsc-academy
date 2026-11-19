@@ -1,8 +1,0 @@
-<a class="career-card" href="{{ c.url }}">
-  <span class="career-title">{{ c.title }}</span>
-  <span class="career-summary">{{ c.summary }}</span>
-  <span class="career-ladder" aria-label="Thang thăng tiến">
-    {% for l in c.ladder %}<span>{{ l.title }}</span>{% endfor %}
-  </span>
-  <span class="xsmall strong">Lộ trình chính: {{ c.primary.title }}</span>
-</a>

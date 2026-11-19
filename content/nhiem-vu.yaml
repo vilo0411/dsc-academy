@@ -1,0 +1,57 @@
+# Nhiệm vụ hôm nay và điểm danh (xử lý trong static/js/app.js).
+# Nhiệm vụ làm mới lúc 00:00 theo giờ máy người học.
+# kind: read   hoàn thành N bài học (đúng hết quiz rồi chuyển bài)
+#       quiz   trả lời đúng hết quiz của N bài
+#       demo   mở DSC Demo từ một bài học hoặc lộ trình
+#       forum  mở DSC Forum từ một bài học hoặc lộ trình
+# Chỉ thưởng cho việc học, không gắn với giao dịch thật.
+daily:
+  - id: read
+    kind: read
+    target: 1
+    title: Học 1 bài mới
+    desc: Đọc và làm đúng hết quiz của 1 bài học.
+    points: 20
+    cta: {label: Chọn bài, url: /lo-trinh/}
+  - id: quiz
+    kind: quiz
+    target: 1
+    title: Trả lời đúng 1 quiz
+    desc: Làm đúng tất cả câu hỏi cuối một bài bất kỳ.
+    points: 10
+    cta: {label: Làm quiz, url: /kinh-te-vi-mo/}
+  - id: demo
+    kind: demo
+    target: 1
+    title: Thực hành trên DSC Demo
+    desc: Áp dụng bài vừa học bằng tiền ảo trên DSC Demo.
+    points: 15
+    cta: {label: Mở DSC Demo, url: demo}
+  - id: forum
+    kind: forum
+    target: 1
+    title: Ghé DSC Forum
+    desc: Đọc thảo luận hoặc hỏi chuyên gia 1 câu trên DSC Forum.
+    points: 10
+    cta: {label: Mở DSC Forum, url: forum}
+# Thưởng thêm khi xong cả 4 nhiệm vụ trong ngày
+chest: 30
+# Điểm danh 7 ngày liên tiếp: điểm nhận ở từng ngày; bỏ một ngày thì quay về ngày 1
+checkin: [5, 5, 10, 10, 15, 15, 40]
+
+# Nhiệm vụ sự kiện: làm một lần trong thời gian sự kiện, người học dán link làm bằng chứng.
+# hosts: link phải thuộc một trong các trang này. until: ngày hết hạn (YYYY-MM-DD).
+# Bản demo cộng điểm ngay khi link hợp lệ; bản chính thức cần người duyệt (bước 2).
+events:
+  - id: cam-nhan-vi-mo
+    title: Viết cảm nhận sau khi học Kinh tế vĩ mô
+    desc: Đăng 3 điều bạn học được lên Facebook, Threads hoặc LinkedIn, kèm #TaiChinhSo. Dán link bài đăng vào đây.
+    points: 50
+    until: 2026-12-31
+    hosts: [facebook.com, fb.com, threads.net, threads.com, linkedin.com]
+  - id: cau-hoi-forum
+    title: Đặt câu hỏi đầu tiên trên DSC Forum
+    desc: Hỏi chuyên gia một điều bạn chưa rõ sau bài học. Dán link câu hỏi vào đây.
+    points: 30
+    until: 2026-12-31
+    hosts: [forum.hvsvn.com]

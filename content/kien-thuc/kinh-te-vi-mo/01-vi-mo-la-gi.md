@@ -25,6 +25,27 @@ quiz:
     options: [Dự báo chính xác từng con số trước khi công bố, Bỏ qua vĩ mô và chỉ xem biểu đồ giá, Theo dõi xu hướng và hiểu chuỗi tác động lên ngành và doanh nghiệp]
     answer: 2
     explain: Không ai dự báo đúng mọi con số; điều quan trọng là đọc đúng hướng đi và hiểu nó ảnh hưởng thế nào đến danh mục.
+scenario:
+  who: Bạn thân
+  ask: "Tớ chỉ mua cổ phiếu một công ty xuất khẩu thôi, cần gì quan tâm vĩ mô? Tỷ giá lên xuống thì liên quan gì tới công ty tớ?"
+  rows:
+    - ["Doanh thu cả năm của công ty", "1.000 tỷ đồng"]
+    - ["Tỷ trọng doanh thu xuất khẩu (bán bằng USD)", "40%"]
+    - ["Tỷ giá USD/VND tăng", "5%"]
+  note: Số liệu giả định để luyện tập. Giả sử giá bán bằng USD và sản lượng không đổi.
+exercises:
+  - q: Phần doanh thu xuất khẩu, khi quy ra tiền đồng, tăng thêm bao nhiêu tỷ đồng?
+    answer: 20
+    tol: 0.1
+    unit: tỷ đồng
+    hint: "Doanh thu xuất khẩu = 1.000 × 40%. Phần tăng thêm = doanh thu xuất khẩu × mức tăng tỷ giá."
+    solution: "1.000 × 40% = 400 tỷ đồng. 400 × 5% = 20 tỷ đồng. Chỉ một biến số vĩ mô (tỷ giá) đã thay đổi doanh thu của công ty."
+  - q: Tổng doanh thu của công ty tăng bao nhiêu phần trăm?
+    answer: 2
+    tol: 0.05
+    unit: "%"
+    hint: "Mức tăng tổng doanh thu = phần tăng thêm ÷ doanh thu ban đầu × 100."
+    solution: "20 ÷ 1.000 × 100 = 2%. Công ty không bán thêm được sản phẩm nào nhưng doanh thu vẫn tăng 2% nhờ tỷ giá."
 ---
 
 Khi đọc tin "GDP quý tăng trưởng tốt", "lạm phát vượt mục tiêu" hay "NHNN hạ lãi suất", nhiều nhà đầu tư mới không chắc những thông tin đó có liên quan gì đến cổ phiếu mình đang nắm giữ. Bài mở đầu này giải thích kinh tế vĩ mô là gì và vì sao nó quan trọng với quyết định đầu tư.

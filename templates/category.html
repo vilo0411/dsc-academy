@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% set nav = 'knowledge' %}
+{% block body_attrs %}data-module="{{ mod.slug }}"{% endblock %}
+{% block main %}
+<script type="application/json" id="module-data">{{ {"slug": mod.slug, "articles": lite} | json | safe }}</script>
+<section class="module-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/#{{ mod.section }}">{{ mod.section_obj.title }}</a>
+    </nav>
+    <div class="module-hero-row">
+      <div class="module-hero-copy">
+        <p class="eyebrow eyebrow-mint">Kiến thức miễn phí · {{ mod.section_obj.title }}</p>
+        <h1>{{ mod.title }}</h1>
+        <p class="lead">{{ mod.intro or mod.desc }}</p>
+      </div>
+      <div class="module-hero-side">
+        {% if mod.articles %}
+        <dl class="stats stats-light">
+          <div><dt>Bài viết</dt><dd>{{ mod.articles | length }}</dd></div>
+          <div><dt>Thời lượng</dt><dd>~{{ (mod.minutes / 60) | round(1) | replace('.', ',') }} giờ</dd></div>
+          <div><dt>Trình độ</dt><dd>{{ level_label[mod.level] }}</dd></div>
+        </dl>
+        <a class="btn btn-primary btn-lg btn-block" href="{{ mod.articles[0].url if mod.articles else mod.url }}" data-continue-link>Bắt đầu: Bài 01
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        {% else %}
+        <p class="small">Danh mục đang được biên soạn. Trong lúc chờ, bạn có thể bắt đầu với các lộ trình bên dưới.</p>
+        <a class="btn btn-primary" href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap two-col">
+  <div class="col-main">
+    {% if mod.outcomes %}
+    <h2 class="h3">Đọc xong danh mục, bạn sẽ</h2>
+    <ul class="checks">
+      {% for o in mod.outcomes %}<li>{{ o }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if mod.articles %}
+    <div class="list-head">
+      <h2 class="h3">Bài viết trong danh mục</h2>
+      <span class="muted small">{{ mod.articles | length }} bài viết · đọc theo thứ tự hoặc chọn bài bạn cần</span>
+    </div>
+    {% if mod.groups | selectattr('lessons') | list | length > 1 %}
+    <div class="chips chips-links cat-groups">{% for g in mod.groups if g.lessons %}<a class="chip chip-sm" href="{{ g.url }}">{{ g.title }} · {{ g.lessons | length }}</a>{% endfor %}</div>
+    {% endif %}
+    <ol class="article-list">
+      {% for a in mod.articles %}
+      <li class="article-row" data-slug="{{ a.slug }}" data-tier="{{ a.tier }}">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="lock-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="row-num">{{ a.num }}</span>
+        <a class="row-title" href="{{ a.url }}">{{ a.title }}<span class="sr-only" data-row-state></span></a>
+        {% if a.tier != 'free' %}<span class="tag tag-outline tag-sm" data-lock-tag>{{ tier_label[a.tier] }}</span>{% endif %}
+        <span class="muted small row-time">~{{ a.minutes }} phút</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="card card-mint">
+      <h2 class="h4">Bài viết đang được biên soạn</h2>
+      <p class="small">Danh mục {{ mod.title }} sẽ có bài viết miễn phí, quiz và bài tập. Trong lúc chờ, bạn có thể đọc <a class="strong" href="{{ base }}/kien-thuc/">các danh mục khác</a> hoặc <a class="strong" href="{{ site.library_url }}">kiến thức thị trường trên dsc.com.vn</a>.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="col-side">
+    {% if mod.articles %}
+    <section class="card card-mint">
+      <h2 class="h4">Tiến độ của bạn</h2>
+      <div data-show="member" hidden>
+        <p class="small"><span data-done-count>0</span>/{{ mod.articles | length }} bài viết đã đọc</p>
+        <div class="bar" role="progressbar" aria-label="Tiến độ khoá học" aria-valuemin="0" aria-valuemax="{{ mod.articles | length }}" aria-valuenow="0" data-progressbar><span data-progress-fill></span></div>
+      </div>
+      <p class="small" data-show="guest"><a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu tiến độ và tính hoàn thành bài viết.</p>
+    </section>
+    {% endif %}
+    {% set cm = mod.community or (site.community.zalo if site.community else '') or (site.community.facebook if site.community else '') %}
+    {% if cm %}
+    <section class="card">
+      <h2 class="h4">Học cùng cộng đồng</h2>
+      <p class="small">Hỏi bài, chia sẻ ghi chú với người cùng học danh mục này.</p>
+      <a class="btn btn-outline btn-sm" href="{{ cm }}" target="_blank" rel="noopener">Vào nhóm ↗</a>
+    </section>
+    {% endif %}
+    {% if in_paths %}
+    <section class="card">
+      <h2 class="h4">Nằm trong lộ trình</h2>
+      <ul class="link-list">
+        {% for p in in_paths %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% for b in badges if b.rule.module == mod.slug %}
+    <section class="card badge-card" data-module-badge="{{ b.id }}">
+      <img class="badge-art" src="{{ b.img }}" alt="" width="72" height="72">
+      <div>
+        <p class="xsmall muted strong">Huy hiệu danh mục</p>
+        <h2 class="h4">{{ b.name }}</h2>
+        <p class="small" data-module-badge-status>Hoàn thành {{ mod.articles | length }} bài viết để nhận.</p>
+      </div>
+    </section>
+    {% endfor %}
+    {% if mod.exam %}
+    <section class="card">
+      <h2 class="h4">Bài thi và chứng nhận</h2>
+      <p class="small">{{ mod.exam.questions | length }} câu · {{ mod.exam.minutes }} phút · Đạt từ {{ mod.exam.pass_pct }}% để nhận chứng chỉ.</p>
+      <a class="btn btn-outline btn-block" href="{{ mod.exam_url }}">Làm bài thi</a>
+      <p class="muted xsmall" data-show="not-ekyc">Chứng chỉ dành cho khách hàng đã eKYC.</p>
+    </section>
+    {% endif %}
+    {% if mod.articles %}
+    <section class="card">
+      <h2 class="h4">Tải danh mục dạng PDF</h2>
+      <p class="small">Đọc offline toàn bộ {{ mod.articles | length }} bài viết.</p>
+      <button type="button" class="btn btn-outline btn-block" data-require="acct" data-pdf>Tải PDF</button>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

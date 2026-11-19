@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body_attrs %}data-page="trivia"{% endblock %}
+{% block main %}
+<script type="application/json" id="trivia-bank">{{ bank | json | safe }}</script>
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Đố vui mỗi ngày</span></nav>
+    <h1>Đố vui tài chính mỗi ngày</h1>
+    <p class="lead">5 câu hỏi kinh tế tài chính, mọi người cùng làm một bộ câu trong ngày. Làm xong, chia sẻ kết quả cho bạn bè và nhận Điểm DSC.</p>
+  </div>
+</section>
+<div class="wrap section-tight section-last survey-page">
+  <div class="survey-shell trivia" data-trivia aria-live="polite">
+    <noscript><p>Bật JavaScript để chơi đố vui.</p></noscript>
+  </div>
+  <aside class="survey-aside">
+    <h2 class="h4">Luật chơi</h2>
+    <ul class="checks checks-sm">
+      <li>Mỗi ngày một bộ 5 câu mới, đổi lúc 00:00</li>
+      <li>Mỗi câu chỉ chọn một lần</li>
+      <li>Đúng câu nào: <strong>+3 Điểm DSC</strong> câu đó</li>
+      <li>Câu hỏi lấy từ các bài Kiến thức miễn phí, sai thì đọc lại bài</li>
+    </ul>
+    <p class="small" data-show="guest"><a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để nhận điểm khi chơi. Khách vẫn chơi và chia sẻ được.</p>
+    <p class="small">Muốn học bài bản hơn? <a class="strong" href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn</a>.</p>
+  </aside>
+</div>
+{% endblock %}

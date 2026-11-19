@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set nav = 'courses' %}
+{% set nav = 'knowledge' if mod.category else 'courses' %}
 {% block og_type %}article{% endblock %}
 {% block body_attrs %}data-module="{{ mod.slug }}" data-article="{{ a.slug }}" data-tier-required="{{ a.tier }}"{% endblock %}
 {% block head %}
@@ -69,6 +69,7 @@
           <p class="cn-toc-title">Mục lục</p>
           <ul>
             {% for t in a.toc %}<li><a href="#{{ t.id }}" data-toc-link>{{ t.name }}</a></li>{% endfor %}
+            {% if a.exercises %}<li><a href="#bai-tap" data-toc-link>Bài tập tính toán</a></li>{% endif %}
             {% if a.quiz %}<li><a href="#quiz" data-toc-link>Quiz cuối bài</a></li>{% endif %}
           </ul>
         </div>
@@ -81,6 +82,7 @@
   <article class="article">
     <nav aria-label="Breadcrumb" class="crumbs">
       <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span>
+      {% if a.topic %}<a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span>{% endif %}
       {% if a.topic %}<a href="{{ a.topic.url }}">{{ a.topic.title }}</a>{% if a.group_obj %}<span aria-hidden="true">/</span><a href="{{ a.group_obj.url }}">{{ a.group_obj.title }}</a>{% endif %}
       {% else %}<a href="{{ mod.url }}">{{ mod.title }}</a>{% endif %}
     </nav>
@@ -93,7 +95,13 @@
     {% endif %}
     <p class="kicker">Bài {{ a.num }} / {{ mod.articles | length }} · ~{{ a.minutes }} phút đọc{% if a.tier != 'free' %} · <span class="tag tag-outline tag-sm">{{ tier_label[a.tier] }}</span>{% endif %}</p>
     <h1>{{ a.title }}</h1>
-    <p class="byline">{{ site.author }} · Cập nhật {{ a.updated.strftime('%d/%m/%Y') if a.updated.strftime is defined else a.updated }}</p>
+    <div class="byline-row">
+      <p class="byline">{{ site.author }} · Cập nhật {{ a.updated.strftime('%d/%m/%Y') if a.updated.strftime is defined else a.updated }}</p>
+      <button type="button" class="btn btn-outline btn-sm save-btn" aria-pressed="false" data-save-article data-title="{{ a.title }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
+        <span data-save-label>Lưu bài</span>
+      </button>
+    </div>
 
     {% if a.video_url %}
     <figure class="article-video" data-video style="margin:28px 0 0;max-width:100%">
@@ -110,6 +118,19 @@
       </div>
       <figcaption><span class="strong">Video tóm tắt bài viết</span> · {{ a.video_len }} · Xem trước khi đọc, hoặc đọc chi tiết bên dưới.</figcaption>
     </figure>
+    {% endif %}
+
+    {% if a.scenario %}{% set sc = a.scenario %}
+    <section class="scenario" aria-label="Tình huống mở bài">
+      <p class="sc-who"><span class="sc-avatar" aria-hidden="true">{{ (sc.who or 'Sếp')[:1] }}</span><span><strong>{{ sc.who or 'Trưởng phòng' }}</strong> hỏi bạn</span></p>
+      <p class="sc-ask">“{{ sc.ask }}”</p>
+      {% if sc.rows %}
+      <table class="sc-table">
+        <tbody>{% for r in sc.rows %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% endif %}
+      <p class="sc-foot xsmall">{% if sc.note %}{{ sc.note }} {% endif %}{% if a.exercises %}<a class="strong" href="#bai-tap">Đọc xong bài, tự tính ở phần Bài tập →</a>{% endif %}</p>
+    </section>
     {% endif %}
 
     {% if a.takeaways %}
@@ -151,11 +172,42 @@
       </div>
     </section>
 
+    {% if a.exercises %}
+    <section id="bai-tap" class="exercises" aria-labelledby="ex-title" data-exercises>
+      <p class="eyebrow">Bài tập tính toán · tự chấm</p>
+      <h2 id="ex-title">Tự tính để trả lời {{ (a.scenario.who if a.scenario and a.scenario.who else 'câu hỏi đầu bài') }}</h2>
+      <p>Nhập kết quả rồi bấm Kiểm tra. Mỗi bài giải đúng lần đầu: <strong>+5 Điểm DSC</strong>.</p>
+      <ol class="ex-list">
+        {% for ex in a.exercises %}
+        <li class="ex-item" data-ex="{{ loop.index0 }}" data-ans="{{ ex.answer }}" data-tol="{{ ex.tol }}">
+          <div class="ex-q">
+            <p class="ex-text"><span class="muted">Bài {{ loop.index }}.</span> {{ ex.q }}</p>
+            {% if ex.rows %}<table class="sc-table sc-table-sm"><tbody>{% for r in ex.rows %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+          </div>
+          <div class="ex-work">
+            <label class="ex-field">
+              <span class="xsmall strong">Kết quả của bạn</span>
+              <span class="ex-input-wrap"><input type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 4,5" data-ex-input>{% if ex.unit %}<span class="ex-unit">{{ ex.unit }}</span>{% endif %}</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-dark btn-sm" data-ex-check>Kiểm tra</button>
+              {% if ex.hint %}<button type="button" class="btn btn-ghost btn-sm" data-ex-hint aria-expanded="false">Gợi ý</button>{% endif %}
+            </div>
+            {% if ex.hint %}<p class="ex-hint small" data-ex-hint-text hidden>{{ ex.hint }}</p>{% endif %}
+            <p class="ex-fb small" aria-live="polite" data-ex-fb hidden></p>
+            {% if ex.solution %}<p class="ex-sol small" data-ex-sol hidden><strong>Lời giải.</strong> {{ ex.solution }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
     {% if a.quiz %}
     <section id="quiz" class="quiz" aria-labelledby="quiz-title" data-quiz>
       <p class="eyebrow">Quiz cuối bài</p>
       <h2 id="quiz-title">Kiểm tra để hoàn thành bài viết</h2>
-      <p>Trả lời đúng cả {{ a.quiz | length }} câu rồi chuyển sang bài tiếp theo để bài này được tính là đã đọc.</p>
+      <p>Trả lời đúng cả {{ a.quiz | length }} câu rồi chuyển sang bài tiếp theo để bài này được tính là đã đọc. Hoàn thành bài: <strong>+10 Điểm DSC</strong>, đúng hết ngay lần đầu thêm <strong>+5</strong>.</p>
       <ol class="quiz-list">
         {% for q in a.quiz %}
         {% set qi = loop.index0 %}
@@ -178,6 +230,25 @@
     </section>
     {% endif %}
 
+    {% if not ctx_path %}
+    <a class="survey-banner survey-banner-sm" href="{{ base }}/tim-lo-trinh/">
+      <span class="survey-banner-copy">
+        <span class="eyebrow">Đọc gì tiếp theo?</span>
+        <strong>Trả lời 4 câu để nhận lộ trình học phù hợp với bạn</strong>
+      </span>
+      <span class="btn btn-primary btn-sm">Tìm lộ trình</span>
+    </a>
+    {% endif %}
+    {% with eco_id = 'bai', eco_demo = a.demo_task, eco_forum = a.forum_task %}{% include "_eco.html" %}{% endwith %}
+
+    {% if a.resources %}
+    <section class="res-inline" aria-label="Tài nguyên cho bài này">
+      <p class="eyebrow">File mẫu cho bài này</p>
+      <ul>{% for r in a.resources %}<li><a class="strong" href="{{ r.url }}" download data-require="{{ r.tier }}">{{ r.title }}</a> <span class="xsmall muted">Excel · {{ r.size }}{% if r.tier != 'free' %} · {{ tier_label[r.tier] }}{% endif %}</span></li>{% endfor %}</ul>
+      <a class="xsmall" href="{{ base }}/tai-nguyen/">Xem cả kho tài nguyên →</a>
+    </section>
+    {% endif %}
+
     <section class="apply-box" aria-label="Áp dụng vào thị trường">
       <p class="eyebrow">Áp dụng vào đầu tư hôm nay</p>
       {% if a.apply %}
@@ -185,6 +256,18 @@
       {% else %}
       <p class="small">Xem chủ đề của bài này đang tác động tới thị trường ra sao trong <a class="strong" href="{{ site.research_url }}">báo cáo phân tích</a> và <a class="strong" href="{{ site.library_url }}">kiến thức thị trường</a> trên dsc.com.vn.</p>
       {% endif %}
+    </section>
+
+    <section class="notes" aria-labelledby="notes-title">
+      <div class="space-between">
+        <h2 id="notes-title" class="h4">Ghi chú của bạn</h2>
+        <span class="xsmall muted" data-note-status aria-live="polite"></span>
+      </div>
+      <div data-show="member" hidden>
+        <label class="sr-only" for="note-text">Ghi chú cho bài {{ a.title }}</label>
+        <textarea id="note-text" rows="4" placeholder="Ghi lại ý bạn muốn nhớ, câu hỏi muốn hỏi Trainer… Ghi chú tự lưu và xem lại ở Học tập của tôi." data-note></textarea>
+      </div>
+      <p class="small" data-show="guest"><a class="strong" href="{{ base }}/dang-nhap/" data-login-link>Đăng nhập</a> để lưu bài và ghi chú, xem lại bất cứ lúc nào ở Học tập của tôi.</p>
     </section>
 
     <div class="feedback">

@@ -1,0 +1,8 @@
+{
+  "name": "dsc-tai-chinh-so",
+  "private": true,
+  "scripts": {
+    "dev": "python3 dev.py",
+    "build": "python3 build.py"
+  }
+}

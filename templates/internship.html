@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set nav = 'paths' %}
+{% block main %}
+<section class="module-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs crumbs-light"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/lo-trinh/#nghe">Nghề tài chính</a><span aria-hidden="true">/</span><span>Thực tập số</span></nav>
+    <div class="module-hero-row">
+      <div class="module-hero-copy">
+        <p class="eyebrow eyebrow-mint">Chặng cuối của lộ trình nghề tài chính</p>
+        <h1>Thực tập số</h1>
+        <p class="lead">Chương trình thực tập của DSC Tài Chính Số dành cho sinh viên kinh tế, tài chính và người mới vào nghề. Bạn học xong lộ trình nghề, rồi làm việc thật cùng đội ngũ DSC.</p>
+      </div>
+      <div class="module-hero-side">
+        <a class="btn btn-primary btn-lg" href="{{ site.internship_url }}">Đăng ký Thực tập số</a>
+        <p class="small">Ưu tiên ứng viên đã hoàn thành một lộ trình nghề và bài thi trên Tài Chính Số.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap section-tight">
+  <ol class="intern-steps">
+    <li><span class="is-num">1</span><strong>Chọn lộ trình nghề</strong><span class="small">Nhà môi giới, chuyên viên phân tích hoặc ngân hàng.</span></li>
+    <li><span class="is-num">2</span><strong>Học và thực hành</strong><span class="small">Bài viết, khoá học, live cùng Trainer, thực hành trên DSC Demo và DSC Forum.</span></li>
+    <li><span class="is-num">3</span><strong>Thi và nhận chứng nhận</strong><span class="small">Chứng nhận của Tài Chính Số đi kèm hồ sơ đăng ký.</span></li>
+    <li><span class="is-num">4</span><strong>Thực tập số</strong><span class="small">Làm việc thật cùng đội ngũ DSC.</span></li>
+  </ol>
+</div>
+
+<div class="wrap section section-last">
+  <div class="section-head">
+    <h2 class="h3">Lộ trình dẫn tới Thực tập số</h2>
+    <a class="link-strong" href="{{ base }}/tim-lo-trinh/">Chưa chọn được? Làm khảo sát</a>
+  </div>
+  <div class="path-grid">
+    {% for p in careers %}{% include "_path_card.html" %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

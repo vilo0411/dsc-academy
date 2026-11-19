@@ -25,6 +25,27 @@ quiz:
     options: ["Giảm phát kéo dài", "Lạm phát và nợ xấu tăng", "Tỷ giá chắc chắn giảm"]
     answer: 1
     explain: Tiền chảy ra quá nhiều vào nền kinh tế có thể đẩy giá cả lên và làm chất lượng cho vay đi xuống.
+scenario:
+  who: Trưởng phòng
+  ask: "Ngân hàng Nhà nước giao chỉ tiêu tín dụng cả năm 15%. Em xem đến cuối tháng 9 tín dụng tăng bao nhiêu rồi, và cả hệ thống còn được cho vay thêm bao nhiêu trong quý cuối."
+  rows:
+    - ["Dư nợ tín dụng cuối năm 2025", "16 triệu tỷ đồng"]
+    - ["Dư nợ tín dụng cuối tháng 9/2026", "17,6 triệu tỷ đồng"]
+    - ["Chỉ tiêu tăng trưởng tín dụng cả năm", "15%"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Tín dụng đã tăng bao nhiêu phần trăm so với đầu năm?
+    answer: 10
+    tol: 0.05
+    unit: "%"
+    hint: "Tăng trưởng tín dụng từ đầu năm = (dư nợ hiện tại ÷ dư nợ cuối năm trước − 1) × 100."
+    solution: "(17,6 ÷ 16 − 1) × 100 = 10%."
+  - q: Để đạt đúng chỉ tiêu 15%, cả hệ thống còn được cho vay thêm bao nhiêu nghìn tỷ đồng?
+    answer: 800
+    tol: 1
+    unit: nghìn tỷ đồng
+    hint: "Dư nợ mục tiêu = 16 × (1 + 15%). Phần còn lại = dư nợ mục tiêu − dư nợ hiện tại. 1 triệu tỷ = 1.000 nghìn tỷ."
+    solution: "16 × 1,15 = 18,4 triệu tỷ. 18,4 − 17,6 = 0,8 triệu tỷ = 800 nghìn tỷ đồng. Còn nhiều dư địa thì quý cuối thường có thêm tiền chảy vào nền kinh tế."
 ---
 
 Nếu lãi suất là "giá của tiền" thì cung tiền và tín dụng cho biết **lượng tiền** đang chảy trong nền kinh tế. Với thị trường chứng khoán, lượng tiền này quyết định một phần quan trọng của thanh khoản và tâm lý.

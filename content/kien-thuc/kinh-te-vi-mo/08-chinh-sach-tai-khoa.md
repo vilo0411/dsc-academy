@@ -25,6 +25,27 @@ quiz:
     options: ["Tiền tệ thắt chặt", "Tài khoá mở rộng", "Tài khoá thắt chặt"]
     answer: 1
     explain: Giảm thuế để lại nhiều tiền hơn cho người dân và doanh nghiệp, kích thích chi tiêu.
+scenario:
+  who: Khách hàng
+  ask: "Tôi đang giữ cổ phiếu xây dựng, chờ đầu tư công. Đến giờ giải ngân được bao nhiêu rồi? Hai tháng cuối năm có phải đẩy mạnh không?"
+  rows:
+    - ["Kế hoạch giải ngân đầu tư công cả năm", "790 nghìn tỷ đồng"]
+    - ["Đã giải ngân đến hết tháng 10", "474 nghìn tỷ đồng"]
+    - ["Mục tiêu giải ngân cả năm", "95% kế hoạch"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Đến hết tháng 10 đã giải ngân được bao nhiêu phần trăm kế hoạch?
+    answer: 60
+    tol: 0.05
+    unit: "%"
+    hint: "Tỷ lệ giải ngân = đã giải ngân ÷ kế hoạch × 100."
+    solution: "474 ÷ 790 × 100 = 60%."
+  - q: Để đạt 95% kế hoạch, trung bình mỗi tháng trong 2 tháng cuối năm phải giải ngân bao nhiêu nghìn tỷ đồng? (làm tròn 2 chữ số thập phân)
+    answer: 138.25
+    tol: 0.5
+    unit: nghìn tỷ đồng
+    hint: "Cần giải ngân cả năm = 790 × 95%. Phần còn lại chia đều cho 2 tháng."
+    solution: "790 × 95% = 750,5. 750,5 − 474 = 276,5. 276,5 ÷ 2 ≈ 138,25 nghìn tỷ mỗi tháng, cao hơn nhiều mức trung bình 47,4 nghìn tỷ/tháng của 10 tháng đầu. Đây là lý do nhóm xây dựng, vật liệu thường được chú ý cuối năm."
 ---
 
 Ngoài NHNN với chính sách tiền tệ, Chính phủ còn một "tay lái" khác để điều tiết nền kinh tế: [[chính sách tài khoá|Chính sách tài khoá]]. Với thị trường chứng khoán Việt Nam, câu chuyện [[đầu tư công|Đầu tư công]] thường xuyên tạo ra những con sóng ngành.

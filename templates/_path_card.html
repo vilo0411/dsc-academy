@@ -1,9 +1,14 @@
-<a class="path-card" href="{{ p.url }}" data-path-keys="{{ p.lkeys | json }}">
+<a class="path-card path-card-{{ p.group }}" href="{{ p.url }}" data-path-keys="{{ p.lkeys | json }}">
   <span class="path-card-top">
-    <span class="tag tag-outline tag-sm">{{ 'Mục tiêu' if p.kind == 'muc-tieu' else 'Kỹ năng' }}</span>
-    <span class="xsmall muted">{{ p.stages | length }} chặng{% if p.lkeys %} · {{ p.lkeys | length }} bài{% endif %}{% if p.minutes %} · ~{{ (p.minutes / 60) | round(1) | replace('.', ',') }} giờ{% endif %}</span>
+    <span class="tag tag-sm path-group-tag">{{ p.group_title }}</span>
+    <span class="xsmall muted">{{ p.stages | length }} chặng · ~{{ p.hours }} giờ{% if p.learners %} · {{ '{:,}'.format(p.learners).replace(',', '.') }} người học{% endif %}</span>
   </span>
   <span class="path-card-title">{{ p.title }}</span>
   <span class="path-card-goal">{{ p.goal }}</span>
+  <span class="path-card-mix xsmall">
+    {% if p.free_lessons %}<span class="mix mix-free">{{ p.free_lessons }} bài free</span>{% endif %}
+    {% if p.paid_courses %}<span class="mix mix-pay">{{ p.paid_courses | length }} khoá trả phí</span>{% endif %}
+    {% if p.group == 'nghe' %}<span class="mix mix-intern">Thực tập số</span>{% endif %}
+  </span>
   {% if p.lkeys %}<span class="path-card-progress"><span class="bar bar-thin"><span data-path-fill></span></span><span class="xsmall" data-path-count></span></span>{% endif %}
 </a>

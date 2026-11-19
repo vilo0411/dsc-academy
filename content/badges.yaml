@@ -4,7 +4,10 @@
 #   module: slug        đọc xong toàn bộ bài của khoá
 #   quiz_first: N       N bài đúng hết quiz ngay lần đầu
 #   exam_perfect: slug  bài thi cuối khoá đạt 100%
-#   streak: N           học N ngày liên tiếp
+#   streak: N           học N ngày liên tiếp (ngày có học = mở bài học, giải bài tập hoặc chơi đố vui; chỉ điểm danh thì không tính)
+#   trivia_days: N      chơi xong đố vui mỗi ngày N ngày (không cần liên tiếp)
+#   trivia_perfect: N   N lần đúng cả 5/5 câu đố vui
+#   calc: N             giải đúng N bài tập tính toán
 #   terms: N            tra N thuật ngữ khác nhau
 #   explore: N          dùng N phần tương tác trong bài
 #   night_owl: true     hoàn thành bài viết từ 23h đến 4h
@@ -61,6 +64,27 @@
   rule: {streak: 30}
   points: 150
   art: {bg: "#272d2b", a: "#2ad03d", b: "#1bbe72", c: "#8cffcc", glyph: "30", layout: 1}
+- id: do-vui-7-ngay
+  name: Người chơi chăm chỉ
+  desc: Chơi xong đố vui tài chính 7 ngày.
+  group: Luyện tập
+  rule: {trivia_days: 7}
+  points: 30
+  art: {bg: "#8cffcc", a: "#1d4130", b: "#2ad03d", c: "#ffffff", glyph: "?", layout: 2}
+- id: do-vui-5-5
+  name: Không trượt câu nào
+  desc: Đúng cả 5/5 câu đố vui trong một ngày.
+  group: Luyện tập
+  rule: {trivia_perfect: 1}
+  points: 15
+  art: {bg: "#2ad03d", a: "#272d2b", b: "#8cffcc", c: "#1d4130", glyph: "5★", layout: 3}
+- id: tho-tinh
+  name: Thợ tính
+  desc: Giải đúng 6 bài tập tính toán.
+  group: Luyện tập
+  rule: {calc: 6}
+  points: 30
+  art: {bg: "#ffffff", a: "#272d2b", b: "#2ad03d", c: "#8cffcc", glyph: "=", layout: 4}
 - id: nha-suu-tam-thuat-ngu
   name: Nhà sưu tầm thuật ngữ
   desc: Tra cứu 20 thuật ngữ khác nhau.

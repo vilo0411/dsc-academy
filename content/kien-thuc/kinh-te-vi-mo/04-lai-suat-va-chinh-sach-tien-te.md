@@ -25,6 +25,29 @@ quiz:
     options: ["Bất động sản", "Bảo hiểm", "Doanh nghiệp nhiều tiền mặt ròng"]
     answer: 0
     explain: Bất động sản dùng đòn bẩy cao và phụ thuộc vào khả năng vay của người mua nhà.
+scenario:
+  who: Khách hàng
+  ask: "Tôi gửi tiết kiệm 100 triệu, kỳ hạn 12 tháng, lãi 5,2%/năm. Báo nói lạm phát năm nay khoảng 3,8%. Vậy thật ra tiền của tôi tăng được bao nhiêu?"
+  rows:
+    - ["Tiền gửi", "100 triệu đồng"]
+    - ["Lãi suất tiết kiệm 12 tháng", "5,2%/năm"]
+    - ["Lạm phát dự kiến", "3,8%/năm"]
+  note: Số liệu giả định để luyện tập.
+exercises:
+  - q: Sau 12 tháng, khách hàng nhận bao nhiêu triệu đồng tiền lãi?
+    answer: 5.2
+    tol: 0.01
+    unit: triệu đồng
+    hint: "Tiền lãi = Tiền gửi × lãi suất năm."
+    solution: "100 triệu × 5,2% = 5,2 triệu đồng."
+  - q: Lãi suất thực (sau khi trừ lạm phát) xấp xỉ bao nhiêu phần trăm một năm?
+    answer: 1.4
+    tol: 0.05
+    unit: "%"
+    hint: "Lãi suất thực ≈ lãi suất danh nghĩa − lạm phát. Đây là phần sức mua tiền của bạn thật sự tăng thêm."
+    solution: "5,2% − 3,8% = 1,4%/năm. Tiền nhiều hơn 5,2%, nhưng sức mua chỉ tăng khoảng 1,4%. Nếu lạm phát vượt lãi tiết kiệm, lãi suất thực âm: gửi tiền vẫn mất sức mua."
+demo_task: "Mua thử một mã ngân hàng và một mã bất động sản bằng tiền ảo, rồi so sánh hai mã sau mỗi lần NHNN điều chỉnh lãi suất."
+forum_task: "Xem chuyên gia nhận định gì về hướng lãi suất điều hành sắp tới, hoặc đặt câu hỏi của bạn."
 ---
 
 Ở bài trước, chúng ta đã thấy lạm phát làm giảm sức mua của đồng tiền. Để giữ lạm phát trong tầm kiểm soát mà vẫn hỗ trợ tăng trưởng, Ngân hàng Nhà nước (NHNN) dùng chính sách tiền tệ, và lãi suất là đòn bẩy quan trọng nhất của chính sách đó.
