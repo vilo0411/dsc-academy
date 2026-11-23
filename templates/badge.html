@@ -20,10 +20,35 @@
       </div>
     </div>
   </div>
+  {% if b.lesson is defined %}
+  {% set lesson = b.lesson %}
+  <section id="bai-hoc" class="mascot-lesson" aria-labelledby="mascot-lesson-title">
+    <p class="eyebrow">Học cùng DSóC &amp; Khỉ Lướt · khoảng 3 phút</p>
+    <h2 id="mascot-lesson-title" class="h3">{{ lesson.title }}</h2>
+    {{ show_mascot(lesson.character, 112) }}
+    <div class="mascot-story">{% for line in lesson.story %}<p><strong>{{ line.who }}:</strong> {{ line.text }}</p>{% endfor %}</div>
+    <p class="mascot-takeaway"><strong>Hạt kiến thức:</strong> {{ lesson.takeaway }}</p>
+    <form data-mascot-lesson="{{ lesson.id }}">
+      <script type="application/json" id="mascot-lesson-data">{{ {"id": lesson.id, "answers": lesson.questions | map(attribute='answer') | list, "explains": lesson.questions | map(attribute='explain') | list} | json | safe }}</script>
+      {% for q in lesson.questions %}{% set qi = loop.index0 %}
+      <fieldset class="mascot-lesson-question" data-lesson-question="{{ qi }}">
+        <legend>{{ loop.index }}. {{ q.q }}</legend>
+        {% for option in q.options %}<label><input type="radio" name="question-{{ qi }}" value="{{ loop.index0 }}" required><span>{{ option }}</span></label>{% endfor %}
+        <p class="small" data-lesson-feedback hidden></p>
+      </fieldset>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Kiểm tra bài học</button>
+      <p class="small" role="status" data-lesson-status>Trả lời đúng cả 3 câu để mở huy hiệu.</p>
+    </form>
+    <p class="xsmall muted">Điểm chỉ nhận một lần cho mỗi huy hiệu. Khách có thể học và giữ huy hiệu tạm trên trình duyệt; đăng nhập để nhận điểm.</p>
+    <noscript><p>Bật JavaScript để kiểm tra câu trả lời và lưu huy hiệu.</p></noscript>
+  </section>
+  {% else %}
   <div class="card card-mint narrow cta-card">
     <h2 class="h4">Bạn cũng muốn có huy hiệu này?</h2>
-    <p class="small">Học miễn phí các khoá đầu tư của DSC Tài Chính Số, làm quiz cuối bài và sưu tầm huy hiệu.</p>
-    <a class="btn btn-primary" href="{{ base }}/lo-trinh/">Chọn lộ trình học</a>
+    <p class="small">{{ b.desc }} Mỗi huy hiệu chỉ cộng điểm một lần; đổi quà không làm mất huy hiệu.</p>
+    <a class="btn btn-primary" href="{{ b.action.url }}">{{ b.action.label }}</a>
   </div>
+  {% endif %}
 </div>
 {% endblock %}

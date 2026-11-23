@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block body_attrs %}data-page="mascot-review"{% endblock %}
+{% block main %}
+<section class="page-hero"><div class="wrap">
+  <p class="eyebrow">Phòng ý tưởng DSóC &amp; Khỉ Lướt</p>
+  <h1>Tỉnh như Sóc.<br>Diễn như Khỉ.</h1>
+  <p class="lead">Bốn cách kể chuyện gần với đời sống Việt Nam: trà đá, bàn cuối, giờ tan ca và những pha tấu hài trong nhóm chat.</p>
+  <nav class="btn-row" aria-label="Nội dung mascot"><a class="btn btn-primary" href="#cac-huong">Xem 4 hướng</a><a class="btn btn-outline" href="#truyen">Khỉ tuần này</a><a class="btn btn-outline" href="#sticker">16 sticker</a><a class="btn btn-outline" href="#tham-chieu">Bộ tham chiếu</a></nav>
+</div></section>
+<div class="wrap section section-last mascot-review">
+  <p class="small mascot-review-note">Các hướng dưới đây là bản phác để so sánh. Xem một hướng không thay tạo hình đang dùng trên website. Giữ DSóC xanh, đuôi hai thanh và Khỉ cam có kính; câu đùa luôn đi cùng một điều để học.</p>
+  <section id="direction-preview" class="direction-preview" aria-labelledby="direction-preview-title" data-direction-preview>
+    {% set first = mascot_options.options[0] %}
+    <div class="direction-art"><img src="{{ base }}/img/mascot/{{ first.file }}" alt="Cặp DSóC và Khỉ Lướt theo hướng Hội trà đá" width="900" height="600" data-direction-image></div>
+    <div class="direction-copy"><p class="eyebrow" data-direction-kicker>{{ first.kicker }}</p><h2 id="direction-preview-title" data-direction-name>{{ first.name }}</h2>
+      <p data-direction-context>{{ first.context }}</p>
+      <div class="direction-dialogue"><p><strong>Khỉ:</strong> <span data-direction-khi>{{ first.khi }}</span></p><p><strong>DSóC:</strong> <span data-direction-dsoc>{{ first.dsoc }}</span></p></div>
+      <p class="small"><strong>Hạt kiến thức:</strong> <span data-direction-lesson>{{ first.lesson }}</span></p>
+      <a class="btn btn-dark" href="{{ base }}/img/mascot/{{ first.file }}" download data-direction-download>Tải ảnh phác hướng này</a>
+      <p class="small" role="status" data-direction-status>Đang xem hướng 1/4 · Hội trà đá</p>
+    </div>
+  </section>
+  <section id="cac-huong" aria-labelledby="directions-title"><p class="eyebrow">Khác hình dáng · Khác nhịp gây cười</p><h2 id="directions-title">Bốn hướng để đặt cạnh nhau</h2>
+    <div class="direction-grid">{% for option in mascot_options.options %}
+      <article class="direction-card" id="huong-{{ option.id }}">
+        <img src="{{ base }}/img/mascot/{{ option.file }}" alt="{{ option.name }}: {{ option.shape }}" width="600" height="400" loading="lazy">
+        <div><p class="eyebrow">Hướng {{ loop.index }} · {{ option.kicker }}</p><h3 class="h4">{{ option.name }}</h3><p>{{ option.shape }}</p><p class="small"><strong>Hợp với:</strong> {{ option.best_for }}</p>
+        <ul class="direction-lines">{% for line in option.captions %}<li>{{ line }}</li>{% endfor %}</ul>
+        <p class="xsmall muted">{{ option.caution }}</p>
+        <button class="btn btn-outline" type="button" data-direction-select="{{ option.id }}" aria-controls="direction-preview" aria-pressed="{{ 'true' if loop.first else 'false' }}">Xem hướng {{ loop.index }}</button></div>
+      </article>
+    {% endfor %}</div>
+  </section>
+  <section id="truyen" aria-labelledby="comic-title" class="mascot-review-section"><p class="eyebrow">Khỉ tuần này · Bốn số phác</p><h2 id="comic-title">Cười một chút, nhớ một điều</h2>
+    {% for comic in mascot_comics %}<article class="mascot-comic"><p class="eyebrow">Số {{ loop.index }}</p><h3 class="h4">{{ comic.title }}</h3><ol class="comic-panels">{% for panel in comic.panels %}<li><span class="xsmall muted">{{ loop.index }}/4</span>{{ show_mascot(panel.character, 104) }}<p><strong>{{ panel.who }}:</strong> {{ panel.text }}</p></li>{% endfor %}</ol><p class="small"><strong>Hạt kiến thức:</strong> {{ comic.lesson }} <a class="strong" href="{{ comic.url | link }}">Học thử tình huống →</a></p></article>{% endfor %}
+  </section>
+  <section id="sticker" aria-labelledby="sticker-title" class="mascot-review-section"><p class="eyebrow">Bộ phác V2 · chữ Việt được dàn riêng</p><h2 id="sticker-title">16 câu, đủ chuyện để tấu</h2>
+    <p>Bộ sticker bên dưới tiếp tục tạo hình V2 hiện tại. Bốn hướng mới ở trên là lựa chọn phong cách riêng để so sánh.</p>
+    <a class="btn btn-dark" href="{{ base }}/img/mascot/stickers/dsoc-khi-16-sticker.zip" download>Tải 16 sticker PNG</a>
+    <div class="sticker-grid">{% for sticker in mascot_stickers %}<figure><img src="{{ base }}/img/mascot/stickers/{{ sticker.id }}.png" width="512" height="512" alt="{{ sticker.caption }}" loading="lazy"><figcaption>{{ sticker.caption }}</figcaption><a class="small strong" href="{{ base }}/img/mascot/stickers/{{ sticker.id }}.png" download>Tải PNG</a></figure>{% endfor %}</div>
+  </section>
+  <section id="tham-chieu" aria-labelledby="references-title" class="mascot-review-section"><p class="eyebrow">Bộ tham chiếu V2 · chưa phải vector chính thức</p><h2 id="references-title">Cùng một nhân vật, nhiều góc và cảm xúc</h2>
+    <div class="reference-grid">{% for sheet in mascot_options.references %}<figure><a href="{{ base }}/img/mascot/{{ sheet.file }}" download><img src="{{ base }}/img/mascot/{{ sheet.file }}" alt="{{ sheet.name }}" width="800" height="600" loading="lazy"></a><figcaption><strong>{{ sheet.name }}</strong><p class="small">{{ sheet.note }}</p></figcaption></figure>{% endfor %}</div>
+    <p><a class="btn btn-outline" href="{{ base }}/img/mascot/poses/dsoc-khi-16-pose.zip" download>Tải 16 nhóm dáng PNG</a></p>
+    <div class="head-size-proof"><p class="small strong">Mẫu icon ở đúng 32px</p><span><img src="{{ base }}/img/mascot/versions/dsoc-head-32.png" width="32" height="32" alt="Đầu DSóC ở kích thước 32 pixel"> DSóC</span><span><img src="{{ base }}/img/mascot/versions/khi-head-32.png" width="32" height="32" alt="Đầu Khỉ Lướt ở kích thước 32 pixel"> Khỉ Lướt</span></div>
+    <div class="tree-stages-proof">{% for level in mascot.tree.levels %}<figure><img src="{{ base }}/img/mascot/{{ level.art }}" width="104" height="104" alt="Cây học tập cấp {{ level.name }}" loading="lazy"><figcaption>{{ level.name }}</figcaption></figure>{% endfor %}</div>
+    <p class="small"><a href="{{ base }}/docs/mascot/huong-meme-viet.md">Đối chiếu bốn hướng</a> · <a href="{{ base }}/docs/mascot/tien-do.md">Tiến độ toàn bộ kế hoạch</a> · <a href="{{ base }}/y-tuong/#mascot">Ghi chú cho Design</a></p>
+  </section>
+</div>
+<script type="application/json" id="mascot-options-data">{{ mascot_options.options | json | safe }}</script>
+{% endblock %}

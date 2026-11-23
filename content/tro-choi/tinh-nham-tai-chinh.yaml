@@ -1,0 +1,83 @@
+# Kịch bản game "Tính nhẩm tài chính" (kiểu bài test tốc độ của TraderMath).
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Riêng game này có một bước speed: trả lời càng nhiều càng tốt trong thời gian giới hạn.
+# Câu hỏi do static/js/app.js (QGEN) sinh ngẫu nhiên theo seed, nên thử thách tuần và link thách bạn ra đúng bộ câu.
+#   speed.seconds   số giây mỗi lượt (nhân thêm hệ số timer của cấp độ)
+#   levels[].gens   các dạng câu hỏi của cấp độ đó (tên dạng: xem QGEN trong app.js)
+#   Dạng có sẵn: tang-giam, giam-gia, lai-don, ty-gia, lo-co-phieu, lai-thuc, quy-tac-72, pe, gia-tran, co-tuc, lai-kep, hoi-von
+
+intro: >-
+  60 giây, càng nhiều câu càng tốt: phần trăm tăng giảm, lãi suất, tỷ giá, P/E, giá trần sàn.
+  Đúng liên tiếp để nối chuỗi, sai thì mất điểm. Mỗi tuần một bộ đề chung để so với cả cộng đồng.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Bấm \"Bắt đầu\" là đồng hồ chạy (60 giây ở mức Thường)."
+  - "Mỗi câu chọn 1 trong 4 đáp án, bằng cách bấm hoặc phím 1–4 trên máy tính. Câu mới hiện ngay."
+  - "Đúng liên tiếp để nối chuỗi 🔥. Sai bị trừ điểm (mức Khó còn bị trừ giờ)."
+  - "Hết giờ, xem lại đáp án và cách tính của từng câu."
+tip: "Lần đầu hãy chơi tập: 10 câu, không tính giờ, để quen các dạng bài."
+
+unit: Lượt
+total: 1
+
+start: {dung: 0, sai: 0, chuoi: 0}
+
+stats:
+  - {id: dung, label: Câu đúng, fmt: num, unit: " câu"}
+  - {id: sai, label: Câu sai, fmt: num, unit: " câu", bad: up}
+  - {id: chuoi, label: Chuỗi đúng dài nhất, fmt: num, unit: " câu"}
+
+goals:
+  - {stat: dung, min: 10, label: Đúng từ 10 câu}
+  - {stat: sai, max: 2, label: Sai không quá 2 câu}
+  - {stat: chuoi, min: 6, label: Đúng liền 6 câu}
+
+endings:
+  - goals: 3
+    title: Nhanh mà chắc!
+    text: Vừa nhanh vừa chính xác. Đây đúng là phản xạ mà người làm tài chính cần khi đọc bảng giá, báo cáo.
+    art: dsoc-happy
+  - goals: 2
+    title: Phản xạ khá tốt
+    text: Còn một mục tiêu nữa thôi. Luyện thêm vài lượt là đạt.
+    art: dsoc-explain
+  - goals: 0
+    title: Khởi động thôi mà
+    text: Tính nhẩm là kỹ năng luyện được. Xem lại đáp án bên dưới rồi chơi lượt nữa nhé.
+    art: khi-determined
+
+titles:
+  - {title: Máy tính sống, desc: Từ 20 câu đúng trong một lượt. Excel cũng phải nể., if: {stat: dung, min: 20}}
+  - {title: Chuỗi bất bại, desc: Đúng liền từ 12 câu không vấp., if: {stat: chuoi, min: 12}}
+  - {title: Cẩn thận từng đồng, desc: Không sai câu nào. Chậm mà chắc., if: {stat: sai, max: 0, goals: 2}}
+  - {title: Nhanh nhưng ẩu, desc: Bấm nhanh nhưng sai từ 5 câu. Chậm lại một nhịp nhé., if: {stat: sai, min: 5}}
+  - {title: Thợ tính nhẩm, desc: "Phản xạ tốt, tính nhanh, ít sai.", if: {goals: 3}}
+  - {title: Học viên chăm chỉ, desc: Mỗi lượt chơi là một lần luyện phản xạ.}
+
+score:
+  goal: 100
+  terms:
+    - {stat: dung, per: 50}
+    - {stat: sai, per: -40}
+    - {stat: chuoi, per: 10}
+
+speed:
+  seconds: 60
+
+levels:
+  - {id: de, name: Dễ, desc: "90 giây, dạng bài cơ bản.", help: 0, timer: 1.5, mult: 0.7, gens: [tang-giam, giam-gia, lai-don, ty-gia, lo-co-phieu, lai-thuc]}
+  - {id: thuong, name: Thường, desc: "60 giây, đủ 12 dạng bài.", help: 0, mult: 1, gens: [tang-giam, giam-gia, lai-don, ty-gia, lo-co-phieu, lai-thuc, quy-tac-72, pe, gia-tran, co-tuc, lai-kep, hoi-von]}
+  - {id: kho, name: Khó, desc: "40 giây, đủ 12 dạng, sai bị trừ thêm 3 giây.", help: 0, timer: 0.67, mult: 1.5, penalty: 3, gens: [tang-giam, giam-gia, lai-don, ty-gia, lo-co-phieu, lai-thuc, quy-tac-72, pe, gia-tran, co-tuc, lai-kep, hoi-von], unlock: {level: thuong, goals: 3}}
+
+learn:
+  - Giảm 50% thì phải tăng 100% mới về giá cũ. Lỗ càng sâu, đường về càng xa.
+  - "Quy tắc 72: lấy 72 chia cho lãi suất (%/năm) là ra số năm để tiền tăng gấp đôi."
+  - Lãi thực bằng lãi danh nghĩa trừ lạm phát. Gửi tiết kiệm 6% khi lạm phát 4% thì sức mua chỉ tăng khoảng 2%.
+  - Trên sàn HOSE, giá trần và giá sàn trong ngày bằng giá tham chiếu cộng trừ 7%.
+  - P/E cho biết bạn trả bao nhiêu đồng cho mỗi đồng lợi nhuận. Chỉ nên so P/E giữa các công ty cùng ngành.
+
+steps:
+  - id: luot-choi
+    at: 1
+    speed: true
+    title: Tính nhẩm 60 giây
+    text: Bấm "Bắt đầu" là đồng hồ chạy. Chọn đáp án bằng cách bấm, hoặc phím 1–4 trên máy tính.

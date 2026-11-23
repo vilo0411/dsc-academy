@@ -8,7 +8,9 @@ from ./templates, copies ./static, and writes the site to ./dist.
     BASE_PATH="" python build.py    # build for a domain root
 """
 import csv
+import base64
 import hashlib
+from html import escape
 import json
 import os
 import re
@@ -98,6 +100,27 @@ def glyph_size(glyph):
 
 
 def badge_svg(art):
+    if art.get("mascot"):
+        from PIL import Image
+        src = ROOT / "static" / "img" / "mascot" / art["mascot"]
+        with Image.open(src) as im:
+            w, h = im.size
+        cell = art["cell"]
+        size = w / 4
+        character = base64.b64encode(src.read_bytes()).decode()
+        logo = base64.b64encode((ROOT / "static" / "img" / "logo-green.png").read_bytes()).decode()
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'
+            '<path d="M60 142 49 197 82 182 101 193 110 146M112 146 126 194 148 179 176 191 157 136" fill="#1d4130"/>'
+            f'<circle cx="100" cy="88" r="81" fill="{art["bg"]}" stroke="#1d4130" stroke-width="5"/>'
+            '<circle cx="100" cy="88" r="72" fill="none" stroke="#1bbe72" stroke-width="2"/>'
+            '<path d="M28 61h8v20h-8zm11-11h8v31h-8" fill="#8cffcc"/>'
+            f'<svg x="38" y="21" width="124" height="124" viewBox="{cell % 4 * size} {cell // 4 * size} {size} {size}">'
+            f'<image href="data:image/webp;base64,{character}" width="{w}" height="{h}"/></svg>'
+            '<rect x="64" y="144" width="72" height="26" rx="4" fill="#1d4130"/>'
+            f'<image href="data:image/png;base64,{logo}" x="75" y="149" width="50" height="18"/>'
+            '</svg>'
+        )
     L = LAYOUTS[art.get("layout", 1)]
     rects = "".join(
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{art[k]}"/>'
@@ -133,6 +156,20 @@ def badge_og_png(badge, path):
     d.text((ox + gx * s, oy + gy * s), art["glyph"], font=bold(int(glyph_size(art["glyph"]) * s * 0.92)),
            fill=glyph_color(art["bg"]), anchor="mm")
     d.rectangle([ox, oy, ox + 120 * s, oy + 120 * s], outline=INK, width=8)
+    if art.get("mascot"):
+        # Export the same source character and DSC mark for the social card.
+        d.rectangle([ox, oy, ox + 120 * s, oy + 120 * s], fill=WHITE)
+        d.ellipse([ox + 8, oy + 8, ox + 120 * s - 8, oy + 120 * s - 8], fill=art["bg"], outline="#1d4130", width=10)
+        with Image.open(ROOT / "static" / "img" / "mascot" / art["mascot"]) as sheet:
+            cell_size = sheet.width / 4
+            x, y = art["cell"] % 4 * cell_size, art["cell"] // 4 * cell_size
+            tile = sheet.crop((round(x), round(y), round(x + cell_size), round(y + cell_size))).convert("RGBA")
+        tile.thumbnail((340, 340), Image.Resampling.LANCZOS)
+        im.paste(tile, (int(ox + (120 * s - tile.width) / 2), oy + 24), tile)
+        logo = Image.open(ROOT / "static" / "img" / "logo-green.png").convert("RGBA")
+        logo.thumbnail((112, 40), Image.Resampling.LANCZOS)
+        d.rounded_rectangle([ox + 145, oy + 355, ox + 290, oy + 407], radius=7, fill="#1d4130")
+        im.paste(logo, (ox + 165, oy + 366), logo)
     tx = 600
     d.rectangle([0, H - 16, W, H], fill="#2ad03d")
     d.text((tx, 150), "HUY HIỆU DSC TÀI CHÍNH SỐ", font=bold(26), fill="#1d4130")
@@ -414,6 +451,21 @@ def main():
     modules = categories + paid_courses
     glossary = load_yaml("glossary.yaml")
     badges = load_yaml("badges.yaml")
+    need(len({b["id"] for b in badges}) == len(badges), "badges.yaml: duplicate badge id")
+    mascot_lessons = load_yaml("mascot-lessons.yaml", [])
+    lessons_by_id = {lesson["id"]: lesson for lesson in mascot_lessons}
+    need(len(lessons_by_id) == len(mascot_lessons), "mascot-lessons.yaml: duplicate lesson id")
+    for lesson in mascot_lessons:
+        need(len(lesson.get("questions", [])) == 3, f"mascot lesson {lesson['id']}: needs 3 questions")
+        for i, question in enumerate(lesson["questions"]):
+            check_question(question, f"mascot lesson {lesson['id']} question {i + 1}")
+            need(question.get("explain"), f"mascot lesson {lesson['id']}: missing explanation")
+    for badge in badges:
+        lesson_id = badge.get("rule", {}).get("mascot_lesson")
+        if lesson_id:
+            need(lesson_id in lessons_by_id, f"badge {badge['id']}: missing mascot lesson")
+            need(badge["id"] == lesson_id, f"badge {badge['id']}: mascot lesson id must match badge id")
+            badge["lesson"] = lessons_by_id[lesson_id]
     paths = load_yaml("lo-trinh.yaml", [])
     survey = load_yaml("khao-sat.yaml", {"questions": [], "rules": [], "points": 0})
     live = load_yaml("truc-tiep.yaml", {"trainers": [], "schedule": []})
@@ -473,7 +525,7 @@ def main():
     env.filters["link"] = link
 
     # ---- daily missions + gifts (nhiem-vu.yaml, qua-tang.yaml)
-    kinds = {"read", "quiz", "demo", "forum"}
+    kinds = {"read", "quiz", "demo", "forum", "game"}
     for m in missions["daily"]:
         need(m.get("kind") in kinds, f"nhiem-vu.yaml {m.get('id')}: kind must be one of {sorted(kinds)}")
         m.setdefault("target", 1)
@@ -498,6 +550,33 @@ def main():
         gift_codes.append({"h": hashlib.sha256(code.encode()).hexdigest(), "points": int(c["points"]),
                            "note": c.get("note", ""), "until": str(c.get("until") or "")})
     env.globals["missions"] = missions
+    mascot = load_yaml("mascot.yaml", {})
+    for key, asset in mascot.get("assets", {}).items():
+        need((ROOT / "static" / "img" / "mascot" / asset["file"]).is_file(),
+             f"mascot.yaml {key}: missing asset {asset['file']}")
+    env.globals["mascot"] = mascot
+    for level in mascot.get("tree", {}).get("levels", []):
+        need((ROOT / "static" / "img" / "mascot" / level["art"]).is_file(), f"mascot tree: missing {level['art']}")
+    mascot_options = load_yaml("mascot-options.yaml", {"options": [], "references": []})
+    mascot_stickers = load_yaml("mascot-stickers.yaml", [])
+    mascot_comics = load_yaml("mascot-comics.yaml", [])
+    need(len(mascot_options["options"]) == 4, "mascot-options.yaml: needs 4 distinct directions")
+    need(len({o["id"] for o in mascot_options["options"]}) == 4, "mascot-options.yaml: duplicate direction id")
+    need(len(mascot_stickers) == 16 and len({s["id"] for s in mascot_stickers}) == 16,
+         "mascot-stickers.yaml: needs 16 unique stickers")
+    for asset in mascot_options["options"] + mascot_options["references"]:
+        need((ROOT / "static" / "img" / "mascot" / asset["file"]).is_file(), f"mascot review: missing {asset['file']}")
+    for sticker in mascot_stickers:
+        need((ROOT / "static" / "img" / "mascot" / "stickers" / f"{sticker['id']}.png").is_file(),
+             f"mascot sticker: missing PNG for {sticker['id']}")
+    for comic in mascot_comics:
+        need(len(comic["panels"]) == 4, f"mascot comic {comic['id']}: needs 4 panels")
+        for panel in comic["panels"]:
+            need(panel["character"] in mascot["assets"], f"mascot comic {comic['id']}: unknown character")
+    env.globals.update(mascot_options=mascot_options, mascot_stickers=mascot_stickers, mascot_comics=mascot_comics)
+    (DIST / "docs" / "mascot").mkdir(parents=True, exist_ok=True)
+    for doc in ["ke-hoach-mascot-dsoc.md", "mascot/ban-giao.md", "mascot/tien-do.md", "mascot/huong-meme-viet.md"]:
+        shutil.copy2(ROOT / "docs" / doc, DIST / "docs" / doc)
 
     pages = []
 
@@ -559,6 +638,7 @@ def main():
                 a["rel"] = f"khoa-hoc/{mod['slug']}/{a['slug']}"
             a["url"] = f"{BASE}/{a['rel']}/"
             a["topic"], a["group_obj"] = topic, group
+            a["mascot_risk"] = mascot.get("article_risks", {}).get(f"{mod['slug']}/{a['slug']}")
             a["noindex"] = bool(a.get("noindex")) or mod["paid"]  # private lessons of paid courses
             a["html"] = html
             a["toc"] = toc
@@ -632,6 +712,162 @@ def main():
         tr["url"] = f"{BASE}/truc-tiep/trainer/{tr['slug']}/"
     path_by = {p["slug"]: p for p in paths}
 
+    # ---- trò chơi học tập (tro-choi.yaml + content/tro-choi/<slug>.yaml)
+    games = load_yaml("tro-choi.yaml", {"games": []})["games"]
+    game_by = {}
+    game_by_lesson = {}   # "<danh-muc>/<bai>" -> [game] để bài học gợi ý chơi
+    for gm in games:
+        where = f"tro-choi.yaml {gm.get('slug')}"
+        need(gm.get("slug") and gm["slug"] not in game_by, f"{where}: thiếu slug hoặc trùng slug")
+        need(gm.get("art") in mascot["assets"], f"{where}: art phải là nhân vật trong mascot.yaml")
+        game_by[gm["slug"]] = gm
+        gm["soon"] = bool(gm.get("soon"))
+        gm["url"] = None if gm["soon"] else f"{BASE}/tro-choi/{gm['slug']}/"
+        if gm["soon"]:
+            continue
+        sc = load_yaml(f"tro-choi/{gm['slug']}.yaml")
+        def _no_empty(o, path):
+            # {a: b, c d.} trong YAML: chữ sau dấu phẩy thành khoá rỗng → nội dung bị cắt mất
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    need(v is not None, f"{where}: '{path}.{k}' rỗng. Câu có dấu phẩy trong {{...}} cần đặt trong ngoặc kép")
+                    _no_empty(v, f"{path}.{k}")
+            elif isinstance(o, list):
+                for i, v in enumerate(o):
+                    _no_empty(v, f"{path}[{i}]")
+        _no_empty(sc, gm["slug"])
+        need(sc.get("howto") and len(sc["howto"]) >= 3, f"{where}: cần mục howto (ít nhất 3 bước cách chơi)")
+        if sc.get("wheel"):
+            # vòng quay: mỗi mốc (tháng) một lượt quay, đặt sau các bước khác cùng mốc
+            sc["steps"] = sc["steps"] + [{"id": f"quay-{m}", "at": m, "spin": True, "title": f"{sc['unit']} {m}: quay vòng"}
+                                         for m in range(1, sc["total"] + 1)]
+        stat_ids = [s["id"] for s in sc["stats"]]
+        need(all(isinstance(i, str) for i in stat_ids),
+             f"{where}: id chỉ số phải là chữ (YAML hiểu no/yes/on/off là true/false, hãy đổi tên)")
+        need(len(set(stat_ids)) == len(stat_ids), f"{where}: trùng id chỉ số")
+        starts = [r["start"] for r in sc.get("roles", [])] or [need(sc.get("start"), f"{where}: cần start hoặc roles")]
+        for st in starts:
+            need(set(st) == set(stat_ids), f"{where}: start phải có đủ các chỉ số {stat_ids}")
+        role_ids = {r["id"] for r in sc.get("roles", [])}
+        for r in sc.get("roles", []):
+            need(r.get("art") in mascot["assets"], f"{where} vai {r['id']}: art không có trong mascot.yaml")
+        for s in sc["stats"]:
+            need(s.get("fmt") in ("vnd", "pct", "num", "bar"), f"{where} chỉ số {s['id']}: fmt không hợp lệ")
+            need(not s.get("overflow") or s["overflow"] in stat_ids, f"{where} chỉ số {s['id']}: overflow không hợp lệ")
+            need(not s.get("grow_by") or s["grow_by"] in stat_ids, f"{where} chỉ số {s['id']}: grow_by không hợp lệ")
+        for goal in sc["goals"]:
+            need(goal["stat"] in stat_ids and ("min" in goal or "max" in goal), f"{where}: mục tiêu sai {goal}")
+        sc["endings"] = sorted(sc["endings"], key=lambda e: -e["goals"])
+        need(sc["endings"][-1]["goals"] == 0, f"{where}: cần một kết cục goals: 0")
+        for e in sc["endings"] + ([sc["fail"]] if sc.get("fail") else []):
+            need(e.get("art") in mascot["assets"], f"{where} kết cục '{e.get('title')}': art không có trong mascot.yaml")
+        flags_set = {c["set"] for stp in sc["steps"] for c in stp.get("choices", []) if c.get("set")}
+        flags_set |= {o["set"] for stp in sc["steps"] for c in stp.get("choices", []) for o in c.get("outcomes") or [] if o.get("set")}
+        flags_set |= set(sc.get("flags") or [])   # cờ do game tự bật (vd. game cho vay)
+        flags_set |= {it["id"] for stp in sc["steps"] for it in stp.get("shop") or []}
+        flags_set |= {h for r in sc.get("roles", []) for h in r.get("has") or []}
+        for seg in sc.get("wheel") or []:
+            need(seg.get("id") and seg.get("label") and seg.get("weight", 0) > 0 and seg.get("tone") in ("calm", "good", "bad") and seg.get("title"),
+                 f"{where} ô vòng quay {seg.get('id')}: cần id, label, weight > 0, tone (calm|good|bad), title")
+            for cv in seg.get("covers") or []:
+                need(cv.get("by") and 0 < cv.get("pct", 0) <= 1 and cv.get("label"), f"{where} ô {seg['id']}: covers cần by, pct (0–1], label")
+        for seg in sc.get("wheel") or []:
+            for cv in seg.get("covers") or []:
+                need(cv["by"] in flags_set, f"{where} ô {seg['id']}: covers.by '{cv['by']}' không có món bảo hiểm/vai/lựa chọn nào bật")
+        if sc.get("wheel"):
+            need("tien" in stat_ids and all(r.get("income") for r in sc.get("roles", [])), f"{where}: vòng quay cần chỉ số tien và income cho mỗi vai")
+        level_ids = [lv["id"] for lv in sc.get("levels") or []]
+        if level_ids:
+            need("thuong" in level_ids and len(set(level_ids)) == len(level_ids), f"{where}: levels cần id duy nhất và có 'thuong' (thử thách tuần)")
+            for lv in sc["levels"]:
+                need(set(lv.get("harder") or {}) <= set(stat_ids) and set(lv.get("start") or {}) <= set(stat_ids), f"{where} level {lv['id']}: harder/start có chỉ số lạ")
+                need(not lv.get("unlock") or lv["unlock"].get("level") in level_ids, f"{where} level {lv['id']}: unlock.level không tồn tại")
+        for t in (sc.get("score") or {}).get("terms") or []:
+            need(t.get("stat") in stat_ids and isinstance(t.get("per"), (int, float)), f"{where}: score.terms sai {t}")
+        if any(stp.get("loan") for stp in sc["steps"]):
+            L = need(sc.get("lender"), f"{where}: có bước loan thì cần khối lender")
+            for k in ("aprs", "terms", "fees", "roll_fee", "legal", "crime", "burden", "term_boost", "roll_p", "contacts_boost", "recover", "risk", "texts", "notes"):
+                need(k in L, f"{where}: lender thiếu '{k}'")
+            need(set(L["terms"]) == set(L["term_boost"]), f"{where}: lender.term_boost cần đủ các kỳ hạn")
+            need({"loi_nhuan", "vuot_tran", "vo_no", "rui_ro"} <= set(stat_ids), f"{where}: game cho vay cần chỉ số loi_nhuan, vuot_tran, vo_no, rui_ro")
+        ids = set()
+        for stp in sc["steps"]:
+            w = f"{where} bước {stp.get('id')}"
+            need(stp.get("id") and stp["id"] not in ids, f"{w}: thiếu id hoặc trùng id")
+            ids.add(stp["id"])
+            need(1 <= stp.get("at", 0) <= sc["total"], f"{w}: at phải trong 1..{sc['total']}")
+            need(set(stp.get("roles", [])) <= role_ids, f"{w}: roles không hợp lệ")
+            for flag in (stp.get("need"), stp.get("not")):
+                need(not flag or flag in flags_set, f"{w}: cờ '{flag}' không được lựa chọn nào set")
+            need(stp.get("choices") or stp.get("auto") or stp.get("loan") or stp.get("shop") or stp.get("spin") or stp.get("speed") or stp.get("market")
+                 or stp.get("etf") or stp.get("forecast") or stp.get("kelly"),
+                 f"{w}: cần choices, auto, loan, shop, spin, speed, market, etf, forecast hoặc kelly")
+            need(not stp.get("etf") or (sc.get("etf") and stp.get("timer", 0) > 0), f"{w}: bước etf cần khối etf và timer")
+            if stp.get("forecast"):
+                fcs = stp["forecast"]
+                need(sc.get("forecast") and stp.get("timer", 0) > 0 and 0 < fcs.get("base", 0) < 100 and fcs.get("base_text") and fcs.get("lr", 1) > 0,
+                     f"{w}: forecast cần base (0–100), base_text, lr > 0, timer và khối forecast")
+            need(not stp.get("kelly") or sc.get("kelly"), f"{w}: bước kelly cần khối kelly")
+            if stp.get("market"):
+                mk = stp["market"]
+                need(mk.get("phase") in ("take", "make") and 0 <= mk.get("shown", -1) <= 3 and stp.get("timer", 0) > 0,
+                     f"{w}: market cần phase (take|make), shown (0–3) và timer")
+                need(not mk.get("event") or mk["event"] in ("random", "chan", "lon", "nho", "mot-11"), f"{w}: market.event không hợp lệ")
+                need({"lai_lo", "lo_max", "lech"} <= set(stat_ids) and sc.get("market"), f"{w}: game giao dịch cần chỉ số lai_lo, lo_max, lech và khối market")
+            need(not stp.get("speed") or (sc.get("speed") or {}).get("seconds", 0) > 0, f"{w}: bước speed cần khối speed.seconds")
+            for it in stp.get("shop") or []:
+                need(it.get("id") and it.get("name") and it.get("price", -1) >= 0, f"{w}: món bảo hiểm cần id, name, price")
+            need(set(stp.get("levels") or []) <= set(level_ids), f"{w}: levels không hợp lệ")
+            if stp.get("loan"):
+                ln = stp["loan"]
+                need(ln.get("name") and ln.get("need", 0) > 0 and 0 < ln.get("ability", 0) <= 1 and ln.get("max_apr", 0) > 0,
+                     f"{w}: loan cần name, need, ability (0–1), max_apr")
+            fxs = [stp.get("auto") or {}] + [c.get("fx") or {} for c in stp.get("choices", [])]
+            for c in stp.get("choices", []):
+                for o in c.get("outcomes") or []:
+                    need(0 < o.get("p", 0) <= 1 and o.get("note"), f"{w}: outcomes cần p (0–1] và note")
+                    fxs.append(o.get("fx") or {})
+            need(all(set(fx) <= set(stat_ids) for fx in fxs), f"{w}: fx có chỉ số không tồn tại")
+            need(all(c.get("who", "dsoc") in ("dsoc", "khi") for c in stp.get("choices", [])), f"{w}: who phải là dsoc hoặc khi")
+            if stp.get("scene"):
+                need((ROOT / "static" / "img" / "game" / f"{stp['scene']}.svg").is_file(), f"{w}: thiếu minh hoạ static/img/game/{stp['scene']}.svg")
+            if stp.get("phone"):
+                need(stp["phone"].get("kind") in ("sms", "chat", "call") and stp["phone"].get("msg"), f"{w}: phone cần kind (sms|chat|call) và msg")
+            if stp.get("timer") and not (stp.get("market") or stp.get("etf") or stp.get("forecast")):
+                to = stp.get("timeout") or {}
+                need(stp.get("choices") and to.get("label") and set(to.get("fx") or {}) <= set(stat_ids),
+                     f"{w}: timer cần choices và timeout {{label, fx}} hợp lệ")
+            need(0 < stp.get("chance", 1) <= 1, f"{w}: chance phải trong (0, 1]")
+        sc["steps"] = sorted(sc["steps"], key=lambda stp: stp["at"])
+        mood = sc.get("mood")
+        if mood:
+            need(mood.get("stat") in stat_ids + ["goals"], f"{where}: mood.stat phải là chỉ số hoặc goals")
+            need(all(lv.get("art") in mascot["assets"] for lv in mood["levels"]), f"{where}: mood có art không có trong mascot.yaml")
+            mood["levels"] = sorted(mood["levels"], key=lambda lv: -lv["min"])
+        for t in sc.get("titles") or []:
+            cond = t.get("if") or {}
+            need(t.get("title") and set(cond) <= {"flag", "goals", "stat", "min", "max", "failed"}, f"{where}: danh hiệu sai {t}")
+            need(not cond.get("flag") or cond["flag"] in flags_set, f"{where}: danh hiệu '{t['title']}' dùng cờ không ai set")
+            need(not cond.get("stat") or cond["stat"] in stat_ids, f"{where}: danh hiệu '{t['title']}' dùng chỉ số lạ")
+        need(not sc.get("titles") or not sc["titles"][-1].get("if"), f"{where}: danh hiệu cuối cùng phải không có điều kiện (mặc định)")
+        gm["lesson_objs"] = []
+        for key in gm.get("lessons") or []:
+            a = need(lessons.get(key), f"{where}: không có bài '{key}'")
+            gm["lesson_objs"].append({"title": a["title"], "url": a["url"]})
+            game_by_lesson.setdefault(key, []).append(gm)
+        gm["path_obj"] = None
+        if gm.get("path"):
+            pth = need(path_by.get(gm["path"]), f"{where}: không có lộ trình '{gm['path']}'")
+            gm["path_obj"] = {"title": pth["title"], "url": f"{BASE}/lo-trinh/{pth['slug']}/"}
+        gm["scenario"] = sc
+    env.globals.update(game_by_lesson=game_by_lesson)
+    all_titles = {t["title"] for gm in games if not gm["soon"] for t in gm["scenario"].get("titles") or []}
+    for b in badges:
+        need(not b.get("rule", {}).get("game_title") or b["rule"]["game_title"] in all_titles,
+             f"badges.yaml {b['id']}: không game nào có danh hiệu '{b.get('rule', {}).get('game_title')}'")
+        g_slug = b.get("rule", {}).get("game")
+        need(not g_slug or (g_slug in game_by and not game_by[g_slug]["soon"]), f"badges.yaml {b['id']}: game '{g_slug}' chưa chơi được")
+
     def resolve_item(it, where):
         r = _resolve_item(it, where)
         # nhãn cho biết mục dẫn tới đâu (bài free, khoá trả phí, live, DSC Demo, Forum, bài thi, sắp có)
@@ -647,6 +883,7 @@ def main():
         else:
             r["tag"], r["tagk"] = {"exam": ("Bài thi", "exam"), "live": ("Live", "live"), "demo": ("DSC Demo", "demo"),
                                    "forum": ("DSC Forum", "forum"), "internship": ("Thực tập số", "intern"),
+                                   "game": ("Trò chơi", "game"),
                                    "text": ("Công cụ", "text")}[t]
         r["external"] = t in ("demo", "forum") or (r.get("url") or "").startswith("http")
         return r
@@ -690,6 +927,11 @@ def main():
         if "forum" in it:
             return {"type": "forum", "title": it["forum"], "url": site.get("forum_url"), "minutes": 0,
                     "meta": "Hỏi chuyên gia, cộng đồng", "lkeys": [], "eco": "forum"}
+        if "game" in it:
+            gm = need(game_by.get(it["game"]), f"{where}: unknown game '{it['game']}' (tro-choi.yaml)")
+            return {"type": "game", "title": it.get("text") or f"Chơi: {gm['title']}", "url": gm["url"],
+                    "minutes": gm.get("minutes", 0), "meta": f"Trò chơi · ~{gm.get('minutes', 0)} phút",
+                    "lkeys": [], "soon": gm["soon"]}
         if "internship" in it:
             return {"type": "internship", "title": it["internship"], "url": f"{BASE}/thuc-tap-so/", "minutes": 0,
                     "meta": "Làm việc thật cùng DSC", "lkeys": []}
@@ -751,9 +993,54 @@ def main():
         s["trainer_obj"] = need(trainer_by.get(s["trainer"]), f"truc-tiep.yaml: unknown trainer '{s['trainer']}'")
 
     totals = {m["slug"]: len(m["articles"]) for m in modules}
-    for b in badges_public:
-        if "module" in b["rule"]:
-            b["total"] = totals.get(b["rule"]["module"], 0)
+    # Badge destinations follow the current content, including game titles and mascot lessons.
+    playable = [gm for gm in games if not gm["soon"]]
+    for b, public in zip(badges, badges_public):
+        rule = b["rule"]
+        action = {"url": f"{BASE}/lo-trinh/", "label": "Chọn bài học"}
+        if "module" in rule or "exam_perfect" in rule:
+            slug = rule.get("module") or rule["exam_perfect"]
+            need(totals.get(slug, 0) > 0, f"badge {b['id']}: danh mục chưa có bài")
+            public["total"] = totals[slug]
+            mod = next(m for m in modules if m["slug"] == slug)
+            need("exam_perfect" not in rule or mod.get("exam"), f"badge {b['id']}: chưa có bài thi")
+            action = {"url": mod["exam_url"] if "exam_perfect" in rule else mod["url"],
+                      "label": "Làm bài thi" if "exam_perfect" in rule else "Học danh mục"}
+        elif "mascot_lesson" in rule:
+            action = {"url": b["url"] + "#bai-hoc", "label": "Học để mở huy hiệu"}
+        elif "game" in rule or "game_title" in rule:
+            gm = game_by.get(rule.get("game")) or next(
+                (gm for gm in playable if any(t["title"] == rule.get("game_title") for t in gm["scenario"].get("titles", []))), None)
+            action = {"url": gm["url"], "label": "Chơi trò chơi"}
+        elif any(k.startswith("game_") for k in rule):
+            if "game_all" in rule or "game_goals" in rule or "game_hard" in rule:
+                need(max(rule.values()) <= len(playable), f"badge {b['id']}: vượt số game đang chơi được")
+            action = {"url": f"{BASE}/tro-choi/", "label": "Chọn trò chơi"}
+        elif "trivia_days" in rule or "trivia_perfect" in rule:
+            action = {"url": f"{BASE}/do-vui/", "label": "Chơi đố vui hôm nay"}
+        elif "terms" in rule:
+            action = {"url": f"{BASE}/thuat-ngu/", "label": "Tra thuật ngữ"}
+        elif "calc" in rule or "explore" in rule:
+            candidates = [a for a in lessons.values() if a.get("exercises")] if "calc" in rule else [
+                a for a in lessons.values() if 'data-component="chain"' in a.get("html", "")]
+            if candidates:
+                action = {"url": candidates[0]["url"], "label": "Luyện tập trong bài"}
+        b["action"] = public["action"] = action
+
+    # Keep the public reward guide and internal flow in sync with live YAML values.
+    gifts["earn"] = [
+        ("Hoàn thành 1 bài học mới", "+10 một lần/bài"),
+        ("Đúng hết quiz ngay lần đầu", "+5 một lần/bài"),
+        ("Giải đúng 1 bài tập tính toán", "+5 một lần/bài tập"),
+        ("Đố vui tài chính mỗi ngày", "+3/câu đúng · tối đa +15/ngày"),
+        *[(f"Nhiệm vụ: {m['title']}", f"+{m['points']}/ngày · bấm nhận") for m in missions["daily"]],
+        (f"Xong cả {len(missions['daily'])} nhiệm vụ", f"+{missions['chest']}/ngày · mở hốc hạt"),
+        *[(f"Chơi xong: {gm['title']}", f"+{gm['points']}/game/ngày") for gm in playable if gm.get("points")],
+        (f"Điểm danh đủ {len(missions['checkin'])} ngày liên tiếp", f"+{sum(missions['checkin'])} cả chu kỳ"),
+        ("Hoàn thành khảo sát tìm lộ trình", f"+{survey.get('points', 0)} một lần"),
+        ("Nhận huy hiệu", f"+{min(b['points'] for b in badges)} đến +{max(b['points'] for b in badges)} một lần/huy hiệu"),
+        ("Nhiệm vụ sự kiện, mã quà", "Theo từng sự kiện/mã · một lần"),
+    ]
 
     env.globals.update(topics=topics, sections=sections)
 
@@ -842,6 +1129,9 @@ def main():
         description="Chương trình Thực tập số của DSC Tài Chính Số: chặng cuối của các lộ trình nghề tài chính.",
         careers=[p for p in paths if p["group"] == "nghe"])
     all_lessons = sorted((a for a in lessons.values() if a["module"]["category"]), key=lambda a: (a["module"]["order"], a["order"]))
+    for key, risk in mascot.get("article_risks", {}).items():
+        need(key in lessons, f"mascot.yaml article_risks: unknown article {key}")
+        need(risk["character"] in mascot["assets"], f"mascot.yaml article_risks {key}: unknown character")
     out("kien-thuc", "knowledge.html", title="Kiến thức kinh tế tài chính",
         description="Thư viện bài viết miễn phí về kinh tế vĩ mô, tài chính cá nhân, đầu tư chứng khoán và ngân hàng.",
         lessons=all_lessons)
@@ -893,30 +1183,54 @@ def main():
     out("do-vui", "trivia.html", title="Đố vui tài chính mỗi ngày",
         description="Mỗi ngày 5 câu đố kinh tế tài chính, mọi người cùng làm một bộ câu. Làm xong chia sẻ kết quả và nhận Điểm DSC.",
         bank=trivia_bank)
+    # ---- trò chơi học tập
+    out("tro-choi", "games.html", title="Trò chơi học tài chính",
+        description="Game tình huống ngắn về tiền bạc đời thường của người Việt: sống sót đến ngày lương, làm Thống đốc một năm và nhiều game sắp ra mắt.",
+        games=games)
+    out("tro-choi/bang-xep-hang", "leaderboard.html", noindex=not bool(site.get("leaderboard", {}).get("url")), title="Bảng xếp hạng trò chơi",
+        description="Bảng xếp hạng thử thách tuần và 30 ngày của các trò chơi học tài chính trên DSC Tài Chính Số.",
+        lb_games=[{k: gm[k] for k in ("slug", "title", "url")} for gm in playable])
+    for gm in games:
+        if gm["soon"]:
+            continue
+        sc = gm["scenario"]
+        data = {k: gm[k] for k in ("slug", "title", "points", "url")}
+        data.update({k: sc.get(k) for k in ("intro", "unit", "total", "roles", "start", "stats", "goals", "endings",
+                                            "fail", "steps", "learn", "reveal", "countdown", "mood", "titles",
+                                            "levels", "score", "lender", "wheel", "speed", "market",
+                                            "etf", "forecast", "kelly", "howto", "tip")})
+        data.update(lessons=gm["lesson_objs"], path=gm["path_obj"],
+                    badge=next((b["id"] for b in badges if b.get("rule", {}).get("game") == gm["slug"]), None))
+        out(f"tro-choi/{gm['slug']}", "game.html", title=gm["title"], description=gm["tagline"], gm=gm, data=data,
+            others=[o for o in games if o is not gm])
     # ---- trang nội bộ trình bày ý tưởng trải nghiệm học (cho Design/Lead): số liệu lấy thẳng từ YAML để luôn khớp site
     m_total = sum(m["points"] for m in missions["daily"])
     lesson_ex = max((len(a.get("exercises") or []) for a in all_lessons), default=0)
     day_plan = [
         ("Điểm danh (trung bình 7 ngày)", round(sum(missions["checkin"]) / 7)),
         ("Đố vui đúng cả 5 câu", 15),
-        ("Học 1 bài, đúng hết quiz lần đầu", 15),
+        ("Học 1 bài mới, đúng hết quiz lần đầu", 15),
+        ("Chơi xong 1 game (điểm riêng, ngoài nhiệm vụ)", min(gm["points"] for gm in playable)),
         (f"Giải {lesson_ex} bài tập trong bài", lesson_ex * 5),
         (f"{len(missions['daily'])} nhiệm vụ hôm nay", m_total),
-        ("Rương xong cả nhiệm vụ", missions["chest"]),
+        ("Hốc hạt: xong cả nhiệm vụ", missions["chest"]),
     ]
     day_total = sum(v for _, v in day_plan)
     all_gifts = [it for g in gifts["groups"] for it in g["items"]]
     out("y-tuong", "idea.html", noindex=True, title="Thiết kế trải nghiệm học",
         description="Cơ chế thưởng, sitemap, userflow và các hoạt động học của DSC Tài Chính Số.",
         paths=paths, groups=PATH_GROUPS, gifts=gifts, all_gifts=all_gifts, all_badges=badges, paid=paid_courses,
-        day_plan=day_plan, day_total=day_total, m_total=m_total,
+        day_plan=day_plan, day_total=day_total, m_total=m_total, games=games, playable=playable,
+        badge_groups=list(dict.fromkeys(b["group"] for b in badges)),
         n_exercises=sum(len(a.get("exercises") or []) for a in all_lessons),
         n_scenarios=sum(1 for a in all_lessons if a.get("scenario")), n_trivia=len(trivia_bank), resources=resources)
     out("quyen-loi", "access.html", title="Quyền lợi theo tài khoản", description="Nội dung miễn phí và nội dung dành cho khách hàng DSC", modules=modules)
 
     for b in badges:
-        out(f"huy-hieu/{b['id']}", "badge.html", title=f"Huy hiệu {b['name']}", description=b["desc"], b=b)
+        out(f"huy-hieu/{b['id']}", "badge.html", noindex=bool(b.get("hidden")), title=f"Huy hiệu {b['name']}", description=b["desc"], b=b)
     out("huy-hieu", "badges.html", title="Huy hiệu", description="Các huy hiệu bạn có thể đạt khi học trên DSC Tài Chính Số.", all_badges=badges)
+    out("mascot", "mascot.html", noindex=True, title="DSóC & Khỉ Lướt · Bốn hướng meme Việt",
+        description="So sánh bốn hướng tạo hình, xem truyện ngắn và tải bộ sticker DSóC & Khỉ Lướt.")
 
     # glossary data for popovers
     (DIST / "data").mkdir(exist_ok=True)
@@ -928,7 +1242,7 @@ def main():
     # 404, sitemap, robots
     (DIST / "404.html").write_text(env.get_template("404.html").render(
         title="Không tìm thấy trang", canonical=f"{BASE}/404.html", noindex=True), encoding="utf-8")
-    urls = "\n".join(f"  <url><loc>{SITE_URL}{p}</loc></url>" for p in pages)
+    urls = "\n".join(f"  <url><loc>{escape(SITE_URL + p)}</loc></url>" for p in sorted(set(pages)))
     (DIST / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
         encoding="utf-8",

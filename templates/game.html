@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set nav = 'games' %}
+{% block body_attrs %}data-page="game"{% endblock %}
+{% block main %}
+<script type="application/json" id="game-data">{{ data | json | safe }}</script>
+<script type="application/json" id="lb-config">{{ (site.leaderboard or {}) | json | safe }}</script>
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/tro-choi/">Trò chơi</a><span aria-hidden="true">/</span><span>{{ gm.title }}</span></nav>
+    <h1>{{ gm.title }}</h1>
+    <p class="lead">{{ gm.tagline }}</p>
+    <p class="ga-meta"><span class="tag tag-mint tag-sm">{{ gm.topic }}</span><span class="xsmall muted">~{{ gm.minutes }} phút · Phù hợp: {{ gm["for"] | join(', ') }}</span></p>
+  </div>
+</section>
+<div class="wrap section-tight section-last">
+  <div class="game" data-game aria-live="polite">
+    <noscript><p>Bật JavaScript để chơi.</p></noscript>
+  </div>
+  <p class="small muted game-note">Tình huống và số liệu trong game được đơn giản hoá để học, không phải lời khuyên tài chính hay khuyến nghị đầu tư.</p>
+  <section class="ga-more" aria-labelledby="ga-more-title">
+    <h2 id="ga-more-title" class="h4">Game khác</h2>
+    <ul class="ga-mini">
+      {% for o in others %}
+      <li>{% if o.url %}<a href="{{ o.url }}">{{ o.title }}</a>{% else %}<span>{{ o.title }}</span> <span class="tag tag-outline tag-sm">Sắp ra mắt</span>{% endif %}<span class="xsmall muted">{{ o.topic }} · ~{{ o.minutes }} phút</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

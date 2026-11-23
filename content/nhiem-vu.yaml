@@ -4,6 +4,7 @@
 #       quiz   trả lời đúng hết quiz của N bài
 #       demo   mở DSC Demo từ một bài học hoặc lộ trình
 #       forum  mở DSC Forum từ một bài học hoặc lộ trình
+#       game   chơi xong N trò chơi học tập (/tro-choi/)
 # Chỉ thưởng cho việc học, không gắn với giao dịch thật.
 daily:
   - id: read
@@ -20,6 +21,13 @@ daily:
     desc: Làm đúng tất cả câu hỏi cuối một bài bất kỳ.
     points: 10
     cta: {label: Làm quiz, url: /kinh-te-vi-mo/}
+  - id: game
+    kind: game
+    target: 1
+    title: Chơi 1 trò chơi
+    desc: Chơi xong một game tình huống, khoảng 10 phút.
+    points: 10
+    cta: {label: Chọn game, url: /tro-choi/}
   - id: demo
     kind: demo
     target: 1
@@ -34,7 +42,7 @@ daily:
     desc: Đọc thảo luận hoặc hỏi chuyên gia 1 câu trên DSC Forum.
     points: 10
     cta: {label: Mở DSC Forum, url: forum}
-# Thưởng thêm khi xong cả 4 nhiệm vụ trong ngày
+# Thưởng thêm khi xong tất cả nhiệm vụ trong ngày
 chest: 30
 # Điểm danh 7 ngày liên tiếp: điểm nhận ở từng ngày; bỏ một ngày thì quay về ngày 1
 checkin: [5, 5, 10, 10, 15, 15, 40]

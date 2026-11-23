@@ -1,0 +1,16 @@
+- {id: tich-tung-hat, sheet: stickers-dsoc, cell: 0, caption: "Tích từng hạt thôi."}
+- {id: ghi-so-chua, sheet: stickers-dsoc, cell: 1, caption: "Ghi sổ chưa bạn ê?"}
+- {id: uong-nuoc, sheet: stickers-dsoc, cell: 2, caption: "Uống miếng nước. Đọc kỹ đã."}
+- {id: nguon-dau, sheet: stickers-dsoc, cell: 3, caption: "Nguồn đâu bạn ơi?"}
+- {id: hoc-nam-phut, sheet: stickers-dsoc, cell: 4, caption: "Học 5 phút thôi."}
+- {id: xem-lai, sheet: stickers-dsoc, cell: 5, caption: "Mình xem lại nhé."}
+- {id: nhieu-hoc, sheet: stickers-dsoc, cell: 6, caption: "Đừng bỏ hết hạt vào một hốc."}
+- {id: hieu-roi, sheet: stickers-dsoc, cell: 7, caption: "Bạn hiểu rồi kìa!"}
+- {id: nhom-chat, sheet: stickers-khi, cell: 0, caption: "Nhóm chat bảo…"}
+- {id: dung-voi, sheet: stickers-khi, cell: 1, caption: "Thôi đừng vội!"}
+- {id: doc-ky, sheet: stickers-khi, cell: 2, caption: "Khoan! Đọc kỹ đã."}
+- {id: dang-tai, sheet: stickers-khi, cell: 3, caption: "Não đang tải dữ kiện…"}
+- {id: ve-bo-hoc-tiep, sheet: stickers-khi, cell: 4, caption: "Về bờ học tiếp."}
+- {id: gong-kien-thuc, sheet: stickers-khi, cell: 5, caption: "Gồng kiến thức thôi."}
+- {id: lan-nay-ghi-so, sheet: stickers-khi, cell: 6, caption: "Lần này… mình ghi sổ."}
+- {id: tan-ca, sheet: stickers-khi, cell: 7, caption: "Tan ca rồi, học xíu."}

@@ -1,0 +1,97 @@
+# Kịch bản game "Quản lý vốn: Cao hay thấp" (kiểu Higher or Lower của TraderMath).
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Bước kelly: bộ 13 thẻ số (1–13, mỗi số một thẻ) xáo theo seed.
+# Mỗi lượt người chơi chọn thẻ sau cao hơn hay thấp hơn và giải ngân bao nhiêu % vốn; đúng hướng thì số vốn đó được nhân đôi.
+# Điểm quản lý vốn mỗi lượt = 100 − |tỷ trọng của bạn − tỷ trọng Kelly| × 100 (chọn ngược cửa thì tỷ trọng tính âm).
+# Kelly cho lợi nhuận 1:1 = (số thẻ thắng − số thẻ thua) / số thẻ còn lại.
+
+intro: >-
+  Bạn là quản lý quỹ với 10 triệu vốn. Mỗi lượt lật một thẻ số từ 1 đến 13 và đoán thẻ sau cao hơn hay thấp hơn.
+  Bạn thấy rõ còn bao nhiêu thẻ cao hơn, bao nhiêu thẻ thấp hơn. Câu hỏi là giải ngân bao nhiêu % vốn:
+  lợi thế càng lớn thì càng nên mạnh tay, không có lợi thế thì đứng ngoài. Tất tay một lần sai là mất hết.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Bạn có 10 triệu và bộ 13 thẻ số. Mỗi lượt thấy thẻ hiện tại và số thẻ còn lại cao hơn, thấp hơn."
+  - "Chọn hướng có nhiều thẻ hơn, rồi chọn giải ngân bao nhiêu % vốn. Đúng hướng thì số vốn đó nhân đôi, sai thì mất."
+  - "Tỷ trọng gợi ý (Kelly) = (số thẻ thắng − số thẻ thua) / số thẻ còn lại. Ví dụ 8 cao, 1 thấp: (8 − 1)/9 ≈ 78%."
+  - "Cửa 50/50 thì giải ngân 0%. Không có đồng hồ, cứ thong thả."
+tip: "Đừng bao giờ tất tay 100% trừ khi chắc chắn tuyệt đối."
+
+unit: Ván
+total: 1
+
+start: {von: 10000000, kelly: 0, von_min: 10000000}
+
+stats:
+  - {id: von, label: Vốn hiện có, fmt: vnd, min: 0}
+  - {id: kelly, label: Điểm quản lý vốn, fmt: num, unit: "/100"}
+  - {id: von_min, label: Vốn thấp nhất từng có, fmt: vnd}
+
+flags: [tat-tay, khong-loi-the]
+
+goals:
+  - {stat: von, min: 50000000, label: Vốn cuối ván gấp 5 lần (từ 50 triệu)}
+  - {stat: kelly, min: 65, label: Điểm quản lý vốn từ 65}
+  - {stat: von_min, min: 5000000, label: Không lúc nào vốn tụt dưới một nửa}
+
+endings:
+  - goals: 3
+    title: Quản lý vốn bậc thầy
+    text: Bạn giải ngân theo đúng lợi thế, mạnh tay khi chắc, đứng ngoài khi không có lợi thế. Vốn tăng mà không bao giờ gặp nguy.
+    art: dsoc-happy
+  - goals: 2
+    title: Biết tính, cần kỷ luật hơn
+    text: Còn một mục tiêu chưa đạt. Có lúc bạn giải ngân quá tay so với lợi thế, hoặc quá rụt rè khi cơ hội rất rõ.
+    art: dsoc-explain
+  - goals: 0
+    title: Vốn đi theo cảm xúc
+    text: Đúng hướng nhưng sai tỷ trọng vẫn có thể mất trắng. Hỏi DSóC công thức Kelly rồi thử lại nhé.
+    art: khi-lost
+
+mood:
+  stat: von
+  levels:
+    - {min: 30000000, art: dsoc-happy, say: "Vốn đang tăng đẹp!"}
+    - {min: 10000000, art: dsoc, say: "Giữ kỷ luật nhé."}
+    - {min: 5000000, art: khi-think, say: "Vốn đang hụt rồi…"}
+    - {min: 0, art: khi-lost, say: "Nguy hiểm, giảm tỷ trọng ngay!"}
+
+titles:
+  - {title: Phá sản vì tất tay, desc: "Một lần dồn hết vốn sai hướng là mất tất cả.", if: {flag: tat-tay, stat: von, max: 0}}
+  - {title: Kelly chuẩn chỉnh, desc: "Tỷ trọng gần như khớp công thức Kelly từng lượt.", if: {stat: kelly, min: 90}}
+  - {title: Nửa Kelly an toàn, desc: "Giải ngân khoảng một nửa mức Kelly: tăng chậm hơn nhưng ít sóng gió. Nhiều quỹ chọn cách này.", if: {goals: 3}}
+  - {title: Giải ngân khi không có lợi thế, desc: "Cửa 50/50 mà vẫn xuống tiền. Không có lợi thế thì đứng ngoài.", if: {flag: khong-loi-the, stat: kelly, max: 64}}
+  - {title: Quản lý quỹ tập sự, desc: "Mỗi lượt là một bài học về tỷ trọng và lợi thế."}
+
+score:
+  base: 200
+  goal: 300
+  terms:
+    - {stat: von, per: 0.000002, cap: 1500}
+    - {stat: kelly, per: 8}
+
+kelly:
+  cards: 13
+  stakes: [0, 10, 25, 50, 75, 100]
+  notes:
+    good: Tỷ trọng sát lợi thế. Đây là cách các quỹ giữ cho vốn tăng đều mà không bao giờ cháy tài khoản.
+    bad: Tỷ trọng chưa khớp lợi thế. Nhớ công thức đơn giản (thắng − thua) / tổng số thẻ còn lại, và không có lợi thế thì 0%.
+
+levels:
+  - {id: de, name: Dễ, desc: "Hỏi DSóC 4 lần.", help: 4, mult: 0.7}
+  - {id: thuong, name: Thường, desc: "Hỏi DSóC 1 lần.", help: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "Không trợ giúp, mỗi lần giải ngân sai hướng mất thêm 20%.", help: 0, harder: {von: 1.2}, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+learn:
+  - Có lợi thế chưa đủ. Giải ngân bao nhiêu % vốn mới quyết định vốn tăng hay cháy tài khoản.
+  - "Công thức Kelly cho cửa lợi nhuận 1:1: tỷ trọng = (xác suất thắng − xác suất thua). Ví dụ 8 thẻ thắng, 1 thẻ thua: (8 − 1)/9 ≈ 78%."
+  - Không có lợi thế (cửa 50/50) thì tỷ trọng đúng là 0%, tức là đứng ngoài.
+  - Tất tay dù lợi thế lớn vẫn có thể mất hết chỉ sau một lần sai. Nhiều nhà đầu tư chỉ dùng một nửa mức Kelly để giảm sóng gió.
+  - Ngoài đời, xác suất không bao giờ rõ như đếm thẻ. Vì vậy càng cần giới hạn tỷ trọng cho mỗi khoản đầu tư.
+
+reveal: >-
+  Công thức Kelly do nhà khoa học John L. Kelly Jr. đưa ra năm 1956 và được nhiều nhà đầu tư, quỹ phòng hộ dùng để quyết định tỷ trọng.
+  Ngoài đời, lợi thế thật rất khó đo chính xác, nên các quỹ thường giải ngân thấp hơn mức Kelly và đặt giới hạn tỷ trọng cho mỗi mã.
+  Bài học cho nhà đầu tư cá nhân: đừng dồn hết vốn vào một mã hay một lệnh, kể cả khi bạn "rất chắc".
+
+steps:
+  - {id: van-choi, at: 1, title: "Quản lý quỹ 12 lượt", text: "Chọn hướng và tỷ trọng cho từng lượt. Bấm Xác nhận để lật thẻ tiếp theo.", kelly: true}

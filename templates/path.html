@@ -86,8 +86,8 @@
     </ul>
   </div>
 
-  <div class="rmap">
-    <span class="rmap-start">Bắt đầu từ đây</span>
+  <div class="rmap rmap-tree">
+    <span class="rmap-start">Gốc cây · Bắt đầu từ đây</span>
     <ol class="rstages">
       {% for st in p.stages %}
       <li class="rstage{% if loop.last %} is-last{% endif %}" data-stage-keys="{{ st.lkeys | json }}">
@@ -96,6 +96,7 @@
           <ul>{% for it in st.left.entries %}{{ item(it) }}{% endfor %}</ul>
         </div>
         <div class="rcore">
+          <span class="stage-companion" hidden>{{ show_mascot("dsoc", 64) }}<span class="xsmall strong">Bạn đang ở cành này</span></span>
           <span class="rnum">{{ '%02d' % st.num }}</span>
           <h3 class="rcore-title">{{ st.title }}</h3>
           {% if st.desc %}<p class="small">{{ st.desc }}</p>{% endif %}

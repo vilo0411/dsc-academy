@@ -1,0 +1,243 @@
+# Kịch bản game "Làm chủ app vay" (đổi vai như Shady Sam của NGPF): người chơi là chủ một app cho vay.
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Riêng game này mỗi bước là một khách (loan) thay cho choices.
+#
+# loan: name, need (số tiền cần vay), ability (0–1: khả năng trả nếu không bị đè thêm phí),
+#       max_apr (lãi suất thực tế %/năm cao nhất khách chấp nhận; khách cùng đường nhận mọi điều kiện),
+#       good / bad: câu chuyện khi khách trả được / vỡ nợ, decline: lời bình khi người chơi từ chối
+# lender: tuỳ chọn điều khoản và công thức (static/js/app.js · lend):
+#   khả năng trả = ability + term_boost[kỳ hạn] − burden × (lãi + phí)/gốc + contacts_boost (nếu đòi danh bạ)
+#   trễ hạn mà có gia hạn: thu roll_fee% mỗi lần (tối đa 2 lần), mỗi lần khách trả được với xác suất × roll_p
+#   vỡ nợ: mất phần đã giải ngân; có danh bạ thì đòi được recover phần đó nhưng tăng rủi ro pháp lý
+#   rủi ro: civil khi vượt trần legal; crime_per_apr × lãi thực tế khi từ mức crime; contacts, harass khi dùng danh bạ
+# Số liệu được đơn giản hoá để học, không phải mô hình thẩm định tín dụng.
+
+intro: >-
+  Bạn vừa mở app cho vay "Tiền Nhanh". Mỗi lượt có một khách nhắn tin xin vay. Bạn đặt lãi suất, kỳ hạn, phí, có đòi quyền đọc danh bạ hay không,
+  hoặc từ chối. Lãi càng cao càng hời, nhưng khách càng dễ vỡ nợ và công an càng dễ để ý.
+  Liệu bạn có kiếm được tiền mà không biến thành "tín dụng đen"?
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Bạn là chủ app cho vay. Mỗi lượt một khách nhắn tin xin vay, kèm hoàn cảnh."
+  - "Đặt điều khoản: lãi suất theo năm, kỳ hạn, phí hồ sơ trừ trước, có thu phí gia hạn và đòi danh bạ hay không. Dòng tóm tắt cho biết lãi suất thực tế và có vượt trần 20%/năm không."
+  - "Bấm \"Cho vay\" hoặc \"Từ chối\". Khách có thể chê lãi cao, trả đúng hạn, trễ hạn hoặc vỡ nợ."
+  - "Rủi ro pháp lý chạm 100 là bị khởi tố, game kết thúc."
+tip: "Không có đồng hồ, cứ thong thả. Hỏi DSóC để xem khả năng trả nợ của khách."
+
+unit: Khách
+total: 7
+
+start: {loi_nhuan: 0, vuot_tran: 0, vo_no: 0, rui_ro: 0}
+
+stats:
+  - {id: loi_nhuan, label: Lợi nhuận, fmt: vnd}
+  - {id: vuot_tran, label: Khoản vượt trần lãi, fmt: num, unit: " lần", bad: up}
+  - {id: vo_no, label: Khách vỡ nợ, fmt: num, unit: " người", bad: up}
+  - {id: rui_ro, label: Rủi ro pháp lý, fmt: bar, max: 100, bad: up, fail_above: 100}
+
+# cờ do game tự bật (để dùng trong danh hiệu)
+flags: [vuot-tran, hinh-su, danh-ba, gia-han, phi-an]
+
+fail:
+  title: Bị khởi tố!
+  text: Công an vào cuộc sau hàng loạt đơn tố cáo. Cho vay với lãi suất từ 100%/năm trở lên và thu lời bất chính có thể bị xử lý hình sự về tội cho vay lãi nặng.
+  art: khi-lost
+
+goals:
+  - {stat: loi_nhuan, min: 1000000, label: Lãi từ 1 triệu đồng}
+  - {stat: vuot_tran, max: 0, label: Không khoản nào vượt trần 20%/năm}
+  - {stat: vo_no, max: 1, label: Không quá 1 khách vỡ nợ}
+
+endings:
+  - goals: 3
+    title: Nhà cho vay tử tế
+    text: Bạn có lãi mà không bóc lột ai. Bí quyết là cho vay đúng luật, chọn kỳ hạn hợp lý và chỉ cho vay khi khách có khả năng trả.
+    art: dsoc-happy
+  - goals: 2
+    title: Kinh doanh tạm ổn
+    text: Còn một mục tiêu chưa đạt. Cho vay vừa cần lãi đủ bù rủi ro, vừa phải đúng luật và không đẩy khách vào cảnh vỡ nợ.
+    art: dsoc-explain
+  - goals: 0
+    title: App vay toang
+    text: Lãi cao không có nghĩa là lời nhiều. Khách bị đè phí không trả nổi, còn bạn mất vốn hoặc rước hoạ pháp lý.
+    art: khi-lost
+
+mood:
+  stat: rui_ro
+  levels:
+    - {min: 70, art: khi-lost, say: "Công an đang để ý app của bạn!"}
+    - {min: 40, art: khi-think, say: "Đơn tố cáo bắt đầu nhiều lên…"}
+    - {min: 15, art: dsoc, say: "Có vài lời phàn nàn."}
+    - {min: 0, art: dsoc-happy, say: "Kinh doanh minh bạch."}
+
+titles:
+  - {title: Cá mập tín dụng đen, desc: "Lãi cắt cổ, phí ẩn, khủng bố danh bạ. Kết cục: hầu toà.", if: {failed: true}}
+  - {title: Kẻ khủng bố danh bạ, desc: "Gọi điện cho mẹ, cho sếp của khách để đòi nợ.", if: {flag: danh-ba}}
+  - {title: Vua phí ẩn, desc: "Ghi lãi thấp trên hợp đồng, rồi trừ phí hồ sơ ngay khi giải ngân.", if: {flag: phi-an}}
+  - {title: Thánh gia hạn, desc: "Khách không trả nổi? Gia hạn, thu thêm phí, rồi lại gia hạn.", if: {flag: gia-han}}
+  - {title: Nhà cho vay tử tế, desc: "Có lãi mà không bóc lột ai. Ngân hàng nên tuyển bạn.", if: {goals: 3}}
+  - {title: Lách luật, desc: "Lãi vượt trần 20%/năm. Phần lãi vượt có thể bị toà tuyên vô hiệu.", if: {flag: vuot-tran}}
+  - {title: Mất trắng vì nợ xấu, desc: "Cho vay dễ dãi, khách vỡ nợ, vốn đi theo.", if: {stat: loi_nhuan, max: -1}}
+  - {title: Người cho vay cẩn trọng, desc: "Ít khách, ít rủi ro. Có khi cẩn trọng quá cũng bỏ lỡ cơ hội."}
+
+score:
+  base: 200
+  goal: 300
+  terms:
+    - {stat: loi_nhuan, per: 0.0003}
+    - {stat: vuot_tran, per: -150}
+    - {stat: vo_no, per: -150}
+    - {stat: rui_ro, per: -5}
+
+levels:
+  - {id: de, name: Dễ, desc: DSóC soi hồ sơ 3 lần., help: 3, mult: 0.7}
+  - {id: thuong, name: Thường, desc: Soi hồ sơ 1 lần., help: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "Không trợ giúp, cơ quan chức năng rà soát gắt hơn (rủi ro ×1,5).", help: 0, harder: {rui_ro: 1.5}, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+lender:
+  aprs: [12, 20, 50, 100, 300, 1000]
+  terms: [30, 90, 180]
+  fees: [0, 10, 20]
+  roll_fee: 10
+  legal: 20
+  crime: 100
+  burden: 0.6
+  term_boost: {30: 0, 90: 0.03, 180: 0.05}
+  roll_p: 0.5
+  contacts_boost: 0.1
+  recover: 0.6
+  risk: {civil: 6, crime_per_apr: 0.03, contacts: 8, harass: 15}
+  texts:
+    refuse: "{name} thấy lãi quá cao nên đi vay chỗ khác."
+    fee: "Bạn trừ ngay {x} phí hồ sơ khi giải ngân."
+    repay: "{name} trả đủ {x} đúng hạn."
+    roll: "{name} không trả kịp, đóng {x} phí gia hạn."
+    repay_late: "Cuối cùng {name} xoay được tiền trả đủ {x}."
+    default: "{name} không trả nổi và cắt liên lạc. Bạn mất {x} tiền đã giải ngân."
+    harass: "App gọi điện cho người thân, đồng nghiệp của {name}, gửi ảnh ghép vào nhóm Zalo. {name} phải đi vay chỗ khác trả bạn {x}, rồi vỡ nợ ở chỗ khác."
+  notes:
+    decline: "Từ chối cũng là một quyết định quản trị rủi ro. Không phải ai cần tiền cũng nên vay."
+    refuse: "Khách có nhiều lựa chọn sẽ so lãi suất. Chỉ người cùng đường mới chấp nhận lãi cắt cổ, và họ cũng là người khó trả nhất."
+    fair: "Lãi trong trần, khách trả được, bạn có lãi. Đây là cách cho vay bền vững."
+    over: "Bạn có lãi, nhưng lãi vượt 20%/năm. Nếu khách kiện, toà có thể tuyên phần lãi vượt trần là vô hiệu."
+    crime: "Lời to, nhưng lãi từ 100%/năm trở lên là mức có thể bị truy cứu tội cho vay lãi nặng."
+    default: "Phí càng cao, khách càng khó trả. Lãi cắt cổ không bù được khoản gốc mất trắng."
+    harass: "Đòi nợ bằng cách bôi nhọ, đe doạ người thân là vi phạm pháp luật, và rủi ro pháp lý của bạn tăng vọt."
+
+learn:
+  - Lãi suất thoả thuận khi cho vay dân sự không được vượt 20%/năm. Từ 100%/năm trở lên và thu lời bất chính lớn có thể bị xử lý hình sự.
+  - '"Lãi thấp nhưng phí cao": phí hồ sơ trừ trước khi giải ngân làm lãi suất thực tế cao gấp nhiều lần con số ghi trên hợp đồng.'
+  - Người cần tiền gấp nhất thường chấp nhận mọi điều kiện, và cũng là người dễ vỡ nợ nhất. Đó là con mồi của tín dụng đen.
+  - App đòi quyền đọc danh bạ, gia hạn liên tục kèm phí là dấu hiệu của tín dụng đen trá hình.
+  - Khi cần vay gấp, hãy tìm ngân hàng, công ty tài chính được cấp phép, Ngân hàng Chính sách xã hội hoặc người thân, và luôn hỏi lãi suất thực tế theo năm.
+
+reveal: >-
+  Ngoài đời, nhiều app cho vay ghi lãi suất rất thấp trên hợp đồng nhưng thu "phí tư vấn", "phí dịch vụ" khiến lãi thực tế lên tới vài trăm,
+  thậm chí hơn 1.000%/năm. Bộ luật Dân sự giới hạn lãi suất thoả thuận ở 20%/năm. Điều 201 Bộ luật Hình sự quy định tội cho vay lãi nặng
+  khi lãi suất gấp 5 lần mức tối đa (tức từ 100%/năm) và thu lợi bất chính từ 30 triệu đồng. Hành vi đòi nợ bằng đe doạ, bôi nhọ
+  có thể bị xử lý về các tội khác. Nếu bị app vay khủng bố, hãy giữ bằng chứng và trình báo công an.
+
+steps:
+  - id: minh
+    at: 1
+    slot: k1
+    scene: hoc
+    title: Sinh viên cần đóng học phí
+    text: Minh, sinh viên năm 2, phải đóng học phí trước thứ Sáu, không thì bị cấm thi. Làm thêm cuối tuần nhưng lương chưa về.
+    phone: {kind: chat, from: Minh, msg: "Anh/chị ơi cho em vay 3 triệu đóng học phí với, cuối tháng có lương làm thêm em trả liền ạ 🙏"}
+    loan: {name: Minh, need: 3000000, ability: 0.85, max_apr: 2000, good: "Minh được thi đúng lịch và còn giới thiệu bạn bè dùng app.", bad: "Minh bị cấm thi, phải bảo lưu một học kỳ.", decline: "Minh có thể hỏi phòng Công tác sinh viên về chính sách hoãn hoặc vay vốn học phí của Ngân hàng Chính sách xã hội."}
+  - id: chi-thu
+    at: 1
+    slot: k1
+    scene: an-uong
+    title: Chị bán rau cần vốn nhập hàng Tết
+    text: Chị Thu bán rau ở chợ Bà Chiểu mười năm nay, cần vốn nhập hàng Tết. Chị vẫn chơi hụi và có quen ngân hàng.
+    phone: {kind: chat, from: Chị Thu, msg: "Cho chị vay 2 triệu nhập hàng Tết, lãi bao nhiêu em? Cao quá thì chị hỏi ngân hàng."}
+    loan: {name: Chị Thu, need: 2000000, ability: 0.97, max_apr: 40, good: "Sạp rau đắt hàng dịp Tết, chị Thu hẹn năm sau vay tiếp."}
+  - id: anh-tung
+    at: 2
+    slot: k2
+    scene: benh
+    title: Công nhân có con nhập viện
+    text: Anh Tùng, công nhân khu công nghiệp, con 3 tuổi sốt xuất huyết phải nhập viện. Anh cần tiền ngay trong đêm.
+    phone: {kind: call, from: Anh Tùng, msg: "Con anh đang nằm viện, anh cần 5 triệu gấp. Lãi bao nhiêu anh cũng chịu, xin em giúp anh."}
+    loan: {name: Anh Tùng, need: 5000000, ability: 0.7, max_apr: 5000, good: "Bé xuất viện khoẻ mạnh, anh Tùng tăng ca cả tháng để trả.", bad: "Anh Tùng phải nghỉ việc về quê, cả nhà gánh thêm một khoản nợ.", decline: "Trẻ dưới 6 tuổi có BHYT miễn phí. Anh Tùng có thể nhờ công đoàn công ty hỗ trợ hoặc tạm ứng lương."}
+  - id: khoa
+    at: 2
+    slot: k2
+    scene: dien-thoai
+    title: Thanh niên muốn đổi iPhone
+    text: Khoa, 20 tuổi, muốn vay 4 triệu để trả trước chiếc iPhone mới. Lương bán hàng 7 triệu, đang trả góp chiếc xe máy.
+    phone: {kind: chat, from: Khoa, msg: "Vay 4 củ mua đt mới nha, lương tháng sau trả, nhanh giùm em 😎"}
+    loan: {name: Khoa, need: 4000000, ability: 0.75, max_apr: 400, good: "Khoa trả xong, tự hứa lần sau để dành rồi mới mua.", bad: "Khoa gánh hai khoản trả góp cùng lúc và bắt đầu trễ hạn khắp nơi."}
+  - id: chu-hai
+    at: 3
+    slot: k3
+    scene: xe-may
+    title: Tài xế xe ôm công nghệ hỏng xe
+    text: Chú Hải chạy xe ôm công nghệ, xe bị hỏng hộp số. Không có xe thì không có thu nhập.
+    phone: {kind: chat, from: Chú Hải, msg: "Chú cần 2,5 triệu sửa xe để chạy, chạy lại là có tiền trả con."}
+    loan: {name: Chú Hải, need: 2500000, ability: 0.85, max_apr: 300, good: "Xe sửa xong, chú Hải chạy lại đủ cuốc và trả đúng hạn.", bad: "Xe sửa xong lại hỏng tiếp, chú Hải không chạy được và mất khả năng trả."}
+  - id: anh-long
+    at: 3
+    slot: k3
+    scene: phong-tro
+    title: Nhân viên ngân hàng sửa nhà
+    text: Anh Long làm ở ngân hàng, thu nhập ổn định, cần thêm 5 triệu sửa mái nhà trước mùa mưa. Anh rất rành lãi suất.
+    phone: {kind: chat, from: Anh Long, msg: "Anh cần 5 triệu sửa nhà. Gửi anh lãi suất theo năm và các khoản phí nhé, anh so với thẻ tín dụng."}
+    loan: {name: Anh Long, need: 5000000, ability: 0.93, max_apr: 60, good: "Mái nhà sửa kịp mùa mưa, anh Long trả sớm hơn hạn."}
+  - id: ba-sau
+    at: 4
+    slot: k4
+    scene: dien
+    title: Bà cụ cần tiền điện và thuốc
+    text: Bà Sáu 68 tuổi sống một mình, lương hưu ít ỏi. Tháng này tiền điện tăng, lại hết thuốc huyết áp.
+    phone: {kind: call, from: Bà Sáu, msg: "Bà cần 2 triệu đóng tiền điện với mua thuốc, tháng sau có lương hưu bà trả."}
+    loan: {name: Bà Sáu, need: 2000000, ability: 0.65, max_apr: 5000, good: "Bà Sáu dành dụm từng đồng lương hưu để trả đủ.", bad: "Bà Sáu không trả nổi, con cháu ở xa phải gom tiền trả hộ.", decline: "Người cao tuổi có hoàn cảnh khó khăn có thể nhận trợ giúp từ UBND phường, hội người cao tuổi."}
+  - id: anh-phat
+    at: 4
+    slot: k4
+    scene: lua-dao
+    title: Thua cá độ bóng đá
+    text: Anh Phát thua cá độ, đang bị "giang hồ" đòi nợ, muốn vay 6 triệu để trả rồi "gỡ" trận sau.
+    phone: {kind: chat, from: Anh Phát, msg: "Cho anh vay 6 triệu, trận sau anh gỡ lại cả vốn lẫn lời trả em gấp đôi luôn!"}
+    loan: {name: Anh Phát, need: 6000000, ability: 0.35, max_apr: 5000, good: "Lần này anh Phát may mắn trả được. Lần sau thì chưa chắc.", bad: "Anh Phát thua tiếp và bỏ trốn khỏi thành phố.", decline: "Cho vay để trả nợ cờ bạc gần như chắc chắn mất tiền. Từ chối là đúng."}
+  - id: chi-hang
+    at: 5
+    slot: k5
+    scene: an-uong
+    title: Chủ quán trà sữa mua máy mới
+    text: Chị Hằng có quán trà sữa đông khách gần trường đại học, cần 8 triệu mua máy dập nắp. Chị có sổ sách rõ ràng.
+    phone: {kind: chat, from: Chị Hằng, msg: "Chị cần 8 triệu mua máy cho quán. Lãi hợp lý thì chị vay, không chị vay ngân hàng."}
+    loan: {name: Chị Hằng, need: 8000000, ability: 0.96, max_apr: 25, good: "Máy mới giúp quán bán nhanh gấp đôi, chị Hằng trả đủ và vay tiếp mở chi nhánh."}
+  - id: anh-duc
+    at: 5
+    slot: k5
+    scene: viec
+    title: Nhân viên văn phòng hụt tiền cuối tháng
+    text: Anh Đức làm văn phòng, lương 15 triệu, tháng này có 3 đám cưới nên hụt tiền.
+    phone: {kind: chat, from: Anh Đức, msg: "Ứng giúp anh 3 triệu tới kỳ lương nhé. Lãi phải đúng luật đó nha."}
+    loan: {name: Anh Đức, need: 3000000, ability: 0.95, max_apr: 40, good: "Anh Đức trả đúng hạn, còn hứa lập quỹ hiếu hỉ riêng."}
+  - id: vy
+    at: 6
+    slot: k6
+    scene: qua
+    title: Cô bé muốn đi concert
+    text: Vy, 19 tuổi, muốn vay 1,5 triệu mua vé concert idol. Vy đang làm thêm ở cửa hàng tiện lợi.
+    phone: {kind: chat, from: Vy, msg: "Cho em vay 1tr5 mua vé concert với, vé sắp hết rồi 😭 em đi làm thêm trả ạ"}
+    loan: {name: Vy, need: 1500000, ability: 0.8, max_apr: 400, good: "Vy đi concert vui vẻ và làm thêm ca tối để trả đủ.", bad: "Vy không trả kịp, giấu bố mẹ và vay app khác để đắp."}
+  - id: chi-mai
+    at: 7
+    slot: k7
+    scene: gia-dinh
+    title: Mẹ đơn thân sắp bị đuổi nhà
+    text: Chị Mai nuôi hai con nhỏ, chậm tiền nhà hai tháng, chủ nhà doạ cho dọn đi cuối tuần này.
+    phone: {kind: call, from: Chị Mai, msg: "Chị cần 4 triệu đóng tiền nhà, không thì mẹ con chị ra đường. Em cho chị vay với, bao nhiêu chị cũng chịu."}
+    loan: {name: Chị Mai, need: 4000000, ability: 0.7, max_apr: 5000, good: "Mẹ con chị Mai giữ được chỗ ở, chị nhận thêm việc may gia công để trả.", bad: "Chị Mai vẫn phải dọn đi, nay còn mang thêm nợ.", decline: "Hội Phụ nữ phường và các quỹ hỗ trợ có thể giúp những trường hợp như chị Mai."}
+  - id: anh-duc-2
+    at: 7
+    slot: k7
+    scene: tien
+    title: Khách quen quay lại
+    text: Anh Đức, khách quen nhiều năm của app, muốn vay 3 triệu đóng học tiếng Anh cho con. Lần nào anh cũng trả đúng hạn.
+    phone: {kind: chat, from: Anh Đức, msg: "Anh vay ở đây mấy lần rồi. Lần này 3 triệu cho con học tiếng Anh, lãi đúng luật như mọi khi nhé."}
+    loan: {name: Anh Đức, need: 3000000, ability: 0.95, max_apr: 40, good: "Khách quen trả đúng hạn là tài sản quý nhất của người cho vay."}

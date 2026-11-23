@@ -22,6 +22,7 @@
       {% for p in missions.checkin %}
       <li data-ci-day="{{ loop.index0 }}"{% if loop.last %} class="is-big"{% endif %}>
         <span class="ci-label">Ngày {{ loop.index }}</span>
+        <img class="ci-acorn" src="{{ base }}/img/mascot/hat-de.svg" width="28" height="28" alt="" aria-hidden="true">
         <span class="ci-pts">+{{ p }}</span>
       </li>
       {% endfor %}
@@ -40,6 +41,7 @@
       <span class="ms-ico" aria-hidden="true">
         {% if m.kind == 'read' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
         {% elif m.kind == 'quiz' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+        {% elif m.kind == 'game' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="3"/><path d="M7 11v4M5 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/></svg>
         {% elif m.kind == 'demo' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
         {% else %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>{% endif %}
       </span>
@@ -60,12 +62,15 @@
     {% endfor %}
   </ul>
   <div class="ms-chest" data-ms-chest>
-    <span class="chest-ico" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="22" fill="#2ad03d" stroke="#272d2b" stroke-width="2.5"/><path d="M6 18c0-7 6-10 18-10s18 3 18 10z" fill="#8cffcc" stroke="#272d2b" stroke-width="2.5"/><rect x="20" y="22" width="8" height="9" fill="#272d2b"/></svg></span>
+    <span class="chest-ico" aria-hidden="true"><img src="{{ base }}/img/mascot/hoc-hat.svg" width="72" height="72" alt=""></span>
     <div class="chest-copy">
-      <p class="eyebrow">Thưởng chốt ngày</p>
+      <p class="eyebrow">Hốc hạt chốt ngày</p>
       <strong>Xong cả {{ n }} nhiệm vụ: +{{ missions.chest }} điểm</strong>
     </div>
     <button type="button" class="btn btn-dark btn-sm" data-chest-btn disabled>Còn {{ n }} nhiệm vụ</button>
+  </div>
+  <div class="mission-companion" data-mission-companion>
+    {{ show_mascot('dsoc', 72, mascot.dialogue.missions_wait) }}
   </div>
   {% if missions.events %}
   <div class="ms-events" data-ms-events>

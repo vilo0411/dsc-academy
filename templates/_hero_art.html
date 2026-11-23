@@ -1,28 +1,4 @@
-{# Hình trừu tượng cho hero trang chủ: biểu đồ dựng từ khối màu DSC + đường tăng trưởng + nhãn kinh tế trôi nhẹ. Thuần SVG/CSS. #}
-{% set bars = [(40, 2), (112, 3), (184, 2), (256, 4), (328, 5), (400, 6)] %}
-{% set palette = ['#1d4130', '#1bbe72', '#1d4130', '#8cffcc', '#1bbe72', '#1d4130'] %}
-<div class="hero-art" aria-hidden="true">
-  <svg viewBox="0 0 500 440" width="500" height="440" role="presentation" focusable="false">
-    <defs>
-      <pattern id="ha-dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#8cffcc" opacity=".22"/></pattern>
-    </defs>
-    <circle class="ha-orb" cx="430" cy="400" r="230" fill="#8cffcc" opacity=".07"/>
-    <circle class="ha-orb ha-orb-2" cx="430" cy="400" r="150" fill="#8cffcc" opacity=".07"/>
-    <rect width="500" height="440" fill="url(#ha-dots)"/>
-    <line x1="20" y1="392" x2="480" y2="392" stroke="#8cffcc" stroke-opacity=".5" stroke-width="2"/>
-    {% for x, n in bars %}{% set bi = loop.index0 %}
-    <g class="ha-bar" style="--d: {{ bi * 0.12 }}s">
-      {% for k in range(n) %}
-      <rect x="{{ x }}" y="{{ 392 - (k + 1) * 50 }}" width="56" height="46" fill="{{ '#2ad03d' if k == n - 1 else palette[(bi + k) % 6] }}"{% if k == n - 1 %} stroke="#272d2b" stroke-width="2"{% endif %}/>
-      {% endfor %}
-    </g>
-    {% endfor %}
-    <polyline class="ha-line" points="68,276 140,226 212,276 284,176 356,126 428,76" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>
-    <circle class="ha-pulse" cx="428" cy="76" r="10" fill="none" stroke="#2ad03d" stroke-width="3"/>
-    <circle cx="428" cy="76" r="8" fill="#2ad03d" stroke="#272d2b" stroke-width="3"/>
-    <g class="ha-chip ha-chip-1"><rect x="18" y="56" width="104" height="36" fill="#8cffcc" stroke="#272d2b" stroke-width="2"/><text x="70" y="79" text-anchor="middle">GDP ↑</text></g>
-    <g class="ha-chip ha-chip-2"><rect x="176" y="22" width="86" height="36" fill="#ffffff" stroke="#272d2b" stroke-width="2"/><text x="219" y="45" text-anchor="middle">CPI ↓</text></g>
-    <g class="ha-chip ha-chip-3"><rect x="300" y="226" width="96" height="36" fill="#2ad03d" stroke="#272d2b" stroke-width="2"/><text x="348" y="249" text-anchor="middle">Lãi suất</text></g>
-    <g class="ha-chip ha-chip-4"><rect x="380" y="10" width="106" height="36" fill="#272d2b" stroke="#2ad03d" stroke-width="2"/><text x="433" y="33" text-anchor="middle" fill="#2ad03d">+30 điểm</text></g>
-  </svg>
-</div>
+<figure class="hero-art mascot-hero">
+  <img src="{{ base }}/img/mascot/cay-thi-truong-v2-800.webp" srcset="{{ base }}/img/mascot/cay-thi-truong-v2-400.webp 400w, {{ base }}/img/mascot/cay-thi-truong-v2-800.webp 800w" sizes="(max-width: 720px) 90vw, 500px" width="800" height="450" alt="Dưới Cây Thị Trường, DSóC giúp Khỉ Lướt vượt qua cành gãy." fetchpriority="high">
+  <figcaption><span class="mascot-brandline"><img class="mascot-brandmark" src="{{ base }}/img/logo-green.png" width="74" height="26" alt="DSC"><span>DSóC &amp; Khỉ Lướt</span></span><strong>{{ mascot.dialogue.welcome }}</strong><span>Together to Success</span></figcaption>
+</figure>

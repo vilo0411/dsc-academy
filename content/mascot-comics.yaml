@@ -1,0 +1,36 @@
+- id: ly-tra-da
+  title: Ly trà còn đá, đầu đã nóng
+  lesson: Kiểm tra nguồn tin trước khi tin theo nhóm chat.
+  url: /huy-hieu/khong-du-dinh/#bai-hoc
+  panels:
+    - {character: khi, who: Khỉ, text: "Nhóm chat vừa phím! Khỉ chốt luôn cho nóng?"}
+    - {character: dsoc-notebook, who: DSóC, text: "Trà còn đá. Đầu đừng nóng. Nguồn đâu?"}
+    - {character: khi-think, who: Khỉ, text: "Nguồn là… bạn của bạn trong nhóm."}
+    - {character: dsoc-explain, who: DSóC, text: "Vậy mình kiểm tra thông tin trước. Tin nhắn nhanh không làm thông tin đúng hơn."}
+- id: mot-hoc
+  title: All-in… cả tủ hạt?
+  lesson: Nhiều khoản cùng chịu một rủi ro vẫn chưa phải phân tán tốt.
+  url: /huy-hieu/khong-bo-het-hat/#bai-hoc
+  panels:
+    - {character: khi-determined, who: Khỉ, text: "Khỉ chia hạt vào nhiều hộp rồi. Chuẩn chưa?"}
+    - {character: dsoc-notebook, who: DSóC, text: "Các hộp để ở đâu?"}
+    - {character: khi-think, who: Khỉ, text: "Cùng một hốc. Cho dễ nhớ!"}
+    - {character: dsoc-diversify, who: DSóC, text: "Hộp nhiều mà hốc vẫn một. Mình xem cả rủi ro chung nhé."}
+- id: tan-ca
+  title: Tan ca chưa tan FOMO
+  lesson: Nhận ra cảm xúc và dừng để kiểm tra dữ kiện.
+  url: /huy-hieu/khong-du-dinh/#bai-hoc
+  panels:
+    - {character: khi, who: Khỉ, text: "Tan ca rồi, Khỉ mở app cho thư giãn."}
+    - {character: khi-lost, who: Khỉ, text: "Sao mới nhìn nhóm chat mà tim chạy deadline?"}
+    - {character: dsoc-explain, who: DSóC, text: "Có thể cậu đang sợ bỏ lỡ. Hào hứng chưa phải dữ kiện."}
+    - {character: khi-determined, who: Khỉ, text: "Đặt điện thoại xuống. Mở sổ trước, mở app sau."}
+- id: ban-cuoi
+  title: Khoanh bằng niềm tin
+  lesson: Sai một câu là dịp xem lại cách hiểu, không phải lý do bỏ học.
+  url: /huy-hieu/ve-bo/#bai-hoc
+  panels:
+    - {character: khi-happy, who: Khỉ, text: "Khỉ khoanh câu này rất chắc!"}
+    - {character: khi-think, who: Khỉ, text: "Chắc là… cần đọc lại lời giải."}
+    - {character: dsoc-notebook, who: DSóC, text: "Ghi lại vì sao chọn sai. Mình học được thêm một điều rồi."}
+    - {character: duo-highfive, who: Cả hai, text: "Chọn lại đáp án. Giữ lại bài học!"}

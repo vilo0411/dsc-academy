@@ -85,7 +85,8 @@ Huy hiệu khai báo trong `content/badges.yaml` (tên, mô tả, điều kiện
 
 - Điểm: 10 điểm mỗi bài viết hoàn thành, +5 nếu đúng hết quiz ngay lần đầu, cộng điểm của từng huy hiệu.
 - Khách vẫn đạt huy hiệu nhưng ở dạng "đang chờ"; đăng nhập để nhận và lưu tiến độ.
-- Điều kiện hỗ trợ: `articles`, `module`, `quiz_first`, `exam_perfect`, `streak`, `terms`, `explore`, `night_owl` (xem chú thích đầu file badges.yaml).
+- Điều kiện hỗ trợ gồm hoàn thành bài/danh mục, quiz, bài thi, chuỗi ngày học, thuật ngữ, bài tập, đố vui, game và bài học mascot (xem chú thích đầu `badges.yaml`). Mỗi badge có đường dẫn tới nội dung cần học/chơi để mở; chỉ cộng điểm một lần.
+- Badge bí mật giữ trang chia sẻ nhưng gắn `noindex` và không vào sitemap XML.
 - Chỉ thưởng cho việc học, không gắn với hành vi giao dịch.
 
 Thêm danh mục Kiến thức: thêm mục vào `kien-thuc.yaml` và tạo thư mục `content/kien-thuc/<slug>/`. Danh mục chưa có bài hiển thị "Đang biên soạn" và không vào sitemap. Thêm khoá trả phí: thêm mục vào `modules.yaml` (`price` > 0); trang giới thiệu `/khoa-hoc/<slug>/` tạo từ YAML, bài học riêng của khoá tự gắn `noindex`.
@@ -94,8 +95,11 @@ Thêm danh mục Kiến thức: thêm mục vào `kien-thuc.yaml` và tạo thư
 
 - **Nhiệm vụ hôm nay** và **điểm danh 7 ngày** khai báo trong `content/nhiem-vu.yaml`. Khối nhiệm vụ hiện ở trang chủ và `/hoc-tap/`, làm mới lúc 00:00.
 - **Điểm DSC** = điểm học (bài, quiz, huy hiệu) + thưởng nhiệm vụ/điểm danh − điểm đã đổi quà. Số dư hiện trên header khi đã đăng nhập.
+- **Trò chơi** (`/tro-choi/`): cấu hình trong `content/tro-choi.yaml`, kịch bản từng game ở `content/tro-choi/`. Điểm ván chơi và danh hiệu dùng cho kỷ lục; Điểm DSC nhận tối đa một lần/game/ngày. Badge game thưởng một lần riêng. Bảng xếp hạng chung cần cấu hình Supabase; khi chưa cấu hình chỉ hiện kỷ lục cá nhân và gắn `noindex`.
+- **Bảng cách kiếm điểm** tại Đổi quà và tài liệu `/y-tuong/` được build từ cấu hình nhiệm vụ, game, khảo sát, badge. Nhiệm vụ cần bấm nhận từng mục; đủ cả 5 nhiệm vụ thì mở hốc hạt, trước 00:00 theo giờ máy người học.
 - **Đổi quà** (`/doi-qua/`) khai báo trong `content/qua-tang.yaml`. Quà hiện vật cần eKYC. Bản demo lưu quà đã đổi trên trình duyệt.
 - **DSC Demo / DSC Forum**: link trong `site.yaml` (`demo_url`, `forum_url`). Cuối mỗi bài có khối dẫn sang hai sản phẩm. Gợi ý riêng cho từng bài đặt bằng `demo_task:` và `forum_task:` trong front matter. Mọi link có `data-eco="demo|forum"` đều được tính vào nhiệm vụ.
+- **Sitemap**: sơ đồ điều hướng và flow thưởng/badge tại `/y-tuong/#sitemap` (nội bộ, `noindex`). XML tự sinh, loại URL trùng, trang chưa có nội dung, redirect, đăng nhập, trang cá nhân, nội bộ và badge bí mật.
 - Kế hoạch và backlog: `docs/ke-hoach-trai-nghiem-hoc.md`.
 
 ## Lộ trình, khảo sát, chủ đề

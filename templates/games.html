@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set nav = 'games' %}
+{% block body_attrs %}data-page="games"{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap ga-hero">
+    <div>
+      <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Trò chơi</span></nav>
+      <h1>Trò chơi học tài chính</h1>
+      <p class="lead">Mỗi game là một câu chuyện tiền bạc rất Việt Nam: tiền trọ, phong bì đám cưới, app vay, giá xăng, tỷ giá. Bạn tự quyết, tự chịu hệ quả, rồi rút ra bài học. Mỗi game chỉ 7–10 phút.</p>
+    </div>
+    {{ show_mascot("duo-highfive", 120, "DSóC & Khỉ: Chơi xong nhớ xem màn tổng kết nhé, bài học nằm ở đó!") }}
+  </div>
+</section>
+<div class="wrap section-tight section-last">
+  <ul class="ga-grid">
+    {% for g in games %}
+    <li class="ga-card{% if g.soon %} is-soon{% endif %}"{% if not g.soon %} data-game-card="{{ g.slug }}"{% endif %}>
+      <div class="ga-art">{{ show_mascot(g.art, 88, decorative=true) }}</div>
+      <div class="ga-body">
+        <p class="ga-meta"><span class="tag tag-mint tag-sm">{{ g.topic }}</span><span class="xsmall muted">~{{ g.minutes }} phút</span></p>
+        <h2 class="h4">{% if g.url %}<a href="{{ g.url }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</h2>
+        <p class="small">{{ g.tagline }}</p>
+        <p class="xsmall muted">Phù hợp: {{ g.for | join(', ') }}</p>
+      </div>
+      <div class="ga-foot">
+        {% if g.soon %}
+        <span class="tag tag-outline tag-sm">Sắp ra mắt</span>
+        {% else %}
+        <span class="xsmall strong" data-game-status></span>
+        <a class="btn btn-primary btn-sm" href="{{ g.url }}">Chơi ngay</a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="ga-rules">
+    <h2 class="h4">Chơi game cũng được tích điểm</h2>
+    <ul class="checks checks-sm">
+      <li>Chơi xong mỗi game: <strong>+10 Điểm DSC</strong> (mỗi game 1 lần/ngày)</li>
+      <li>Huy hiệu hoàn thành từng game, huy hiệu thành tích (chinh phục mức Khó, phá kỷ lục, thắng lời thách, thử thách tuần) và <strong>huy hiệu bí mật</strong> cho những danh hiệu đặc biệt. <a class="strong" href="{{ base }}/huy-hieu/">Xem tất cả</a></li>
+      <li>Tính vào nhiệm vụ hôm nay "Chơi 1 trò chơi" và chuỗi ngày học</li>
+      <li><strong>Thử thách tuần</strong>: cả cộng đồng chơi cùng một kịch bản, so điểm trên <a class="strong" href="{{ base }}/tro-choi/bang-xep-hang/">bảng xếp hạng</a></li>
+      <li>Chơi xong nhận <strong>danh hiệu vui</strong>, lưu ảnh kết quả và gửi link <strong>thách bạn bè</strong> chơi đúng kịch bản của bạn</li>
+    </ul>
+    <p class="small muted">Tình huống và số liệu trong game được đơn giản hoá để học, không phải lời khuyên tài chính hay khuyến nghị đầu tư. Muốn thử đầu tư bằng tiền ảo? Ghé <a class="strong" href="{{ site.demo_url }}" target="_blank" rel="noopener" data-eco="demo">DSC Demo</a>.</p>
+  </div>
+</div>
+{% endblock %}

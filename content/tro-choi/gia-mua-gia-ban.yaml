@@ -1,0 +1,115 @@
+# Kịch bản game "Giá mua – Giá bán" (kiểu Trading Game / Card Game / Event Contracts của TraderMath).
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Riêng game này mỗi bước là một vòng giao dịch (market):
+#   market.phase  take = máy báo giá, người chơi mua ở giá bán / bán ở giá mua / bỏ qua
+#                 make = người chơi tự báo giá mua – bán, khách lẻ và khách biết tin lần lượt giao dịch
+#   market.shown  số thẻ lật sẵn (0–3) · market.event: random (tuỳ xác suất cấp độ) hoặc tên luật cố định
+#   Luật bất ngờ có sẵn (static/js/app.js · MK_EVENTS): chan, lon, nho, mot-11
+#   levels[]: spread_max (chênh lệch tối đa khi tự báo giá), informed (tỉ lệ khách biết tin), events (xác suất luật bất ngờ)
+# Giá tính bằng nghìn đồng, 1 lô = 100 cổ phiếu. Thẻ rút không hoàn lại từ bộ 1–10.
+
+intro: >-
+  Cổ phiếu Hạt Dẻ có giá trị thật bằng tổng 3 thẻ số (nghìn đồng), nhưng bạn chỉ thấy vài thẻ.
+  Vòng 1–3: máy báo giá mua và giá bán như bảng điện, bạn quyết định mua, bán hay đứng ngoài.
+  Vòng 4–6: bạn là nhà tạo lập thị trường, tự báo giá hai chiều. Khách lẻ trả bạn tiền chênh lệch, còn khách "biết tin" chỉ giao dịch khi giá bạn lệch.
+  Trong game bạn được bán trước mua sau để học khái niệm; ngoài đời nhà đầu tư cá nhân ở Việt Nam chưa được bán khống cổ phiếu.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Cổ phiếu Hạt Dẻ có giá trị bằng tổng 3 thẻ số (1–10, mỗi số một thẻ). Một số thẻ đang úp."
+  - "Tính giá trị kỳ vọng = tổng thẻ đã lật + số thẻ úp × trung bình các thẻ còn lại. Ví dụ đã lật 3 và 8, còn 8 thẻ có trung bình 5,5, vậy kỳ vọng ≈ 16,5."
+  - "Vòng 1–3: máy báo giá. Giá bán thấp hơn kỳ vọng thì mua, giá mua cao hơn kỳ vọng thì bán, còn lại bỏ qua. Chọn số lô trước khi bấm."
+  - "Vòng 4–6: bạn tự đặt giá mua thấp hơn và giá bán cao hơn kỳ vọng một chút, rồi bấm \"Gửi báo giá\"."
+  - "Mỗi vòng có đồng hồ. Đọc kỹ \"Luật bất ngờ\" vì nó làm thay đổi trung bình của thẻ úp."
+tip: "Lần đầu hãy chơi tập (không tính giờ) và bấm Hỏi DSóC để xem cách tính kỳ vọng."
+
+unit: Vòng
+total: 6
+
+start: {lai_lo: 0, lo_max: 0, lech: 0}
+
+stats:
+  - {id: lai_lo, label: Lãi/lỗ, fmt: vnd}
+  - {id: lo_max, label: Vòng lỗ nặng nhất, fmt: vnd, bad: up}
+  - {id: lech, label: Báo giá lệch kỳ vọng (trung bình), fmt: num, dec: 1, unit: " nghìn", bad: up}
+
+flags: [bo-qua, tat-tay, bi-bat-bai]
+
+goals:
+  - {stat: lai_lo, min: 2000000, label: Lãi từ 2 triệu đồng}
+  - {stat: lo_max, max: 1500000, label: "Không vòng nào lỗ quá 1,5 triệu"}
+  - {stat: lech, max: 1, label: Báo giá lệch kỳ vọng trung bình không quá 1 nghìn}
+
+endings:
+  - goals: 3
+    title: Nhà giao dịch có kỷ luật
+    text: Bạn chỉ vào lệnh khi có lợi thế, giới hạn thua lỗ và báo giá sát giá trị kỳ vọng. Đó là ba thói quen của dân giao dịch chuyên nghiệp.
+    art: dsoc-happy
+  - goals: 2
+    title: Có tố chất, cần mài giũa
+    text: Còn một mục tiêu chưa đạt. Xem lại vòng nào bạn vào lệnh mà không có lợi thế, hoặc báo giá lệch xa kỳ vọng.
+    art: dsoc-explain
+  - goals: 0
+    title: Thị trường dạy một bài
+    text: Giao dịch theo cảm tính thì may rủi quyết định. Hỏi DSóC cách tính giá trị kỳ vọng rồi thử lại nhé.
+    art: khi-lost
+
+mood:
+  stat: goals
+  levels:
+    - {min: 3, art: dsoc-happy, say: "Lệnh nào cũng có tính toán!"}
+    - {min: 2, art: dsoc, say: "Ổn. Giữ kỷ luật nhé."}
+    - {min: 0, art: khi-think, say: "Bình tĩnh tính kỳ vọng đã…"}
+
+titles:
+  - {title: Nhà tạo lập thị trường, desc: "Báo giá chuẩn, lãi đều, không để ai bắt bài.", if: {goals: 3}}
+  - {title: Bị bắt bài, desc: "Báo giá lệch xa kỳ vọng, khách biết tin \"ăn\" trọn phần chênh.", if: {flag: bi-bat-bai, stat: lech, min: 1.5}}
+  - {title: Tất tay, desc: "Vào 10 lô một lần, sai một nhịp là lỗ đậm.", if: {flag: tat-tay, stat: lo_max, min: 1500001}}
+  - {title: Đọc vị kỳ vọng, desc: "Báo giá chỉ lệch kỳ vọng chưa tới nửa nghìn. Máy tính cũng phải nể.", if: {stat: lech, max: 0.5, goals: 2}}
+  - {title: Đứng ngoài thị trường, desc: "Bỏ qua nhiều vòng nên chẳng lỗ, nhưng cũng chẳng lãi bao nhiêu.", if: {flag: bo-qua, stat: lai_lo, max: 500000}}
+  - {title: Thực tập sinh giao dịch, desc: "Mỗi vòng là một bài học về kỳ vọng và rủi ro."}
+
+score:
+  base: 200
+  goal: 300
+  terms:
+    - {stat: lai_lo, per: 0.0002}
+    - {stat: lo_max, per: -0.0002}
+    - {stat: lech, per: -100}
+
+market:
+  traders: 5
+  spread_max: 3
+  noise_max: 3
+  notes:
+    edge_win: Bạn có lợi thế (giá lệch khỏi kỳ vọng) và vào lệnh đúng hướng. Giữ thói quen này!
+    edge_lose: Bạn vào lệnh đúng (có lợi thế) nhưng thẻ úp không chiều. Lặp lại nhiều lần thì lợi thế mới thành tiền, đừng nản.
+    no_edge: Giá báo không lệch khỏi giá trị kỳ vọng theo hướng có lợi cho bạn. Lần này là may rủi, không phải lợi thế.
+    missed: Giá lúc đó lệch khá xa kỳ vọng. Đây là cơ hội có lợi thế mà bạn bỏ lỡ.
+    skip_ok: Không có lợi thế thì đứng ngoài là quyết định đúng.
+    good_quote: Báo giá quanh giá trị kỳ vọng, khách lẻ trả bạn tiền chênh lệch, khách biết tin không bắt bài được.
+    too_wide: Chênh lệch quá rộng nên khách lẻ bỏ đi. Nhà tạo lập thị trường phải cạnh tranh bằng giá hẹp.
+    picked_off: Giá của bạn lệch khỏi giá trị thật nên khách biết tin "bắt bài". Báo giá càng sát kỳ vọng càng ít bị bắt bài.
+
+levels:
+  - {id: de, name: Dễ, desc: "60 giây mỗi vòng, hỏi DSóC 3 lần, ít khách biết tin.", help: 3, timer: 1.5, spread_max: 4, informed: 0.25, events: 0.3, mult: 0.7}
+  - {id: thuong, name: Thường, desc: "40 giây mỗi vòng, có luật bất ngờ.", help: 1, spread_max: 3, informed: 0.35, events: 0.5, mult: 1}
+  - {id: kho, name: Khó, desc: "28 giây, chênh lệch tối đa 2, một nửa số khách biết tin.", help: 0, timer: 0.7, spread_max: 2, informed: 0.5, events: 0.8, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+learn:
+  - Giá mua là giá người khác sẵn sàng mua của bạn, giá bán là giá người khác sẵn sàng bán cho bạn. Muốn mua ngay thì khớp giá bán, muốn bán ngay thì khớp giá mua.
+  - Giá trị kỳ vọng = phần đã biết + phần chưa biết × giá trị trung bình. Chỉ giao dịch khi giá lệch đủ xa kỳ vọng.
+  - Không có lợi thế thì đứng ngoài cũng là một quyết định đúng.
+  - Nhà tạo lập thị trường kiếm tiền từ chênh lệch giá mua – bán của khách lẻ, nhưng lỗ khi báo giá lệch và gặp người có thông tin tốt hơn.
+  - Đừng dồn hết vào một lệnh. Vào 10 lô mà sai thì lỗ gấp đôi vào 5 lô.
+
+reveal: >-
+  Trên bảng điện chứng khoán, cột "Giá mua 1" và "Giá bán 1" chính là giá mua và giá bán tốt nhất đang chờ khớp, khoảng cách giữa hai giá là chênh lệch (spread).
+  Với chứng quyền có bảo đảm niêm yết ở Việt Nam, tổ chức phát hành có nghĩa vụ tạo lập thị trường, tức là liên tục đặt lệnh mua và bán hai phía để nhà đầu tư dễ giao dịch.
+  Ở các thị trường phát triển, tạo lập thị trường là một nghề, và nhiều công ty giao dịch kiểm tra ứng viên bằng chính những bài toán kỳ vọng như trong game này.
+
+steps:
+  - {id: v1, at: 1, timer: 40, title: "Vòng 1: Khớp lệnh", text: "Hai thẻ đã lật, một thẻ úp. So giá với giá trị kỳ vọng rồi quyết định.", market: {phase: take, shown: 2}}
+  - {id: v2, at: 2, timer: 40, title: "Vòng 2: Khớp lệnh", text: "Chỉ một thẻ lật. Càng ít thông tin, càng cần tính kỳ vọng cẩn thận.", market: {phase: take, shown: 1}}
+  - {id: v3, at: 3, timer: 40, title: "Vòng 3: Khớp lệnh có luật bất ngờ", text: "Đọc kỹ luật bất ngờ (nếu có): nó làm thay đổi giá trị trung bình của thẻ úp.", market: {phase: take, shown: 1, event: random}}
+  - {id: v4, at: 4, timer: 40, title: "Vòng 4: Bạn là nhà tạo lập thị trường", text: "Đặt giá mua thấp hơn và giá bán cao hơn giá trị kỳ vọng một chút. Chênh lệch là thu nhập của bạn.", market: {phase: make, shown: 2}}
+  - {id: v5, at: 5, timer: 40, title: "Vòng 5: Tạo lập thị trường", text: "Ít thẻ lật hơn, rủi ro bị bắt bài cao hơn.", market: {phase: make, shown: 1, event: random}}
+  - {id: v6, at: 6, timer: 40, title: "Vòng 6: Tạo lập thị trường, không thẻ nào lật", text: "Không biết gì ngoài luật chơi. Giá trị kỳ vọng của mỗi thẻ úp là bao nhiêu?", market: {phase: make, shown: 0, event: random}}

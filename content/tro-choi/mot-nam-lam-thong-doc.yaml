@@ -1,0 +1,242 @@
+# Kịch bản game "Một năm làm Thống đốc".
+#
+# KHUNG CHUNG CHO MỌI GAME TÌNH HUỐNG (static/js/app.js · initGame):
+#   intro          lời dẫn ở màn bắt đầu
+#   unit / total   tên mốc thời gian ("Ngày", "Quý") và tổng số mốc, hiện "Quý 2/4"
+#   roles          (tuỳ chọn) vai để chọn: id, name, who, desc, art, start {chỉ số: giá trị đầu}
+#   start          (khi không có roles) giá trị đầu của các chỉ số
+#   stats          chỉ số hiện trên bảng (id không đặt là no, yes, on, off: YAML hiểu thành true/false):
+#                    fmt: vnd | pct | num | bar · unit: đơn vị sau số · bad: up (tăng là xấu) · dec: số lẻ
+#                    min + overflow: không cho xuống dưới min, phần thiếu cộng vào chỉ số overflow (vd. tiền → nợ)
+#                    fail_at: chạm mức này là thua sớm (dùng khối fail)
+#                    grow_by + periods: sau mỗi mốc tăng theo % của chỉ số khác (vd. giá phở tăng theo lạm phát)
+#   goals          mục tiêu chấm ở cuối: {stat, min | max, label}
+#   endings        kết cục theo số mục tiêu đạt (goals: N = đạt từ N mục tiêu trở lên), xếp từ cao xuống thấp
+#   steps          các tình huống: at (mốc), title, text, roles, need/not (cờ), auto (tác động tự động khi mở),
+#                  note/who (lời bình cho auto), choices [{label, sub, fx {chỉ số: thay đổi}, set (cờ), note, who: dsoc|khi}]
+#                  scene: minh hoạ (static/img/game/<scene>.svg)
+#                  phone: {kind: sms | chat | call, from, msg} hiện tin nhắn/cuộc gọi trong khung điện thoại
+#                  timer: N giây phải chọn, hết giờ áp dụng timeout {label, fx, note, who}
+#                  chance: 0–1 xác suất tình huống xuất hiện · slot: các bước cùng slot chỉ rút ngẫu nhiên 1
+#   levels         cấp độ: {id, name, desc, help (lượt hỏi DSóC), start (cộng vào chỉ số đầu), timer (hệ số thời gian),
+#                  harder {chỉ số: hệ số nhân cho thay đổi bất lợi}, mult (hệ số điểm), unlock {level, goals}}
+#                  bước có levels: [...] chỉ xuất hiện ở các cấp độ đó
+#   score          điểm = base + số mục tiêu × goal + Σ (chỉ số − from) × per, nhân hệ số cấp độ
+#                  (cap: giới hạn điểm cộng/trừ của một chỉ số)
+#   outcomes       (trong một lựa chọn) kết cục may rủi [{p, label, fx, note, set}]: tung xúc xắc theo thứ tự
+#   fail_above     (trong stats) chạm từ mức này trở lên là thua sớm
+#   countdown      chữ sau "Còn N <unit>" (vd. "đến ngày lương")
+#   mood           mascot đổi theo chỉ số: {stat: <chỉ số> | goals, levels: [{min, art, say}]}
+#   titles         danh hiệu cuối game, lấy cái đầu tiên thoả if {flag, goals, stat + min/max, failed}; cái cuối không có if
+#   learn          bài học rút ra · reveal: "ngoài đời" (tuỳ chọn)
+# Số liệu trong game được đơn giản hoá để học cơ chế, không phải mô hình dự báo.
+
+intro: >-
+  Đầu năm 2022, kinh tế Việt Nam vừa mở cửa lại sau Covid thì thế giới nổi sóng. Bạn ngồi ghế Thống đốc Ngân hàng Nhà nước
+  trong 4 quý. Mỗi quý có một cú sốc có thật, và bạn chọn cách điều hành.
+  Mục tiêu Quốc hội giao: giữ lạm phát dưới 4%, tăng trưởng từ 6% trở lên, tỷ giá ổn định, dự trữ ngoại hối an toàn.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Mỗi quý có một cú sốc kinh tế có thật năm 2022. Đọc tin, xem \"Tác động ngay\" lên các chỉ số."
+  - "Chọn một chính sách: tăng hay giảm lãi suất, bán USD, nới tín dụng… Mỗi lựa chọn đánh đổi giữa lạm phát, tăng trưởng, tỷ giá và dự trữ."
+  - "Quý 2 có cuộc họp khẩn 15 giây: hết giờ là thị trường tự quyết."
+  - "Ô chỉ số hiện ✓ hoặc ✗ so với mục tiêu Quốc hội giao. Cố giữ cả 4 tới cuối năm."
+tip: "Không có lựa chọn hoàn hảo. Hãy xem chỉ số nào đang trượt mục tiêu để ưu tiên."
+
+unit: Quý
+total: 4
+countdown: đến cuối năm
+
+levels:
+  - {id: de, name: Dễ, desc: "Hỏi DSóC 2 lần, nhiều thời gian họp.", help: 2, timer: 1.5, mult: 0.7}
+  - {id: thuong, name: Thường, desc: Như năm 2022., help: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "Cú sốc mạnh hơn 30%, ít thời gian, không trợ giúp.", help: 0, timer: 0.7, harder: {lam_phat: 1.3, ty_gia: 1.3, tang_truong: 1.3, du_tru: 1.3}, mult: 1.5, unlock: {level: thuong, goals: 3}}
+
+score:
+  goal: 250
+  terms:
+    - {stat: lam_phat, per: -100, from: 4}
+    - {stat: tang_truong, per: 100, from: 6}
+    - {stat: ty_gia, per: -0.5, from: 23600}
+    - {stat: du_tru, per: 10, from: 88}
+
+mood:
+  stat: goals
+  levels:
+    - {min: 4, art: dsoc-happy, say: "Đang giữ được cả 4 mục tiêu!"}
+    - {min: 3, art: dsoc-explain, say: "Còn một mục tiêu cần để ý."}
+    - {min: 2, art: khi-think, say: "Kinh tế bắt đầu chao đảo…"}
+    - {min: 0, art: khi-lost, say: "Nguy rồi, nhiều mục tiêu đang trượt!"}
+
+titles:
+  - {title: Thống đốc thép, desc: "Cả 4 mục tiêu trong một năm bão tố. Ngân hàng trung ương nào cũng muốn có bạn.", if: {goals: 4}}
+  - {title: Người đốt dự trữ, desc: "Bán USD giữ tỷ giá tới mức kho dự trữ vơi gần đáy.", if: {stat: du_tru, max: 87.9}}
+  - {title: Vua in tiền, desc: "Tăng trưởng thì vui, nhưng giá bát phở thì không.", if: {stat: lam_phat, min: 4.5}}
+  - {title: Thả nổi tiền đồng, desc: "Tiền đồng mất giá, người nhập khẩu kêu trời.", if: {stat: ty_gia, min: 23700}}
+  - {title: Thắt lưng buộc bụng, desc: "Giá cả yên, nhưng doanh nghiệp thì thở không nổi.", if: {stat: tang_truong, max: 5}}
+  - {title: Thống đốc tập sự, desc: "Một năm nhiều bài học. Thử lại xem có cách phối hợp tốt hơn không?"}
+
+start: {lai_suat: 4.0, lam_phat: 1.9, tang_truong: 5.0, ty_gia: 22800, du_tru: 109, pho: 50000}
+
+stats:
+  - {id: lai_suat, label: Lãi suất điều hành, fmt: pct, dec: 1, neutral: true}
+  - {id: lam_phat, label: Lạm phát, fmt: pct, dec: 1, bad: up}
+  - {id: tang_truong, label: Tăng trưởng GDP, fmt: pct, dec: 1}
+  - {id: ty_gia, label: Tỷ giá USD/VND, fmt: num, unit: đ, bad: up}
+  - {id: du_tru, label: Dự trữ ngoại hối, fmt: num, unit: " tỷ USD"}
+  - {id: pho, label: Giá bát phở, fmt: vnd, bad: up, grow_by: lam_phat, periods: 4, round: 500}
+
+goals:
+  - {stat: lam_phat, max: 4.0, label: Lạm phát không quá 4%}
+  - {stat: tang_truong, min: 6.0, label: Tăng trưởng GDP từ 6% trở lên}
+  - {stat: ty_gia, max: 23600, label: Tỷ giá không vượt 23.600đ}
+  - {stat: du_tru, min: 88, label: Dự trữ ngoại hối từ 88 tỷ USD}
+
+endings:
+  - goals: 4
+    title: Thống đốc bản lĩnh!
+    text: Bạn giữ được cả bốn mục tiêu trong một năm đầy sóng gió. Bí quyết là không dùng một công cụ cho mọi vấn đề, và chấp nhận đánh đổi đúng lúc.
+    art: dsoc-happy
+  - goals: 3
+    title: Điều hành vững tay
+    text: Đạt 3/4 mục tiêu là kết quả tốt. Ngoài đời, hiếm có năm nào ngân hàng trung ương đạt hết mọi mục tiêu cùng lúc.
+    art: dsoc-explain
+  - goals: 2
+    title: Một năm sóng gió
+    text: Chính sách tiền tệ luôn là bài toán đánh đổi. Giữ được thứ này thì thường phải hy sinh thứ khác. Thử lại xem có cách phối hợp tốt hơn không?
+    art: khi-determined
+  - goals: 0
+    title: Kinh tế chao đảo
+    text: Lạm phát, tỷ giá và tăng trưởng đều khó giữ khi gặp cú sốc dồn dập. Đọc lại bài về lãi suất và tỷ giá rồi thử lại nhé.
+    art: khi-lost
+
+learn:
+  - Tăng lãi suất kìm lạm phát và đỡ tỷ giá, nhưng làm vốn đắt hơn nên tăng trưởng chậm lại.
+  - Bán USD từ dự trữ giữ được tỷ giá nhanh, nhưng dự trữ có hạn. Dùng hết thì không còn "đạn" cho cú sốc sau.
+  - Khi Fed tăng lãi suất, USD mạnh lên và vốn ngoại rút khỏi các nước mới nổi như Việt Nam.
+  - Giá xăng tăng lan sang giá mọi thứ, từ cước xe đến bát phở. Vì vậy CPI là chỉ số ai cũng nên theo dõi.
+  - Niềm tin vào hệ thống ngân hàng là tài sản. Một vụ rút tiền hàng loạt có thể kéo cả nền kinh tế đi xuống.
+
+reveal: >-
+  Ngoài đời năm 2022, Ngân hàng Nhà nước giữ lãi suất trong nửa đầu năm và bán USD từ dự trữ để giữ tỷ giá.
+  Từ tháng 9 đến tháng 10, NHNN tăng lãi suất điều hành hai lần, tổng cộng 2 điểm phần trăm, và nới biên độ tỷ giá lên ±5%.
+  Cả năm, GDP tăng 8,02%, CPI bình quân tăng 3,15%, VND mất giá khoảng 3,5% so với USD.
+  Dự trữ ngoại hối giảm mạnh, ước còn dưới 90 tỷ USD.
+  (Số liệu Tổng cục Thống kê, NHNN, làm tròn. Trong game, các con số được đơn giản hoá.)
+
+steps:
+  - id: q1-xang
+    at: 1
+    scene: xang
+    title: Giá xăng vượt 30.000đ/lít
+    text: >-
+      Xung đột Nga – Ukraine đẩy giá dầu thế giới lên trên 120 USD/thùng. Xăng RON95 trong nước lần đầu vượt 30.000đ/lít,
+      cước taxi công nghệ và giá thực phẩm bắt đầu tăng. Kinh tế đang hồi phục mạnh sau Covid.
+    auto: {lam_phat: 1.2, tang_truong: 0.6}
+    choices:
+      - label: Tăng lãi suất 0,5 điểm ngay
+        sub: Hút bớt tiền, kìm giá
+        fx: {lai_suat: 0.5, lam_phat: -0.6, tang_truong: -0.8, ty_gia: -100}
+        note: Lạm phát lúc này do giá dầu nhập khẩu (lạm phát chi phí đẩy), lãi suất kìm được một phần. Doanh nghiệp vừa mở cửa lại phải vay đắt hơn.
+        who: dsoc
+      - label: Giữ lãi suất, kiến nghị giảm thuế xăng dầu
+        sub: Phối hợp với chính sách tài khoá
+        fx: {lam_phat: -0.4, tang_truong: 0.1}
+        note: Giảm thuế bảo vệ môi trường với xăng dầu kìm giá ngay từ gốc. Ngân sách hụt thu, nhưng doanh nghiệp không phải gánh lãi vay cao hơn.
+        who: dsoc
+      - label: Giảm lãi suất 0,5 điểm để kích thích
+        sub: Vốn rẻ, tăng trưởng nhanh
+        fx: {lai_suat: -0.5, lam_phat: 0.6, tang_truong: 0.9, ty_gia: 250, du_tru: -2}
+        note: Bơm thêm tiền giữa lúc giá đang tăng là "đổ thêm dầu vào lửa". Chênh lệch lãi suất với USD cũng khiến tiền đồng yếu đi.
+        who: khi
+        outcomes:
+          - {p: 0.4, label: Dầu tiếp tục leo thang, fx: {lam_phat: 0.4}, note: "Giá dầu lập đỉnh mới, lạm phát vượt dự tính."}
+  - id: thit-lon
+    at: 2
+    chance: 0.5
+    scene: an-uong
+    title: "Tin nóng: giá thịt lợn tăng vọt"
+    text: Dịch tả lợn châu Phi quay lại ở một số tỉnh, giá thịt lợn hơi tăng 30% chỉ trong một tháng.
+    auto: {lam_phat: 0.3}
+    note: Thịt lợn chiếm tỷ trọng lớn trong giỏ CPI của Việt Nam, nên giá thịt tăng là lạm phát nhích lên ngay.
+    who: dsoc
+  - id: q2-fed
+    at: 2
+    scene: the-gioi
+    timer: 15
+    timeout: {label: "Hết giờ họp, chưa kịp phản ứng", fx: {ty_gia: 300, lam_phat: 0.3, tang_truong: 0.3}, note: "Không quyết cũng là một quyết định: thị trường tự điều chỉnh, tiền đồng mất giá.", who: khi}
+    title: Fed tăng lãi suất mạnh nhất từ 1994
+    text: >-
+      Cục Dự trữ Liên bang Mỹ (Fed) tăng lãi suất 0,75 điểm trong một lần họp để chống lạm phát ở Mỹ.
+      USD tăng giá khắp thế giới, vốn ngoại rút khỏi các thị trường mới nổi, áp lực đè lên tiền đồng.
+    auto: {ty_gia: 350, du_tru: -3, lam_phat: 0.3}
+    choices:
+      - label: Tăng lãi suất 0,5 điểm theo Fed
+        fx: {lai_suat: 0.5, ty_gia: -250, tang_truong: -0.7, lam_phat: -0.3}
+        note: Thu hẹp chênh lệch lãi suất VND và USD giúp giữ chân dòng vốn. Đổi lại, tăng trưởng chậm lại.
+        who: dsoc
+      - label: Bán USD từ dự trữ để giữ tỷ giá
+        fx: {ty_gia: -350, du_tru: -10}
+        note: Giữ tỷ giá nhanh, không ảnh hưởng tới lãi vay. Nhưng 10 tỷ USD dự trữ đã ra đi chỉ trong một quý.
+        who: dsoc
+        outcomes:
+          - {p: 0.4, label: Thị trường nghi ngờ, fx: {du_tru: -4, ty_gia: 100}, note: "Doanh nghiệp găm giữ USD vì sợ tỷ giá còn tăng, bạn phải bán thêm."}
+      - label: Để tỷ giá tự điều chỉnh
+        fx: {ty_gia: 300, lam_phat: 0.3, tang_truong: 0.3}
+        note: Tiền đồng yếu đi giúp hàng xuất khẩu rẻ hơn. Nhưng xăng dầu, linh kiện nhập khẩu đắt lên và lan sang giá cả trong nước.
+        who: khi
+  - id: xuat-khau
+    at: 3
+    chance: 0.5
+    scene: nha-may
+    title: "Tin vui: xuất khẩu lập kỷ lục"
+    text: Đơn hàng điện tử, dệt may cuối năm dồn về, thặng dư thương mại tăng mạnh.
+    auto: {tang_truong: 0.4, ty_gia: -100, du_tru: 2}
+    note: Xuất khẩu tốt mang USD về, đỡ áp lực tỷ giá và giúp dự trữ ngoại hối nhích lên.
+    who: dsoc
+  - id: q3-ty-gia
+    at: 3
+    scene: ty-gia
+    title: Tỷ giá căng, doanh nghiệp thiếu vốn
+    text: >-
+      Giữa năm, USD ở thị trường tự do vượt 24.000đ. Nhiều ngân hàng hết "room" tín dụng, doanh nghiệp than thiếu vốn.
+      Tăng trưởng quý 3 vọt lên nhờ so với nền thấp của đợt giãn cách năm trước.
+    auto: {ty_gia: 300, du_tru: -4, lam_phat: 0.3, tang_truong: 0.8}
+    choices:
+      - label: Tăng lãi suất 1 điểm, nới biên độ tỷ giá lên ±5%
+        fx: {lai_suat: 1.0, ty_gia: -100, lam_phat: -0.6, tang_truong: -0.9, du_tru: 3}
+        note: Tỷ giá được linh hoạt hơn nên không phải "đốt" dự trữ để giữ từng đồng. Lãi suất cao kìm lạm phát và giữ dòng vốn ở lại.
+        who: dsoc
+      - label: Nới room tín dụng cho ngân hàng
+        fx: {tang_truong: 1.0, lam_phat: 0.7, ty_gia: 250}
+        note: Doanh nghiệp có vốn, tăng trưởng đẹp. Nhưng nhiều tiền hơn trong lúc tỷ giá căng sẽ đẩy cả giá cả lẫn USD lên.
+        who: khi
+        outcomes:
+          - {p: 0.5, label: Tiền chảy vào tài sản, fx: {lam_phat: 0.3}, note: "Một phần tín dụng chảy vào bất động sản và chứng khoán, đẩy giá tài sản lên."}
+      - label: Tiếp tục bán USD giữ tỷ giá
+        fx: {ty_gia: -300, du_tru: -12}
+        note: Tỷ giá đứng yên, nhưng dự trữ cứ thế vơi dần. Thị trường sẽ hỏi "còn bao nhiêu đạn?"
+        who: dsoc
+  - id: q4-ngan-hang
+    at: 4
+    scene: ngan-hang
+    title: Trái phiếu đóng băng, người dân rút tiền ồ ạt
+    text: >-
+      Sau các vụ bắt giữ lãnh đạo tập đoàn, thị trường trái phiếu doanh nghiệp đóng băng, bất động sản ách tắc.
+      Tin đồn lan trên mạng xã hội, người dân xếp hàng rút tiền ở một ngân hàng thương mại.
+    auto: {tang_truong: -1.2, du_tru: -1}
+    choices:
+      - label: Hỗ trợ thanh khoản, cam kết bảo đảm tiền gửi
+        fx: {tang_truong: 1.0, lam_phat: 0.3}
+        note: Trấn an người gửi tiền ngăn hiệu ứng domino sang ngân hàng khác. Tiền bơm ra làm lạm phát nhích lên một chút.
+        who: dsoc
+      - label: Đứng ngoài để giữ kỷ luật thị trường
+        fx: {tang_truong: -0.8, ty_gia: 150, du_tru: -2}
+        note: Hoảng loạn lan rộng, người dân rút tiền đi mua vàng, USD. Niềm tin mất đi rất nhanh và rất khó lấy lại.
+        who: khi
+        outcomes:
+          - {p: 0.3, label: May mắn, fx: {tang_truong: 0.8, ty_gia: -150, du_tru: 2}, note: "Tin đồn tự lắng xuống, không lan sang ngân hàng khác. Lần này bạn gặp may, lần sau chưa chắc."}
+      - label: Tăng tiếp lãi suất 1 điểm để giữ tỷ giá
+        fx: {lai_suat: 1.0, ty_gia: -250, tang_truong: -0.8, lam_phat: -0.4}
+        note: Tỷ giá được giữ, nhưng doanh nghiệp và người vay mua nhà gánh lãi cao đúng lúc thị trường khó khăn nhất.
+        who: dsoc

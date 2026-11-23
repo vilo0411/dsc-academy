@@ -18,6 +18,13 @@ announcement:
   label: Chơi ngay
   url: /do-vui/
 
+# Bảng xếp hạng trò chơi (Supabase). Để trống url thì trang chỉ hiện kỷ lục cá nhân.
+# anon_key là khoá công khai của Supabase, được phép đặt trong trang web (quyền đã giới hạn bằng SQL).
+# Cài bảng và quyền: chạy docs/bang-xep-hang-supabase.sql trong Supabase › SQL Editor.
+leaderboard:
+  url: ""
+  anon_key: ""
+
 home:
   # 1. Web này là gì (định vị)
   headline: Học kinh tế tài chính từ con số 0

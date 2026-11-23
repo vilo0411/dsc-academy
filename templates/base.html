@@ -1,3 +1,4 @@
+{% from "_mascot.html" import show as show_mascot with context %}
 <!doctype html>
 <html lang="vi">
 <head>
@@ -44,6 +45,7 @@
       <a href="{{ base }}/lo-trinh/" {% if nav == 'paths' %}aria-current="page"{% endif %}>Lộ trình</a>
       <a href="{{ base }}/khoa-hoc/" {% if nav == 'courses' %}aria-current="page"{% endif %}>Khoá học</a>
       <a href="{{ base }}/kien-thuc/" {% if nav in ('knowledge', 'topic') %}aria-current="page"{% endif %}>Kiến thức</a>
+      <a href="{{ base }}/tro-choi/" {% if nav == 'games' %}aria-current="page"{% endif %}>Trò chơi</a>
       <a href="{{ base }}/truc-tiep/" {% if nav == 'live' %}aria-current="page"{% endif %}>Trực tiếp</a>
     </nav>
     <div class="header-actions">
@@ -54,7 +56,7 @@
     </div>
     <div class="auth" data-show="member" hidden>
       <span class="badge" data-tier-badge></span>
-      <a class="points-pill" href="{{ base }}/doi-qua/" aria-label="Điểm DSC của bạn, đổi quà"><span class="points-dot" aria-hidden="true"></span><span data-points-balance>0</span> điểm</a>
+      <a class="points-pill" href="{{ base }}/doi-qua/" aria-label="Điểm DSC của bạn, đổi quà"><img src="{{ base }}/img/mascot/hat-de.svg" width="24" height="24" alt="" aria-hidden="true"><span data-points-balance>0</span> điểm</a>
       <a class="avatar-link" href="{{ base }}/hoc-tap/" aria-label="Học tập của tôi"><span class="avatar" data-user-initial>A</span><span class="user-name" data-user-name></span></a>
       <button type="button" class="btn btn-ghost btn-sm" data-logout>Đăng xuất</button>
     </div>
@@ -90,6 +92,7 @@
       <a href="{{ base }}/huy-hieu/">Huy hiệu</a>
       <a href="{{ base }}/doi-qua/">Đổi quà</a>
       <a href="{{ base }}/do-vui/">Đố vui mỗi ngày</a>
+      <a href="{{ base }}/tro-choi/">Trò chơi học tài chính</a>
       <a href="{{ site.demo_url }}" target="_blank" rel="noopener" data-eco="demo">DSC Demo · đầu tư mô phỏng</a>
       <a href="{{ site.forum_url }}" target="_blank" rel="noopener" data-eco="forum">DSC Forum · hỏi chuyên gia</a>
       <a href="{{ site.demo_contest_url }}" target="_blank" rel="noopener" data-eco="demo">Thi đầu tư mô phỏng trên DSC Demo</a>
@@ -138,6 +141,7 @@
   </div>
 </div>
 <script type="application/json" id="badge-data">{{ badges | json | safe }}</script>
+<script type="application/json" id="mascot-data">{{ mascot | json | safe }}</script>
 <script type="application/json" id="mission-data">{{ missions | json | safe }}</script>
 
 <script src="{{ base }}/js/app.js?v={{ asset_v }}" defer></script>

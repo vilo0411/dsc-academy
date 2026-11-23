@@ -122,7 +122,7 @@
 
     {% if a.scenario %}{% set sc = a.scenario %}
     <section class="scenario" aria-label="Tình huống mở bài">
-      <p class="sc-who"><span class="sc-avatar" aria-hidden="true">{{ (sc.who or 'Sếp')[:1] }}</span><span><strong>{{ sc.who or 'Trưởng phòng' }}</strong> hỏi bạn</span></p>
+      <div class="sc-who">{{ show_mascot('khi-think', 56) }}<p><strong>Khỉ Lướt</strong> nhận được tình huống từ {{ sc.who or 'trưởng phòng' }}. Bạn giúp Khỉ tìm dữ kiện nhé?</p></div>
       <p class="sc-ask">“{{ sc.ask }}”</p>
       {% if sc.rows %}
       <table class="sc-table">
@@ -143,6 +143,13 @@
     <div class="article-body prose" data-article-body>
       {{ a.html | safe }}
     </div>
+
+    <aside class="mascot-risk" aria-label="Nhắc về rủi ro">
+      {% if a.mascot_risk %}
+      {{ show_mascot(a.mascot_risk.character, 80, 'Khỉ: ' ~ a.mascot_risk.khi) }}
+      {{ show_mascot('dsoc-explain', 64, 'DSóC: ' ~ a.mascot_risk.dsoc) }}
+      {% else %}{{ show_mascot('dsoc', 64, mascot.dialogue.risk) }}{% endif %}
+    </aside>
 
     <section id="mo-khoa" class="paywall" aria-label="Mở khoá bài viết" data-paywall hidden>
       <div class="pw-main">
@@ -193,7 +200,7 @@
               <button type="button" class="btn btn-dark btn-sm" data-ex-check>Kiểm tra</button>
               {% if ex.hint %}<button type="button" class="btn btn-ghost btn-sm" data-ex-hint aria-expanded="false">Gợi ý</button>{% endif %}
             </div>
-            {% if ex.hint %}<p class="ex-hint small" data-ex-hint-text hidden>{{ ex.hint }}</p>{% endif %}
+            {% if ex.hint %}<div class="ex-hint small" data-ex-hint-text hidden>{{ show_mascot("dsoc-notebook", 64, mascot.dialogue.notebook) }}<p>{{ ex.hint }}</p></div>{% endif %}
             <p class="ex-fb small" aria-live="polite" data-ex-fb hidden></p>
             {% if ex.solution %}<p class="ex-sol small" data-ex-sol hidden><strong>Lời giải.</strong> {{ ex.solution }}</p>{% endif %}
           </div>
@@ -218,7 +225,7 @@
             <button type="button" role="radio" aria-checked="false" class="quiz-opt" data-opt="{{ loop.index0 }}">{{ o }}</button>
             {% endfor %}
           </div>
-          <p class="quiz-fb" aria-live="polite" hidden></p>
+          <div class="quiz-fb" aria-live="polite" hidden></div>
         </li>
         {% endfor %}
       </ol>
@@ -230,6 +237,17 @@
     </section>
     {% endif %}
 
+    {% for g in game_by_lesson.get(mod.slug ~ '/' ~ a.slug, []) %}
+    <a class="survey-banner survey-banner-sm game-banner" href="{{ g.url }}">
+      {{ show_mascot(g.art, 64, decorative=true) }}
+      <span class="survey-banner-copy">
+        <span class="eyebrow">Học xong, chơi thử · ~{{ g.minutes }} phút</span>
+        <strong>{{ g.title }}</strong>
+        <span class="small">{{ g.tagline }}</span>
+      </span>
+      <span class="btn btn-primary btn-sm">Chơi ngay</span>
+    </a>
+    {% endfor %}
     {% if not ctx_path %}
     <a class="survey-banner survey-banner-sm" href="{{ base }}/tim-lo-trinh/">
       <span class="survey-banner-copy">

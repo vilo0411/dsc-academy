@@ -1,0 +1,118 @@
+# Khu trò chơi học tập /tro-choi/ (DSC Arcade).
+# Mỗi game: thẻ trên trang /tro-choi/. Game chơi được có kịch bản ở content/tro-choi/<slug>.yaml.
+# soon: true  = sắp ra mắt (chỉ hiện thẻ, chưa có trang)
+# topic:      chủ đề hiện trên thẻ
+# for:        phù hợp với ai (sinh viên, người đi làm, F0…)
+# lessons:    bài học liên quan (<danh-muc>/<bai>): bài đó hiện khung "Chơi game" và màn tổng kết gợi ý đọc
+# path:       lộ trình liên quan (lo-trinh.yaml), hiện ở màn tổng kết
+# points:     Điểm DSC khi chơi xong (mỗi game tối đa 1 lần/ngày, chỉ thành viên)
+# art:        nhân vật mascot trên thẻ (content/mascot.yaml)
+games:
+  - slug: song-sot-den-ngay-luong
+    title: Sống sót đến ngày lương
+    tagline: Lương về là hết? Thử sống 30 ngày với 6–8 triệu ở TP.HCM, giữa tiền trọ, đám cưới, sale 11.11 và app vay "duyệt 5 phút".
+    topic: Tài chính cá nhân
+    for: [Sinh viên, Người mới đi làm, Công nhân]
+    minutes: 10
+    art: khi-think
+    lessons: [kinh-te-vi-mo/lam-phat-va-cpi]
+    path: tai-chinh-ca-nhan
+    points: 10
+  - slug: mot-nam-lam-thong-doc
+    title: Một năm làm Thống đốc
+    tagline: Năm 2022, xăng vượt 30.000đ/lít, Fed tăng lãi suất dồn dập, tỷ giá căng. Bạn điều hành tiền tệ thế nào để giữ giá bát phở?
+    topic: Kinh tế vĩ mô
+    for: [Học sinh, Sinh viên, F0]
+    minutes: 8
+    art: dsoc-explain
+    lessons: [kinh-te-vi-mo/lai-suat-va-chinh-sach-tien-te, kinh-te-vi-mo/ty-gia-va-ngoai-hoi, kinh-te-vi-mo/lam-phat-va-cpi]
+    path: doc-hieu-vi-mo
+    points: 10
+  - slug: lam-chu-app-vay
+    title: Làm chủ app vay
+    tagline: "Đổi vai: bạn là chủ app cho vay. Đặt lãi, phí, đòi danh bạ hay không. Kiếm lời mà không thành tín dụng đen được không?"
+    topic: Tín dụng, lãi suất
+    for: [Sinh viên, Người đi làm, F0]
+    minutes: 8
+    art: khi-gong
+    path: tai-chinh-ca-nhan
+    points: 10
+  - slug: vong-quay-xui-xeo
+    title: Vòng quay xui xẻo
+    tagline: "Đầu năm chọn mua bảo hiểm gì, rồi quay vòng sự cố 12 tháng: sốt xuất huyết, mất xe, ngập nhà, mất việc. Mua thiếu thì đi vay, mua thừa thì tốn phí."
+    topic: Quản trị rủi ro, bảo hiểm
+    for: [Người đi làm, Làm tự do, Sinh viên]
+    minutes: 8
+    art: duo-help
+    path: tai-chinh-ca-nhan
+    points: 10
+  - slug: gia-mua-gia-ban
+    title: Giá mua – Giá bán
+    tagline: "Đọc bảng giá, tính giá trị kỳ vọng từ những thẻ đã lật, mua ở giá bán hay bán ở giá mua. Rồi tự làm nhà tạo lập thị trường: báo giá hai chiều mà không bị bắt bài."
+    topic: Giao dịch, kỳ vọng
+    for: [Sinh viên, F0, Muốn làm môi giới]
+    minutes: 6
+    art: khi
+    path: nha-moi-gioi
+    points: 10
+  - slug: chenh-lech-etf
+    title: Chênh lệch giá ETF
+    tagline: "Tính nhẩm NAV của rổ VN5, so với giá mua – bán của ETF. Chênh lệch đủ bù phí thì vào lệnh, nhưng phải nhanh hơn các nhà giao dịch khác."
+    topic: Quỹ ETF, NAV
+    for: [Sinh viên, F0]
+    minutes: 4
+    art: dsoc-diversify
+    path: bat-dau-dau-tu
+    points: 10
+  - slug: du-bao-xac-suat
+    title: Dự báo xác suất
+    tagline: "Tin nhắn có link lạ thì khả năng lừa đảo bao nhiêu? Khách đang nợ 3 app vay thì dễ trễ hạn cỡ nào? Cập nhật xác suất rồi báo giá như nhà tạo lập thị trường."
+    topic: Xác suất, tư duy rủi ro
+    for: [Học sinh, Sinh viên, Người đi làm]
+    minutes: 6
+    art: dsoc-explain
+    path: tai-chinh-ca-nhan
+    points: 10
+  - slug: quan-ly-von
+    title: "Quản lý vốn: Cao hay thấp"
+    tagline: "12 lượt, mỗi lượt biết rõ lợi thế. Giải ngân bao nhiêu % vốn? Mạnh tay khi chắc, đứng ngoài khi 50/50, và đừng bao giờ tất tay."
+    topic: Quản lý vốn, Kelly
+    for: [F0, Sinh viên]
+    minutes: 4
+    art: khi-determined
+    path: giao-dich-co-ke-hoach
+    points: 10
+  - slug: tinh-nham-tai-chinh
+    title: Tính nhẩm tài chính 60 giây
+    tagline: "60 giây, càng nhiều câu càng tốt: % tăng giảm, lãi kép, tỷ giá, P/E, giá trần sàn. Mỗi tuần một bộ đề chung, đua bảng xếp hạng."
+    topic: Kỹ năng tính toán
+    for: [Học sinh, Sinh viên, F0]
+    minutes: 2
+    art: dsoc-notebook
+    lessons: [kinh-te-vi-mo/lam-phat-va-cpi]
+    path: bat-dau-dau-tu
+    points: 10
+  - slug: hui-app-vay-the-tin-dung
+    title: Hụi, app vay hay thẻ tín dụng?
+    tagline: Cần gấp 20 triệu. Vay người thân, chơi hụi, app vay, quẹt thẻ hay vay ngân hàng? Xem lãi thật và cái giá đi kèm.
+    topic: Ngân hàng, tín dụng
+    for: [Người đi làm, Sinh viên]
+    minutes: 10
+    art: khi-lost
+    soon: true
+  - slug: that-hay-lua
+    title: Thật hay lừa?
+    tagline: Lướt chiếc điện thoại đầy tin Zalo, SMS "ngân hàng", cuộc gọi "công an phường" và nhóm "lãi 30%/tháng". Bạn có bị lừa không?
+    topic: An toàn khi đầu tư
+    for: [F0, Mọi người]
+    minutes: 7
+    art: khi-catch
+    soon: true
+  - slug: tien-li-xi-20-nam-sau
+    title: Tiền lì xì 20 năm sau
+    tagline: 10 triệu tiền lì xì vào sổ tiết kiệm, vàng SJC, đất, ETF hay cho bạn mượn? Tua nhanh 20 năm theo số liệu Việt Nam.
+    topic: Lãi kép, quỹ, ETF
+    for: [Học sinh, Sinh viên, F0]
+    minutes: 8
+    art: dsoc-diversify
+    soon: true

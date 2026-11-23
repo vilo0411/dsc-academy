@@ -1,0 +1,64 @@
+# Bài học ngắn mở huy hiệu. Chỉ ghi nhận việc học trong bản demo.
+- id: khong-bo-het-hat
+  title: Không bỏ hết hạt vào một hốc
+  character: dsoc-notebook
+  story:
+    - {who: Khỉ, text: "Khỉ cất hết hạt vào hốc đẹp nhất. Thế là khỏi phải nhớ nhiều chỗ!"}
+    - {who: DSóC, text: "Tớ từng làm vậy. Khi hốc sập, tớ mất cả phần dự trữ. Chia ra nhiều hốc giúp giảm phụ thuộc vào một chỗ."}
+    - {who: DSóC, text: "Trong đầu tư, đó là đa dạng hoá. Nhưng nhiều khoản giống nhau vẫn có thể cùng gặp rủi ro; chia nhỏ không có nghĩa là hết rủi ro."}
+  takeaway: Đa dạng hoá là giảm tập trung rủi ro, không phải bảo đảm không thua lỗ.
+  questions:
+    - q: Cất toàn bộ hạt vào một hốc khiến DSóC phụ thuộc vào điều gì?
+      options: [Sự an toàn của một hốc duy nhất, Số trang trong sổ hạt, Màu vỏ hạt]
+      answer: 0
+      explain: Một hốc gặp sự cố có thể ảnh hưởng toàn bộ số hạt; đó là rủi ro tập trung.
+    - q: Nhiều hốc cùng nằm trên một cành yếu có thực sự phân tán tốt rủi ro?
+      options: [Có vì số hốc đã tăng, Chưa chắc vì chúng cùng chịu một rủi ro, Có vì hốc nào cũng đẹp]
+      answer: 1
+      explain: Cùng phụ thuộc vào một cành thì nhiều hốc vẫn có thể gặp sự cố cùng lúc.
+    - q: Đa dạng hoá có bảo đảm không thua lỗ không?
+      options: [Có trong mọi trường hợp, Chỉ cần đủ nhiều khoản là được, Không vì vẫn còn rủi ro chung]
+      answer: 2
+      explain: Đa dạng hoá giảm rủi ro tập trung nhưng không xoá mọi rủi ro.
+- id: khong-du-dinh
+  title: Không đu đỉnh
+  character: khi-lost
+  story:
+    - {who: Khỉ, text: "Nhóm chat bảo cành này còn cao nữa! Khỉ leo theo ngay nhé?"}
+    - {who: DSóC, text: "Cành đang cao không nói được cành còn vững. Mình kiểm tra thông tin và hiểu rủi ro trước đã."}
+    - {who: Khỉ, text: "Khỉ hiểu rồi. Sợ bỏ lỡ không phải là lý do đủ để quyết định."}
+  takeaway: FOMO là tâm lý sợ bỏ lỡ; tin đồn và việc giá đã tăng không đủ làm căn cứ quyết định.
+  questions:
+    - q: Khỉ vội leo vì sợ mọi người có cơ hội còn mình thì không. Đây là tâm lý gì?
+      options: [Đa dạng hoá, FOMO — sợ bỏ lỡ, Ghi chép có kỷ luật]
+      answer: 1
+      explain: FOMO có thể khiến người mới quyết định vội để chạy theo đám đông.
+    - q: Một tin nhắn nhóm nói “chắc chắn còn lên” cho biết điều gì?
+      options: [Lợi nhuận đã được bảo đảm, Không cần tìm hiểu thêm, Đây là lời khẳng định cần kiểm chứng]
+      answer: 2
+      explain: Lời khẳng định trong nhóm chat không thay thế được nguồn thông tin đáng tin cậy và việc hiểu rủi ro.
+    - q: Giá đã tăng nhiều có bảo đảm sẽ tăng tiếp không?
+      options: [Không, Có nếu nhiều người cùng nói, Có nếu đang rất hào hứng]
+      answer: 0
+      explain: Diễn biến trước đó không bảo đảm kết quả tiếp theo. Bài học này không dự báo giá.
+- id: ve-bo
+  title: Về bờ
+  character: khi-determined
+  story:
+    - {who: Khỉ, text: "Khỉ vừa chọn sai. Hay làm thật nhanh để gỡ lại?"}
+    - {who: DSóC, text: "Mình dừng một chút, xem vì sao sai và ghi lại điều học được. Không cần vội để chứng minh mình đúng."}
+    - {who: Khỉ, text: "Về bờ hôm nay là quay lại học có kế hoạch. Khỉ bắt đầu lại từng bước!"}
+  takeaway: Ở huy hiệu này, “về bờ” là quay lại học sau sai sót; không có nghĩa là cam kết lấy lại tiền đã mất.
+  questions:
+    - q: Khi nhận ra một quyết định vội, bước học tập nào có ích?
+      options: [Bỏ qua lý do sai, Dừng lại và xem lại dữ kiện, Làm nhanh hơn để gỡ]
+      answer: 1
+      explain: Nhìn lại lý do và dữ kiện giúp nhận diện sai sót thay vì lặp lại hành vi vội vàng.
+    - q: Sổ hạt nên ghi điều gì sau một sai sót?
+      options: [Chỉ điều mình đã làm đúng, Lời đồn mới nhất, Lý do quyết định và điều cần thay đổi]
+      answer: 2
+      explain: Ghi lại cả sai sót và bài học giúp việc xem lại có ích hơn.
+    - q: Nhận huy hiệu “Về bờ” có nghĩa gì?
+      options: [Đã hoàn thành bài học về cách bắt đầu lại, Được bảo đảm lấy lại tiền mất, Có thể bỏ qua rủi ro]
+      answer: 0
+      explain: Huy hiệu ghi nhận hoàn thành bài học; không đánh giá giao dịch thật hay bảo đảm kết quả đầu tư.

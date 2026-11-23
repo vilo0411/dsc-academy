@@ -2,8 +2,9 @@
 {% block main %}
 <div class="wrap section section-last">
   <p class="big-num">404</p>
-  <h1>Không tìm thấy trang</h1>
+  {{ show_mascot("khi-lost", 144, mascot.dialogue.lost) }}
+  <h1>Cành này không còn ở đây</h1>
   <p class="lead">Trang bạn tìm có thể đã được đổi địa chỉ.</p>
-  <a class="btn btn-primary" href="{{ base }}/">Về trang chủ</a>
+  <a class="btn btn-primary" href="{{ base }}/">Về gốc cây</a>
 </div>
 {% endblock %}

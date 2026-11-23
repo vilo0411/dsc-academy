@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set nav = 'games' %}
+{% block body_attrs %}data-page="leaderboard"{% endblock %}
+{% block main %}
+<script type="application/json" id="lb-config">{{ (site.leaderboard or {}) | json | safe }}</script>
+<script type="application/json" id="lb-games">{{ lb_games | json | safe }}</script>
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/tro-choi/">Trò chơi</a><span aria-hidden="true">/</span><span>Bảng xếp hạng</span></nav>
+    <h1>Bảng xếp hạng trò chơi</h1>
+    <p class="lead">Thử thách tuần: cả cộng đồng chơi cùng một kịch bản nên so điểm công bằng. Bảng 30 ngày: kỷ lục của mỗi người ở mọi chế độ chơi.</p>
+  </div>
+</section>
+<div class="wrap section-tight section-last lb-page" data-lb-page>
+  <div class="chips" role="group" aria-label="Chọn trò chơi">
+    {% for g in lb_games %}<button type="button" class="chip" data-lb-game="{{ g.slug }}" aria-pressed="false">{{ g.title }}</button>{% endfor %}
+  </div>
+  <div class="lb-bar">
+    <div class="chips" role="group" aria-label="Chọn bảng">
+      <button type="button" class="chip chip-sm" data-lb-board="week" aria-pressed="true">Thử thách tuần này</button>
+      <button type="button" class="chip chip-sm" data-lb-board="30d" aria-pressed="false">30 ngày qua</button>
+    </div>
+    <label class="small strong lb-filter">Lọc theo trường, lớp hoặc công ty <input type="search" data-lb-school placeholder="VD: Ngoại thương"></label>
+  </div>
+  <div class="lb-out" data-lb-out aria-live="polite"><noscript><p>Bật JavaScript để xem bảng xếp hạng.</p></noscript></div>
+  <p class="xsmall muted">Điểm được tính trên trình duyệt của người chơi. DSC có thể gỡ những kết quả bất thường. Chỉ dùng tên hiển thị, không công bố thông tin cá nhân.</p>
+</div>
+{% endblock %}

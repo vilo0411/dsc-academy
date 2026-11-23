@@ -37,6 +37,11 @@
     </div>
 
     <section id="tong-quan" role="tabpanel" aria-labelledby="tab-tong-quan" class="tab-panel">
+      <section class="my-tree card card-mint" aria-labelledby="my-tree-title" data-my-tree>
+        <div class="tree-picture" aria-hidden="true"><img data-tree-art src="{{ base }}/img/mascot/tree/hat.svg" width="104" height="104" alt=""></div>
+        <div class="tree-copy"><p class="eyebrow">Cây của tôi</p><h2 id="my-tree-title" class="h3" data-tree-name>Hạt</h2><p data-tree-hint></p><p class="small" data-tree-progress></p><p class="small" data-tree-companion></p></div>
+        <div data-tree-mascot>{{ show_mascot("dsoc", 88) }}</div>
+      </section>
       <div class="learn-top">
         <a class="continue-card" href="#" data-continue>
           <span class="small mint">Tiếp tục học</span>
@@ -51,7 +56,7 @@
           <div><dt>Huy hiệu</dt><dd data-stat="badges">0</dd></div>
         </dl>
       </div>
-      <div id="nhiem-vu" class="learn-missions">{% include "_missions.html" %}</div>
+      <div class="learn-missions">{% include "_missions.html" %}</div>
     </section>
 
     <section id="viec-hoc" role="tabpanel" aria-labelledby="tab-viec-hoc" class="tab-panel" hidden>

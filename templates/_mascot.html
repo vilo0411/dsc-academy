@@ -1,0 +1,12 @@
+{# Shared character API: character, pose/expression via asset key, size and speech. #}
+{% macro show(character='dsoc', size=96, speech='', decorative=false) %}
+{% set a = mascot.assets[character] %}
+<div class="mascot{% if speech %} mascot-dialogue{% endif %}">
+  {% if a.cell is defined %}
+  <span class="mascot-character mascot-cell-{{ a.cell }}" style="--mascot-size:{{ size }}px;background-image:url('{{ base }}/img/mascot/{{ a.file }}')"{% if decorative %} aria-hidden="true"{% else %} role="img" aria-label="{{ a.label }}"{% endif %}></span>
+  {% else %}
+  <img class="mascot-icon" src="{{ base }}/img/mascot/{{ a.file }}" width="{{ size }}" height="{{ size }}" alt="{{ '' if decorative else a.label }}" loading="lazy">
+  {% endif %}
+  {% if speech %}<p class="mascot-speech">{{ speech }}</p>{% endif %}
+</div>
+{% endmacro %}

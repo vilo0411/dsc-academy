@@ -11,7 +11,7 @@
       <div class="module-hero-copy">
         <p class="eyebrow eyebrow-mint">Điểm DSC · Học mỗi ngày, nhận quà thật</p>
         <h1>Đổi quà bằng Điểm DSC</h1>
-        <p class="lead">Mỗi bài học, quiz, nhiệm vụ và huy hiệu đều cho bạn Điểm DSC. Dùng điểm để đổi quà số, ưu đãi khoá học hoặc quà hiện vật như bình nước và gối ngủ văn phòng DSC.</p>
+        <p class="lead">Bài học, đố vui, trò chơi, nhiệm vụ và huy hiệu đều cho bạn Điểm DSC. Dùng điểm để đổi quà số, ưu đãi khoá học hoặc quà hiện vật như bình nước và gối ngủ văn phòng DSC.</p>
       </div>
       <div class="module-hero-side">
         <div class="balance-box" data-show="member" hidden>
@@ -31,8 +31,19 @@
 </section>
 
 <div class="wrap section section-last">
+  <section class="mascot-gifts" aria-labelledby="mascot-gifts-title">
+    <p class="eyebrow">Góc quà DSóC &amp; Khỉ Lướt</p><h2 id="mascot-gifts-title" class="h3">Tích hạt, mang bạn về</h2>
+    <div class="mascot-gift-grid">
+      <article>{{ show_mascot('khi-float', 120) }}<h3 class="h4">16 sticker phác</h3><p class="small">Tải miễn phí bộ PNG có lời thoại Việt. Không trừ Điểm DSC.</p><a class="btn btn-primary btn-sm" href="{{ base }}/img/mascot/stickers/dsoc-khi-16-sticker.zip" download>Tải bộ sticker</a></article>
+      <article>{{ show_mascot('dsoc-notebook', 120) }}<h3 class="h4">Sổ hạt DSóC</h3><p class="small">Ý tưởng sổ tay ghi điều đã học. Chưa mở đổi quà.</p><button class="btn btn-outline btn-sm" disabled>Đang lên mẫu</button></article>
+      <article>{{ show_mascot('acorn', 100) }}<h3 class="h4">Móc khoá hạt dẻ</h3><p class="small">Ý tưởng quà nhỏ để nhắc “tích từng hạt”. Chưa mở đổi quà.</p><button class="btn btn-outline btn-sm" disabled>Đang lên mẫu</button></article>
+      <article>{{ show_mascot('dsoc', 120) }}<h3 class="h4">Thú bông DSóC</h3><p class="small">Tạo hình 2D tham khảo cho mẫu thú bông. Chưa mở đổi quà.</p><button class="btn btn-outline btn-sm" disabled>Đang lên mẫu</button></article>
+    </div>
+  </section>
   <section class="earn" aria-labelledby="earn-title">
     <h2 id="earn-title" class="h4">Cách kiếm Điểm DSC</h2>
+    <p class="small">Điểm hoạt động và huy hiệu tự cộng khi đủ điều kiện. Với nhiệm vụ, bấm nhận từng mục; xong cả {{ missions.daily | length }} nhiệm vụ thì mở hốc hạt +{{ missions.chest }} trước 00:00.</p>
+    <p class="small muted">Điểm ván chơi để so kỷ lục, không đổi được quà. Điểm DSC tích luỹ − điểm đã dùng = số dư đổi quà. Mỗi badge chỉ thưởng một lần.</p>
     <ul class="earn-list">
       {% for e in gifts.earn %}<li><span>{{ e[0] }}</span><strong>{{ e[1] }}</strong></li>{% endfor %}
     </ul>

@@ -1,0 +1,57 @@
+# Các hướng đề xuất độc lập. Chưa thay tạo hình dùng trên web bằng một hướng mới.
+options:
+  - id: via-he
+    name: Hội trà đá
+    kicker: Hài tình huống · Đời thường Việt Nam
+    file: options/via-he.webp
+    shape: Mặt bè, thân gọn, mắt lim dim; Sóc bình thản đối lập Khỉ hấp tấp.
+    context: Ghế nhựa thấp, ly trà đá, sổ ô ly; câu chuyện như hai người bạn ngồi nói chuyện sau giờ học.
+    dsoc: "Ừ, nhóm chat bảo. Thế nguồn đâu?"
+    khi: "Trà chưa kịp tan đá, Khỉ đã muốn chốt!"
+    lesson: Kiểm tra nguồn trước khi chạy theo lời đồn.
+    best_for: Truyện bốn khung, bình luận cộng đồng, sticker đối thoại.
+    caution: Dùng đạo cụ vỉa hè vừa đủ; bản icon vẫn phải nhận ra được qua đầu và đuôi.
+    captions: ["Nguồn đâu bạn ơi?", "Uống miếng nước. Đọc kỹ đã.", "Trà lạnh, đầu đừng nóng.", "Tin nhắn tới. Lý trí đi đâu?"]
+  - id: ban-cuoi
+    name: Team bàn cuối
+    kicker: Hài bạn học · Hợp sinh viên
+    file: options/ban-cuoi.webp
+    shape: Thân hạt đậu dài, đầu ngang, mắt chấm và lông mày linh hoạt.
+    context: Túi vải, sổ ô ly, chồng thẻ học; một bạn học kỹ và một bạn hay tin vào linh cảm.
+    dsoc: "Chọn đáp án bằng dữ kiện, đừng bằng độ tự tin."
+    khi: "Khỉ khoanh rất chắc. Chắc là cần đọc lại."
+    lesson: Tự tin không thay cho việc hiểu bài.
+    best_for: Quiz, khảo sát, chiến dịch trong trường đại học.
+    caution: Giữ giọng bạn bè; tránh làm DSóC thành giám thị hoặc Khỉ thành học sinh bị chê.
+    captions: ["Khoanh rất chắc. Đọc lại vẫn sai.", "Ghi sổ chưa bạn ê?", "Não đang tải dữ kiện…", "Bạn hiểu rồi kìa!"]
+  - id: van-phong
+    name: Tan ca chưa tan FOMO
+    kicker: Hài công sở · Cà phê và nhóm chat
+    file: options/van-phong.webp
+    shape: Đầu vuông bo tròn, thân thấp, mắt liếc và quầng mắt nhẹ; bớt nét em bé.
+    context: Cà phê phin, thẻ nhân viên, giờ nghỉ trưa; chiếc điện thoại cứ sáng vì nhóm chat.
+    dsoc: "Mở sổ trước. Mở app sau."
+    khi: "Tan ca rồi. FOMO chưa tan."
+    lesson: Tách cảm xúc nhất thời khỏi quyết định.
+    best_for: Người mới đi làm, bài tâm lý, nội dung giờ nghỉ trưa.
+    caution: Không coi thức khuya hoặc kiệt sức là thành tích; luôn dẫn về thói quen học lành mạnh.
+    captions: ["Tan ca rồi. FOMO chưa tan.", "Mở sổ trước, mở app sau.", "Cà phê đậm. Dữ kiện đâu?", "Nghỉ tay, kiểm tra nguồn."]
+  - id: hem-pop
+    name: Khỉ tấu hài, Sóc tỉnh queo
+    kicker: Meme mạnh · Biểu cảm tương phản
+    file: options/hem-pop.webp
+    shape: Đầu rất rộng, thân nhỏ, nét dày, tay mềm; Khỉ diễn lố trong khi Sóc nhìn tỉnh queo.
+    context: Túi đeo chéo, điện thoại, phản ứng quen thuộc khi đọc nhóm chat; không phụ thuộc một câu trend.
+    dsoc: "Lần trước cũng nghe câu đó. Ghi sổ đâu?"
+    khi: "Niềm tin đầy pin. Dữ kiện đang cập nhật."
+    lesson: Nhận ra mình đang hào hứng trước khi kết luận.
+    best_for: Sticker, meme phản ứng, cảnh quiz sai và cảnh báo FOMO.
+    caution: Hài về sự hấp tấp; không dùng cảnh mất tiền thật để gây cười.
+    captions: ["Niềm tin đầy pin. Dữ kiện đâu?", "Khoan! Đọc kỹ đã.", "Lần này… mình ghi sổ.", "Khỉ diễn. Sóc kiểm tra nguồn."]
+references:
+  - {id: turnaround-dsoc, name: DSóC · bốn góc nhìn, file: reference/turnaround-dsoc.webp, note: "Trước, 3/4, nghiêng, sau; thứ tự từ trái sang phải, trên xuống dưới."}
+  - {id: turnaround-khi, name: Khỉ Lướt · bốn góc nhìn, file: reference/turnaround-khi.webp, note: "Trước, 3/4, nghiêng, sau; thứ tự từ trái sang phải, trên xuống dưới."}
+  - {id: expressions-dsoc, name: DSóC · mười hai biểu cảm, file: reference/expressions-dsoc.webp, note: "DSóC dùng bối rối thay cho kiệt sức; không dùng mắt X cho Sóc."}
+  - {id: expressions-khi, name: Khỉ Lướt · mười hai biểu cảm, file: reference/expressions-khi.webp, note: "Kính trên trán, hạ xuống, lệch hoặc cầm tay theo từng cảm xúc."}
+  - {id: poses-extra, name: Tám cảnh bổ sung, file: reference/poses-extra.webp, note: "Chia hạt, ngủ, đập tay, giúp bạn, bắt nến rơi, gồng, cắt cành và về bờ."}
+  - {id: versions, name: Bốn phiên bản mỗi nhân vật, file: reference/versions.webp, note: "Toàn thân, nửa người, đầu và một màu — bản phác raster để designer chuẩn hoá."}

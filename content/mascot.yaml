@@ -1,0 +1,70 @@
+# Bản phác để duyệt. Giữ Điểm DSC là đơn vị điểm duy nhất.
+assets:
+  dsoc: {file: characters-v2.webp, label: DSóC ôm hạt dẻ, cell: 0}
+  dsoc-happy: {file: poses-v2.webp, label: DSóC nhảy lên ăn mừng, cell: 3}
+  dsoc-wave: {file: poses-v2.webp, label: DSóC vẫy tay chào, cell: 0}
+  dsoc-explain: {file: poses-v2.webp, label: DSóC chỉ tay giải thích, cell: 1}
+  dsoc-notebook: {file: poses-v2.webp, label: DSóC ghi sổ hạt, cell: 2}
+  khi: {file: characters-v2.webp, label: Khỉ Lướt cầm điện thoại, cell: 4}
+  khi-happy: {file: characters-v2.webp, label: Khỉ Lướt quyết tâm học cùng bạn, cell: 6}
+  khi-think: {file: poses-v2.webp, label: Khỉ Lướt suy nghĩ, cell: 4}
+  khi-lost: {file: poses-v2.webp, label: Khỉ Lướt bám cành gãy, cell: 5}
+  khi-sad: {file: poses-v2.webp, label: Khỉ Lướt buồn nhưng sẵn sàng học lại, cell: 6}
+  khi-determined: {file: poses-v2.webp, label: Khỉ Lướt quyết tâm, cell: 7}
+  dsoc-diversify: {file: reference/poses-extra.webp, label: DSóC chia hạt vào nhiều hốc, cell: 0}
+  dsoc-sleep: {file: reference/poses-extra.webp, label: DSóC ngủ bên hai thanh đuôi, cell: 1}
+  duo-highfive: {file: reference/poses-extra.webp, label: DSóC và Khỉ Lướt đập tay, cell: 2}
+  duo-help: {file: reference/poses-extra.webp, label: DSóC giúp Khỉ vượt cành gãy, cell: 3}
+  khi-catch: {file: reference/poses-extra.webp, label: Khỉ ngạc nhiên trước cây nến đỏ rơi, cell: 4}
+  khi-gong: {file: reference/poses-extra.webp, label: Khỉ gồng thanh đỏ, cell: 5}
+  khi-cut: {file: reference/poses-extra.webp, label: Khỉ cắt cành gãy, cell: 6}
+  khi-float: {file: reference/poses-extra.webp, label: Khỉ trên phao quay lại học, cell: 7}
+  acorn: {file: hat-de.svg, label: Hạt dẻ — biểu tượng Điểm DSC}
+  hollow: {file: hoc-hat.svg, label: Hốc cây đầy hạt tích luỹ}
+dialogue:
+  welcome: Tích từng hạt kiến thức, cùng nhau đi xa.
+  quiz_right: "DSóC: Chính xác! Tích thêm một hạt kiến thức rồi."
+  quiz_wrong: "Khỉ: Ơ, Khỉ cũng chọn câu đó!"
+  quiz_retry: "DSóC: Mình cùng xem lại lời giải rồi thử lại nhé."
+  survey: "DSóC: Cùng trả lời 4 câu để tìm cành học phù hợp với bạn nhé."
+  survey_result: "DSóC: Cành phù hợp với bạn là…"
+  missions_done: "DSóC: Hốc hạt đầy rồi! Bạn đã xong các nhiệm vụ hôm nay."
+  missions_wait: "DSóC: Mỗi việc nhỏ là một hạt kiến thức. Tích từng hạt thôi."
+  checkin_restart: "Khỉ: Không sao, Khỉ cũng từng bắt đầu lại. Mình cùng tích từ hạt đầu tiên nhé!"
+  trivia: "Khỉ: 5 câu, thử sức cùng DSóC nhé?"
+  lost: "Khỉ: Cành này gãy rồi. Về gốc cây nhé?"
+  access: "DSóC: Mở tài khoản để vào hốc này. Mình cùng học tiếp nhé!"
+  notebook: "DSóC: Ghi sổ chưa? Cùng tách dữ kiện rồi tính từng bước nhé."
+  risk: "DSóC: Không bỏ hết hạt vào một hốc. Hãy hiểu rủi ro trước khi quyết định."
+  sleeping: "DSóC đang ngủ đông và để dành hạt cho bạn. Học 5 phút nhé?"
+  return: "Khỉ: Bắt đầu lại thôi! DSóC và Khỉ vẫn ở đây cùng bạn."
+tree:
+  # Cấp tính bằng tổng bài hoàn thành, không giảm khi đổi quà.
+  levels:
+    - {name: Hạt, min: 0, art: tree/hat.svg, hint: Hoàn thành bài đầu tiên để hạt nảy mầm.}
+    - {name: Mầm, min: 1, art: tree/mam.svg, hint: Mỗi bài học giúp cây bén rễ.}
+    - {name: Cây non, min: 5, art: tree/cay-non.svg, hint: Kiến thức đang ra những cành đầu tiên.}
+    - {name: Cây lớn, min: 15, art: tree/cay-lon.svg, hint: Tiếp tục học đều và ghi sổ nhé.}
+    - {name: Cổ thụ, min: 30, art: tree/co-thu.svg, hint: Chia sẻ điều đã học với người mới nhé.}
+  inactive_days: 7
+article_risks:
+  kinh-te-vi-mo/gdp-va-chu-ky-kinh-te:
+    character: khi-lost
+    khi: "Thấy cành đang lên, Khỉ tưởng mùa hè kéo dài mãi!"
+    dsoc: "Chu kỳ có nhiều giai đoạn. Mình học cách đọc dữ kiện, không dùng một cảnh trên cây để dự báo thị trường thật."
+  kinh-te-vi-mo/pmi-va-chi-bao-som:
+    character: khi-think
+    khi: "Nhóm chat chốt kết luận rồi. Khỉ còn chưa đọc hết chỉ số."
+    dsoc: "Một chỉ số chưa kể hết câu chuyện. Cùng xem phương pháp, bối cảnh và các dữ kiện liên quan."
+  kinh-te-vi-mo/doc-lich-kinh-te:
+    character: khi
+    khi: "Tin nhắn thì nhanh. Nguồn ở đâu nhỉ?"
+    dsoc: "Kiểm tra lịch công bố và nguồn gốc số liệu. Tin đồn trước giờ công bố không phải số liệu đã xác nhận."
+  kinh-te-vi-mo/lam-phat-va-cpi:
+    character: khi-think
+    khi: "Ly trà đá của Khỉ tăng giá. Thế là hiểu hết lạm phát chưa?"
+    dsoc: "Giá một món chưa đại diện cả rổ hàng hoá. Mình xem cách tính và trọng số của CPI nhé."
+  kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong:
+    character: khi-gong
+    khi: "Khỉ nhìn mỗi con số rồi gồng cả phần chưa hiểu."
+    dsoc: "Cùng đọc kỳ hạn và rủi ro thay vì kết luận chỉ từ một mức lợi suất. Hình thanh đỏ ở đây là tình huống minh hoạ."

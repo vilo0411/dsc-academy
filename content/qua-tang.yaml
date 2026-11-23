@@ -23,17 +23,7 @@ groups:
       - {id: binh-nuoc, name: Bình nước DSC, desc: Bình giữ nhiệt 500ml màu xanh DSC., cost: 1500, kind: physical, need: ekyc, art: bottle, limit: 1}
       - {id: goi-ngu, name: Gối ngủ văn phòng DSC, desc: Gối chữ U cho giấc ngủ trưa sau phiên sáng., cost: 2500, kind: physical, need: ekyc, art: pillow, limit: 1}
       - {id: ao-dsc, name: Áo thun DSC, desc: Áo cotton in logo DSC, chọn size khi xác nhận giao hàng., cost: 3000, kind: physical, need: ekyc, art: shirt, limit: 1}
-# Cách kiếm điểm (hiển thị trên trang)
-earn:
-  - [Hoàn thành 1 bài học, "+10"]
-  - [Đúng hết quiz ngay lần đầu, "+5"]
-  - [Nhiệm vụ hôm nay, "+10 đến +20 mỗi nhiệm vụ"]
-  - [Xong cả 4 nhiệm vụ trong ngày, "+30"]
-  - [Điểm danh 7 ngày liên tiếp, "+100 cả 7 ngày"]
-  - [Nhận huy hiệu, "+10 đến +150"]
-  - [Đố vui tài chính mỗi ngày, "+3 mỗi câu đúng"]
-  - [Giải đúng 1 bài tập tính toán, "+5"]
-  - [Nhập mã quà từ sự kiện, hội thảo, "Theo từng mã"]
+# Cách kiếm điểm được build.py tạo từ nhiệm vụ, trò chơi, khảo sát và badge hiện tại.
 
 # Mã nhận quà cho sự kiện offline, hội thảo ở trường, buổi live (ô "Nhập mã nhận quà" trên /doi-qua/).
 # code: mã phát cho người tham dự (không phân biệt hoa thường, bỏ khoảng trắng)

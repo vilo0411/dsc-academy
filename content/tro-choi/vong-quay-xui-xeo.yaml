@@ -1,0 +1,255 @@
+# Kịch bản game "Vòng quay xui xẻo" (cơ chế như Bummer của NGPF): mua bảo hiểm đầu năm rồi quay vòng sự cố 12 tháng.
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Riêng game này có:
+#   roles[].income  tiền để dành mỗi tháng (cộng trước mỗi lần quay) · roles[].has  bảo hiểm có sẵn (công ty đóng)
+#   bước shop       cửa hàng bảo hiểm: items [{id, name, price, tag, desc, hint}]; mua món nào thì bật cờ = id món đó
+#   wheel           các ô của vòng quay: {id, label, icon, weight (tỉ lệ ô), tone (calm | good | bad), title, text,
+#                   cost (chi phí) hoặc gain (tiền nhận), covers [{by: cờ, pct: phần trăm phần còn lại, label}], note, who}
+#                   build.py tự thêm 12 bước quay (mỗi tháng một lần). Diện tích ô trên vòng đúng bằng xác suất.
+# Giá bảo hiểm và chi phí là ước tính, làm tròn; tần suất sự cố được phóng đại để dồn một năm vào 12 lượt quay.
+
+intro: >-
+  Một năm có 12 tháng, và tháng nào cũng có thể xui. Đầu năm bạn chọn mua những loại bảo hiểm nào, rồi quay vòng sự cố mỗi tháng.
+  Mua thiếu thì một lần xui là phải đi vay. Mua thừa thì tiền phí đội lên mà chẳng dùng tới. Bạn chọn thế nào?
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Chọn nhân vật: có hoặc không có bảo hiểm qua công ty."
+  - "Đầu năm đánh dấu các loại bảo hiểm muốn mua. Phí trừ ngay vào tiền tiết kiệm."
+  - "Mỗi tháng bấm \"Quay!\". Ô càng to thì chuyện đó càng dễ xảy ra. Màn kết quả cho biết bảo hiểm nào trả bao nhiêu, bạn tự trả bao nhiêu."
+  - "Cuối năm chấm 3 mục tiêu: không phải vay, đủ tiền tiết kiệm, phí bảo hiểm vừa phải."
+tip: "Mua bảo hiểm cho rủi ro lớn, tự lo rủi ro nhỏ."
+
+unit: Tháng
+total: 12
+countdown: đến cuối năm
+
+roles:
+  - id: vp
+    name: Tuấn
+    who: Nhân viên văn phòng, công ty đóng BHYT và bảo hiểm thất nghiệp
+    desc: Có 20 triệu tiết kiệm, mỗi tháng để dành được 3 triệu.
+    art: dsoc-notebook
+    income: 3000000
+    has: [bhyt, bhtn]
+    start: {tien: 20000000, vay: 0, phi_bh: 0}
+  - id: tudo
+    name: Lan
+    who: Bán hàng online tự do, không có bảo hiểm qua công ty
+    desc: Có 20 triệu tiết kiệm, mỗi tháng để dành được 3,5 triệu. Không có BHYT, không có bảo hiểm thất nghiệp.
+    art: khi-happy
+    income: 3500000
+    has: []
+    start: {tien: 20000000, vay: 0, phi_bh: 0}
+
+stats:
+  - {id: tien, label: Tiền tiết kiệm, fmt: vnd, min: 0, overflow: vay}
+  - {id: vay, label: Phải đi vay, fmt: vnd, bad: up}
+  - {id: phi_bh, label: Phí bảo hiểm đã đóng, fmt: vnd, bad: up}
+
+flags: [khong-mua]
+
+goals:
+  - {stat: vay, max: 0, label: Không phải đi vay}
+  - {stat: tien, min: 42000000, label: Cuối năm tiết kiệm từ 42 triệu}
+  - {stat: phi_bh, max: 6000000, label: Phí bảo hiểm không quá 6 triệu (khoảng 5% thu nhập)}
+
+endings:
+  - goals: 3
+    title: Nhà quản trị rủi ro
+    text: Bạn mua đúng những gì cần, không thừa không thiếu, và vượt qua cả năm mà không phải vay ai.
+    art: dsoc-happy
+  - goals: 2
+    title: Qua năm, nhưng chưa tối ưu
+    text: Hoặc bạn mua thừa bảo hiểm, hoặc một lần xui đã ăn vào tiền tiết kiệm. Xem lại nhật ký các tháng nhé.
+    art: dsoc-explain
+  - goals: 0
+    title: Một năm "tai bay vạ gió"
+    text: Rủi ro ập tới mà không có tấm khiên phù hợp, hoặc tiền phí bảo hiểm đã vắt kiệt ngân sách. Thử lại với gói khác xem!
+    art: khi-lost
+
+mood:
+  stat: goals
+  levels:
+    - {min: 3, art: dsoc-happy, say: "Mọi thứ trong tầm kiểm soát."}
+    - {min: 2, art: dsoc, say: "Vẫn ổn nhưng cần để ý."}
+    - {min: 0, art: khi-think, say: "Xui quá trời xui…"}
+
+titles:
+  - {title: Bị ép mua bảo hiểm, desc: Mua gói 15 triệu chỉ để hồ sơ vay được duyệt nhanh., if: {flag: nhan-tho-ep}}
+  - {title: Bảo hiểm tận răng, desc: "Cái gì cũng bảo hiểm, kể cả màn hình điện thoại. Phí còn đau hơn rủi ro.", if: {stat: phi_bh, min: 6000001}}
+  - {title: Nhà quản trị rủi ro, desc: "Đủ khiên cho rủi ro lớn, tự lo rủi ro nhỏ. Chuẩn bài!", if: {goals: 3}}
+  - {title: Liều ăn nhiều, desc: Không mua bảo hiểm gì mà vẫn qua năm. Lần này thôi nhé!, if: {flag: khong-mua, goals: 2}}
+  - {title: Tay trắng vì xui, desc: Một lần xui mà thiếu khiên là phải đi vay., if: {stat: vay, min: 1}}
+  - {title: Người từng trải, desc: Một năm nhiều biến cố. Bạn đã hiểu bảo hiểm để làm gì.}
+
+score:
+  base: 300
+  goal: 300
+  terms:
+    - {stat: tien, per: 0.00003}
+    - {stat: vay, per: -0.0001, cap: 3000}
+    - {stat: phi_bh, per: -0.00005}
+
+levels:
+  - {id: de, name: Dễ, desc: "Thêm 5 triệu tiết kiệm, hỏi DSóC 3 lần.", help: 3, start: {tien: 5000000}, mult: 0.7}
+  - {id: thuong, name: Thường, desc: Như đời thật., help: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "Mọi chi phí và phí bảo hiểm đắt hơn 30%, không trợ giúp.", help: 0, harder: {tien: 1.3}, mult: 1.5, unlock: {level: thuong, goals: 3}}
+
+learn:
+  - Bảo hiểm dành cho rủi ro hiếm nhưng thiệt hại lớn (tai nạn, bệnh nặng, mất xe). Rủi ro nhỏ như vỡ màn hình thì tự lo bằng tiền tiết kiệm.
+  - Bảo hiểm bắt buộc xe máy chỉ khoảng 66 nghìn/năm nhưng đền cho người khác khi bạn gây tai nạn. Không có thì còn bị phạt.
+  - BHYT là tấm khiên rẻ nhất. Người làm tự do nên tự mua BHYT hộ gia đình.
+  - Người làm tự do không có bảo hiểm thất nghiệp, nên cần quỹ dự phòng dày hơn.
+  - Tổng phí bảo hiểm nên vừa với thu nhập. Mua vì bị ép rồi huỷ giữa chừng là mất gần hết tiền đã đóng.
+
+reveal: >-
+  Ngoài đời, BHYT hộ gia đình có mức đóng theo % lương cơ sở, người thứ nhất khoảng 1,26 triệu đồng/năm, người thứ hai trở đi được giảm.
+  Bảo hiểm trách nhiệm dân sự bắt buộc xe máy khoảng 66 nghìn đồng/năm. Với bảo hiểm nhân thọ, Luật Kinh doanh bảo hiểm cho bạn
+  21 ngày cân nhắc để huỷ hợp đồng và nhận lại phí đã đóng. Pháp luật cũng không cho ngân hàng ép khách mua bảo hiểm không bắt buộc
+  kèm khoản vay. (Số liệu tham khảo, làm tròn.)
+
+wheel:
+  - {id: binh-yen, label: Bình yên, icon: "🌤️", weight: 8, tone: calm, title: Một tháng bình yên, text: "Không có chuyện gì xảy ra. Tiền để dành cứ thế tăng lên.", note: "Phần lớn các tháng đều bình yên. Bảo hiểm là để dành cho những tháng không bình yên.", who: dsoc}
+  - {id: thuong, label: Thưởng, icon: "🎁", weight: 1.5, tone: good, gain: 2000000, title: Tiền thưởng bất ngờ, text: "Được thưởng nóng, hoặc chốt được một đơn sỉ lớn: thêm 2 triệu.", note: "Tiền bất ngờ nên cho vào quỹ dự phòng.", who: dsoc}
+  - id: sot
+    label: Sốt xuất huyết
+    icon: "🦟"
+    weight: 2
+    tone: bad
+    cost: 6000000
+    title: Sốt xuất huyết nhập viện
+    text: Nhập viện 5 ngày giữa mùa mưa. Tổng viện phí 6 triệu.
+    covers: [{by: bhyt, pct: 0.8, label: BHYT trả 80%}, {by: suc-khoe, pct: 1, label: Bảo hiểm sức khoẻ trả phần còn lại}]
+    note: "BHYT là tấm khiên rẻ nhất: khoảng 1,26 triệu/năm mà đỡ được 4,8 triệu chỉ trong một lần ốm."
+    who: dsoc
+  - id: tai-nan
+    label: Tai nạn
+    icon: "🚑"
+    weight: 0.8
+    tone: bad
+    cost: 15000000
+    title: Tai nạn giao thông
+    text: Bị xe khác tông khi đi làm về, gãy tay, phải mổ. Viện phí 15 triệu.
+    covers: [{by: bhyt, pct: 0.8, label: BHYT trả 80%}, {by: tai-nan, pct: 1, label: Bảo hiểm tai nạn chi trả phần còn lại}, {by: suc-khoe, pct: 1, label: Bảo hiểm sức khoẻ trả phần còn lại}]
+    note: Bảo hiểm tai nạn cá nhân chỉ vài trăm nghìn một năm nhưng chi trả rất lớn khi có chuyện.
+    who: dsoc
+  - id: va-cham
+    label: Gây va chạm
+    icon: "💥"
+    weight: 0.8
+    tone: bad
+    cost: 8000000
+    title: Bạn gây va chạm
+    text: Phanh không kịp, bạn tông vào xe phía trước, người kia bị thương nhẹ. Phải bồi thường 8 triệu.
+    covers: [{by: tnds, pct: 1, label: Bảo hiểm bắt buộc đền cho người bị nạn}]
+    note: Bảo hiểm bắt buộc xe máy giá chỉ khoảng 66 nghìn mà gánh hộ cả khoản bồi thường.
+    who: dsoc
+  - id: mat-xe
+    label: Mất xe
+    icon: "🛵"
+    weight: 0.3
+    tone: bad
+    cost: 25000000
+    title: Mất trộm xe máy
+    text: Dựng xe trước tiệm tạp hoá 5 phút, quay ra đã mất. Chiếc xe trị giá 25 triệu.
+    covers: [{by: vat-chat-xe, pct: 0.9, label: Bảo hiểm vật chất xe đền 90%}]
+    note: Xe là phương tiện kiếm sống thì bảo hiểm vật chất xe rất đáng tiền.
+    who: dsoc
+  - id: ngap
+    label: Ngập nước
+    icon: "🌊"
+    weight: 1
+    tone: bad
+    cost: 4000000
+    title: Mưa lớn, ngập phòng trọ
+    text: Nước tràn vào phòng, xe máy chết máy, tủ lạnh hỏng. Thiệt hại 4 triệu.
+    covers: [{by: vat-chat-xe, pct: 0.5, label: Bảo hiểm vật chất xe đền phần xe}, {by: nha, pct: 0.5, label: Bảo hiểm tài sản đền phần đồ đạc}]
+    note: Ở khu hay ngập thì kê đồ lên cao và dắt xe lên chỗ cao từ sớm là "bảo hiểm" miễn phí.
+    who: khi
+  - id: mat-viec
+    label: Mất việc
+    icon: "📉"
+    weight: 0.8
+    tone: bad
+    cost: 9000000
+    title: Mất một tháng thu nhập
+    text: Công ty cắt giảm nhân sự, hoặc tài khoản bán hàng online bị khoá. Mất khoảng 9 triệu thu nhập.
+    covers: [{by: bhtn, pct: 0.6, label: Bảo hiểm thất nghiệp trả 60% lương}]
+    note: Người làm tự do không có bảo hiểm thất nghiệp, nên quỹ dự phòng càng phải dày.
+    who: dsoc
+  - id: bo-me
+    label: Bố mẹ ốm
+    icon: "🏥"
+    weight: 1.2
+    tone: bad
+    cost: 5000000
+    title: Bố ở quê phải mổ
+    text: Bố mổ ruột thừa, anh chị em góp tiền. Phần của bạn là 5 triệu.
+    note: Không bảo hiểm nào của bạn chi trả cho bố mẹ. Đây là việc của quỹ dự phòng, và của thẻ BHYT của chính bố mẹ.
+    who: dsoc
+  - id: dien-thoai
+    label: Vỡ điện thoại
+    icon: "📱"
+    weight: 1
+    tone: bad
+    cost: 3000000
+    title: Vỡ màn hình điện thoại
+    text: Điện thoại tuột tay rơi xuống nền gạch, thay màn hình hết 3 triệu.
+    covers: [{by: man-hinh, pct: 0.7, label: Bảo hiểm màn hình trả 70%}]
+    note: Rủi ro nhỏ, tự lo được bằng tiền tiết kiệm. Mua bảo hiểm 1,5 triệu/năm cho nó thường không đáng.
+    who: khi
+  - id: csgt
+    label: Kiểm tra giấy tờ
+    icon: "🚓"
+    weight: 1
+    tone: bad
+    cost: 300000
+    title: Kiểm tra giấy tờ xe
+    text: Tổ tuần tra kiểm tra giấy tờ. Không có giấy chứng nhận bảo hiểm bắt buộc sẽ bị phạt.
+    covers: [{by: tnds, pct: 1, label: Có giấy bảo hiểm bắt buộc nên không bị phạt}]
+    note: Bảo hiểm bắt buộc rẻ hơn nhiều so với tiền phạt.
+    who: khi
+  - id: benh-nang
+    label: Bệnh nặng
+    icon: "⚠️"
+    weight: 0.1
+    tone: bad
+    cost: 120000000
+    title: Phát hiện bệnh nặng
+    text: Phát hiện bệnh cần điều trị dài ngày. Tổng chi phí 120 triệu.
+    covers: [{by: bhyt, pct: 0.8, label: BHYT trả 80%}, {by: suc-khoe, pct: 0.5, label: Bảo hiểm sức khoẻ trả một nửa phần còn lại}, {by: nhan-tho, pct: 1, label: Bảo hiểm nhân thọ chi trả bệnh hiểm nghèo}, {by: nhan-tho-ep, pct: 1, label: Bảo hiểm nhân thọ chi trả bệnh hiểm nghèo}]
+    note: Rủi ro hiếm nhưng tàn khốc. Đây là loại rủi ro đáng mua bảo hiểm nhất.
+    who: dsoc
+
+steps:
+  - id: mua-bao-hiem
+    at: 1
+    scene: benh
+    title: Đầu năm, chọn gói bảo hiểm
+    text: Đánh dấu những loại bảo hiểm bạn muốn mua cho cả năm. Phí trừ ngay vào tiền tiết kiệm.
+    note: Mua xong rồi, giờ thì quay vòng xem năm nay ra sao!
+    who: dsoc
+    shop:
+      - {id: tnds, name: Bảo hiểm bắt buộc xe máy, price: 66000, tag: Bắt buộc, desc: "Đền cho người khác khi bạn gây tai nạn. Không có giấy này có thể bị phạt.", hint: "Nên mua: rẻ, bắt buộc, che rủi ro lớn."}
+      - {id: bhyt, name: Bảo hiểm y tế (hộ gia đình), price: 1264000, desc: "Trả 80% chi phí khám chữa bệnh đúng tuyến.", hint: "Nên mua: rẻ nhất mà đỡ được nhiều nhất."}
+      - {id: tai-nan, name: Bảo hiểm tai nạn cá nhân, price: 300000, desc: "Chi trả viện phí khi bị tai nạn.", hint: "Nên mua: phí thấp, rủi ro lớn."}
+      - {id: vat-chat-xe, name: Bảo hiểm vật chất xe máy, price: 1200000, desc: "Đền khi xe bị mất trộm, hư hỏng do tai nạn hay ngập nước.", hint: "Đáng cân nhắc: xe là tài sản lớn và là phương tiện kiếm sống."}
+      - {id: suc-khoe, name: Bảo hiểm sức khoẻ cá nhân, price: 4000000, desc: "Trả phần viện phí còn lại sau BHYT, một phần bệnh nặng.", hint: "Tốt nhưng đắt so với thu nhập này. Cân nhắc kỹ."}
+      - {id: nha, name: Bảo hiểm tài sản trong nhà, price: 600000, desc: "Đền đồ đạc hư hỏng do cháy, ngập.", hint: "Chỉ cần nếu nhà hay bị ngập, cháy."}
+      - {id: man-hinh, name: Bảo hiểm màn hình điện thoại, price: 1500000, desc: "Trả 70% chi phí thay màn hình khi rơi vỡ.", hint: "Không đáng: rủi ro nhỏ, tự lo được."}
+      - {id: nhan-tho, name: "Bảo hiểm nhân thọ, gói 15 triệu/năm", price: 15000000, desc: "Chi trả bệnh hiểm nghèo, tử vong; một phần là tiết kiệm dài hạn, huỷ sớm mất gần hết tiền.", hint: "Hữu ích khi có người phụ thuộc và đóng được lâu dài. 15 triệu/năm là quá sức với thu nhập này."}
+  - id: ep-mua
+    at: 6
+    not: nhan-tho
+    title: Vay mua xe, bị gợi ý mua kèm bảo hiểm
+    text: Bạn định vay ngân hàng mua xe mới. Nhân viên tín dụng gợi ý một điều kiện.
+    phone: {kind: chat, from: Nhân viên tín dụng, msg: "Anh/chị mua kèm gói bảo hiểm 15 triệu/năm thì hồ sơ vay duyệt nhanh hơn nhiều ạ."}
+    choices:
+      - label: Mua cho hồ sơ nhanh
+        fx: {tien: -15000000, phi_bh: 15000000}
+        set: nhan-tho-ep
+        note: Gói này chỉ có ích nếu bạn thật sự cần và đóng được lâu dài. Mua vì bị ép thì dễ phải huỷ giữa chừng, mất gần hết tiền đã đóng.
+        who: khi
+      - label: Từ chối, hỏi ngân hàng khác
+        fx: {}
+        note: Pháp luật không cho ngân hàng ép khách mua bảo hiểm không bắt buộc kèm khoản vay. Bạn có quyền từ chối.
+        who: dsoc

@@ -15,6 +15,7 @@
 #   {demo: "việc cần làm"}        thực hành trên DSC Demo
 #   {forum: "việc cần làm"}       hỏi, chia sẻ trên DSC Forum
 #   {internship: "tên"}           Thực tập số (trang /thuc-tap-so/)
+#   {game: <slug>}                trò chơi học tập (tro-choi.yaml)
 #   {text: ..., url: ...}         mục khác; thêm soon: true nếu chưa có nội dung
 # learners: số người đang học (tuỳ chọn, chỉ điền số thật) · community: link nhóm Zalo/Facebook của lộ trình (tuỳ chọn)
 # finish: nút cuối lộ trình. url "/..." = trang trong site; open_account | demo | forum = link đặc biệt.
@@ -52,6 +53,7 @@
         items:
           - {lesson: kinh-te-vi-mo/ty-gia-va-ngoai-hoi}
           - {lesson: kinh-te-vi-mo/loi-suat-trai-phieu-duong-cong}
+          - {game: mot-nam-lam-thong-doc}
     - title: Nhà nước và thế giới
       desc: Ngân sách, đầu tư công, dòng vốn ngoại và tác động từ kinh tế toàn cầu.
       left:
@@ -97,6 +99,7 @@
         label: Thói quen
         items:
           - {text: "Phân biệt nhu cầu và mong muốn", soon: true}
+          - {game: song-sot-den-ngay-luong}
     - title: Tiết kiệm và lãi kép
       desc: Vì sao bắt đầu sớm quan trọng hơn bắt đầu nhiều.
       left:

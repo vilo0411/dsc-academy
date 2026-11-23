@@ -3,11 +3,29 @@
 {% block main %}
 <section class="page-hero">
   <div class="wrap">
-    <h1>Huy hiệu</h1>
-    <p class="lead">Hoàn thành bài viết, khoá học, giữ chuỗi ngày học và khám phá để sưu tầm huy hiệu. Mỗi huy hiệu đều chia sẻ được.</p>
+    <h1>Huy hiệu học tập DSC</h1>
+    <p class="lead">Hoàn thành bài viết, khoá học, giữ chuỗi ngày học và khám phá để sưu tầm huy hiệu. Mỗi huy hiệu nhận một lần và chia sẻ được. Điểm ván chơi dùng so kỷ lục; Điểm DSC từ huy hiệu dùng đổi quà.</p>
   </div>
 </section>
 <div class="wrap section section-last">
-  <div class="badge-shelf" data-badge-shelf></div>
+  <section class="mascot-collection" aria-labelledby="mascot-collection-title">
+    <div class="mascot-collection-head">
+      <div><p class="eyebrow">Cùng học · Cùng tiến bộ</p><h2 id="mascot-collection-title">Tích từng hạt cùng DSóC</h2><p>Ba câu chuyện nhỏ, ba bài học để nhớ. Đọc và trả lời đúng 3 câu để mở mỗi huy hiệu.</p></div>
+      <img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33">
+    </div>
+    <div class="mascot-badge-grid">
+      {% for b in all_badges if b.lesson is defined %}
+      <article class="mascot-badge-card">
+        <img src="{{ b.img }}" alt="Huy hiệu {{ b.name }} với nhân vật DSóC hoặc Khỉ Lướt" width="200" height="200">
+        <p class="eyebrow">Bài học {{ loop.index }} · +{{ b.points }} Điểm DSC</p>
+        <h3 class="h4">{{ b.name }}</h3><p class="small">{{ b.desc }}</p>
+        <a class="btn btn-dark" href="{{ b.url }}#bai-hoc" data-mascot-badge-cta="{{ b.id }}">Học để mở huy hiệu <span aria-hidden="true">→</span></a>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="xsmall muted">Huy hiệu ghi nhận việc học, không chứng nhận kỹ năng giao dịch hay bảo đảm kết quả đầu tư.</p>
+  </section>
+  <p class="small">Khách giữ tạm huy hiệu trên trình duyệt này; đăng nhập để nhận điểm. <a href="{{ base }}/doi-qua/">Xem cách kiếm điểm và đổi quà →</a></p>
+  <div class="badge-shelf" data-badge-shelf data-exclude-group="DSóC &amp; Khỉ Lướt"></div>
 </div>
 {% endblock %}

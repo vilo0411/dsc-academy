@@ -1,0 +1,835 @@
+# Kịch bản game "Sống sót đến ngày lương" (khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml).
+# Số tiền tính bằng VNĐ, theo mặt bằng TP.HCM 2026 (ước tính, làm tròn).
+# roles: vai người chơi chọn ở đầu game; bước có roles: [...] chỉ hiện với các vai đó.
+# need / not: bước chỉ hiện khi người chơi đã (chưa) chọn một lựa chọn có set: <cờ>.
+# Lựa chọn tốn nhiều hơn số tiền đang có vẫn chọn được: phần thiếu cộng vào "Đang nợ" (vay nóng bạn bè).
+
+intro: >-
+  Lương về là đóng trọ, đóng điện nước, rồi cứ thế vơi dần. Chọn một nhân vật và sống 30 ngày đến kỳ lương sau.
+  Mỗi ngày có một chuyện cần quyết, và gần như chẳng có lựa chọn nào hoàn hảo.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Chọn một nhân vật. Mỗi người có thu nhập và hoàn cảnh khác nhau."
+  - "Mỗi ngày có một tình huống: đọc kỹ rồi chọn một phương án. Bảng phía trên cho biết tiền, nợ và tinh thần thay đổi ra sao."
+  - "Một số lựa chọn có hậu quả về sau hoặc kết quả may rủi (🎲). Chọn tốn hơn số tiền đang có thì phần thiếu thành nợ."
+  - "Vài tình huống có đồng hồ (sale, trả góp): hết giờ là bỏ lỡ."
+  - "Hết 30 ngày, game chấm theo 3 mục tiêu: còn tiền, không nợ, giữ tinh thần."
+tip: "Đọc phần nhận xét của DSóC sau mỗi lựa chọn. Đó chính là bài học."
+
+unit: Ngày
+total: 30
+countdown: đến ngày lương
+
+# Cấp độ: help = số lượt hỏi DSóC, start = cộng thêm vào chỉ số đầu, timer = hệ số thời gian,
+# harder = thay đổi bất lợi của chỉ số nhân hệ số, mult = hệ số điểm, unlock = điều kiện mở khoá
+levels:
+  - {id: de, name: Dễ, desc: "Thêm 1 triệu đầu tháng, hỏi DSóC 3 lần.", help: 3, start: {tien: 1000000}, mult: 0.7}
+  - {id: thuong, name: Thường, desc: Như đời thật., help: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "Giá đắt hơn 20%, ít thời gian, không trợ giúp, thêm sự cố.", help: 0, timer: 0.7, harder: {tien: 1.2, tinh_than: 1.2}, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+# Điểm = base + số mục tiêu × goal + Σ (chỉ số − from) × per, rồi nhân hệ số cấp độ (thua sớm = 0)
+score:
+  base: 600
+  goal: 300
+  terms:
+    - {stat: tien, per: 0.0002}
+    - {stat: vay, per: -0.00025, cap: 3000}   # mỗi đồng vay trừ nhiều hơn tiền mặt được cộng, tối đa −3000
+    - {stat: tinh_than, per: 6}
+
+# mascot góc bảng chỉ số đổi theo tinh thần (min: từ mức này trở lên)
+mood:
+  stat: tinh_than
+  levels:
+    - {min: 60, art: dsoc-happy, say: "Đang ổn áp!"}
+    - {min: 40, art: dsoc, say: "Hơi căng nhưng vẫn ổn."}
+    - {min: 20, art: khi-think, say: "Bắt đầu mệt rồi đấy…"}
+    - {min: 0, art: khi-sad, say: "Sắp kiệt sức!"}
+
+# Danh hiệu cuối game: lấy danh hiệu đầu tiên thoả điều kiện (if: flag, goals = đạt từ N mục tiêu, stat + min/max, failed)
+titles:
+  - {title: Chiến binh kiệt sức, desc: "Tiết kiệm tới mức quên cả bản thân.", if: {failed: true}}
+  - {title: Nạn nhân sàn ảo, desc: "Lãi 5%/tuần, mất 100% trong một nốt nhạc.", if: {flag: forex}}
+  - {title: Con nợ app vay, desc: "Vay 3 triệu cho thoải mái, trả bằng cả tháng mất ngủ.", if: {flag: app-vay, stat: vay, min: 1}}
+  - {title: Tín đồ trả góp, desc: "0% lãi, 100% nợ, 12 tháng còng lưng.", if: {flag: tra-gop}}
+  - {title: Bậc thầy chi tiêu, desc: "Đủ 3 mục tiêu mà vẫn dư từ 1 triệu. Quá đỉnh!", if: {goals: 3, stat: tien, min: 1000000}}
+  - {title: Thánh săn sale, desc: "Voucher nào cũng tiếc, chỉ ví là không tiếc.", if: {flag: san-sale}}
+  - {title: Chúa tể mì gói, desc: "Ví thì dày, bụng thì mỏng.", if: {flag: an-kem}}
+  - {title: Người tử tế, desc: "Nhặt được ví và mang trả lại. Tiền không mua được điều này.", if: {flag: tra-vi}}
+  - {title: Người về đích, desc: "Không nợ, còn tiền, vẫn vui. Tháng sau để dành 10% nhé!", if: {goals: 3}}
+  - {title: Sống nhờ vay mượn, desc: "Qua được tháng nhờ bạn bè cho vay. Nhớ trả nhé!", if: {stat: vay, min: 1}}
+  - {title: Người sống sót, desc: "Chật vật nhưng vẫn tới được ngày lương."}
+
+roles:
+  - id: sv
+    name: Linh
+    who: Sinh viên năm 3, ở trọ ghép tại Thủ Đức
+    desc: Bố mẹ gửi 3,5 triệu, làm thêm quán cà phê được 2,5 triệu. Tổng 6 triệu cho cả tháng.
+    art: khi-think
+    start: {tien: 6000000, vay: 0, tinh_than: 70}
+  - id: vp
+    name: Tuấn
+    who: Nhân viên kinh doanh mới ra trường, thuê phòng ở Bình Thạnh
+    desc: Lương 9 triệu, trừ 10,5% bảo hiểm bắt buộc còn thực nhận 8.055.000đ.
+    art: dsoc-notebook
+    start: {tien: 8055000, vay: 0, tinh_than: 70}
+  - id: cn
+    name: Hạnh
+    who: Công nhân may khu công nghiệp, con gái 5 tuổi ở quê với bà
+    desc: Lương cả tăng ca 6,5 triệu. Mỗi tháng phải gửi tiền về Thanh Hoá nuôi con.
+    art: khi-determined
+    start: {tien: 6500000, vay: 0, tinh_than: 70}
+
+stats:
+  - {id: tien, label: Tiền trong túi, fmt: vnd, min: 0, overflow: vay}
+  - {id: vay, label: Đang nợ, fmt: vnd, bad: up}
+  - {id: tinh_than, label: Tinh thần, fmt: bar, max: 100, fail_at: 0}
+
+fail:
+  title: Kiệt sức giữa tháng
+  text: Tinh thần cạn sạch trước cả khi tiền cạn. Tiết kiệm bằng mọi giá cũng có cái giá của nó, nhất là khi không có ai để chia sẻ.
+  art: khi-sad
+
+goals:
+  - {stat: tien, min: 1, label: Còn tiền tới ngày lương}
+  - {stat: vay, max: 0, label: Không nợ ai}
+  - {stat: tinh_than, min: 40, label: Vẫn giữ được tinh thần}
+
+endings:
+  - goals: 3
+    title: Về đích an toàn!
+    text: Bạn qua được tháng mà không nợ ai, vẫn vui vẻ. Bước tiếp theo là để dành từ 10% thu nhập mỗi tháng làm quỹ dự phòng, để tháng sau bớt căng hơn.
+    art: dsoc-happy
+  - goals: 2
+    title: Sống sót, nhưng sát nút
+    text: Bạn qua được tháng nhưng phải trả giá ở một mặt nào đó. Đa số người trẻ đi làm cũng vậy. Một khoản dự phòng nhỏ sẽ giúp tháng sau dễ thở hơn.
+    art: khi-determined
+  - goals: 0
+    title: Tháng này hơi "toang"
+    text: Đừng lo, đây là game. Xem lại các quyết định bên dưới, quyết định nào khiến bạn phải vay hoặc kiệt sức, rồi thử lại với một kế hoạch chi tiêu ngay từ ngày đầu.
+    art: khi-lost
+
+learn:
+  - Ngày lương làm ngay các khoản cố định (trọ, điện nước, gửi nhà) rồi mới tính tới tiêu xài.
+  - Quỹ dự phòng 3–6 tháng chi tiêu biến xe hỏng, ốm đau thành chuyện nhỏ thay vì thành nợ.
+  - App vay "duyệt 5 phút, chỉ cần CCCD" thường thu lãi và phí cao gấp nhiều lần mức trần 20%/năm của Bộ luật Dân sự.
+  - Trả góp 0% vẫn là nợ, và trễ một kỳ là có thể dính nợ xấu trên CIC.
+  - Thẻ BHYT tiết kiệm cho bạn rất nhiều khi ốm. Đừng tự mua thuốc khi sốt cao kéo dài.
+
+steps:
+  # ---------- Ngày 1: khoản cố định ----------
+  - id: dau-thang-sv
+    scene: phong-tro
+    at: 1
+    roles: [sv]
+    title: Đầu tháng, đóng tiền trọ
+    text: Linh vừa nhận 3,5 triệu bố mẹ gửi và 2,5 triệu lương làm thêm. Việc đầu tiên là đóng 1,6 triệu tiền trọ ghép và 300 nghìn điện nước, wifi.
+    auto: {tien: -1900000}
+  - id: dau-thang-vp
+    scene: tien
+    at: 1
+    roles: [vp]
+    title: Lương về!
+    text: 8.055.000đ vào tài khoản. Tuấn chuyển ngay 3 triệu tiền phòng và 300 nghìn điện nước cho chủ nhà.
+    auto: {tien: -3300000}
+  - id: dau-thang-cn
+    scene: nha-may
+    at: 1
+    roles: [cn]
+    title: Lương về!
+    text: Hạnh nhận 6,5 triệu, đóng 1,4 triệu tiền phòng trọ gần khu công nghiệp và 300 nghìn điện nước.
+    auto: {tien: -1700000}
+
+  # ---------- Ngày 2: tiền ăn ----------
+  - id: an-uong
+    scene: an-uong
+    at: 2
+    roles: [sv, vp]
+    title: Tháng này ăn uống thế nào?
+    text: Ở TP.HCM, một suất cơm văn phòng đã 35–45 nghìn. Bạn chọn kế hoạch ăn cho cả tháng.
+    choices:
+      - label: Tự nấu, mang cơm theo
+        sub: Khoảng 1,6 triệu cả tháng, hơi mệt
+        fx: {tien: -1600000, tinh_than: -5}
+        note: Tự nấu thường rẻ hơn ăn ngoài 40–50%. Đây là khoản tiết kiệm lớn nhất mà người trẻ chủ động được.
+        who: dsoc
+      - label: Ăn cơm quán cho tiện
+        sub: Khoảng 3 triệu cả tháng
+        fx: {tien: -3000000, tinh_than: 5}
+        note: Tiện thật, nhưng tiền ăn đã chiếm hơn nửa số tiền còn lại. Cả tháng sẽ khó có dư.
+        who: khi
+        outcomes:
+          - {p: 0.2, label: Đau bụng, fx: {tien: -150000, tinh_than: -5}, note: "Ăn phải một quán không đảm bảo, đau bụng hai hôm, mua thuốc."}
+      - label: Mì gói là chính
+        sub: Khoảng 800 nghìn, ăn tới ngán
+        fx: {tien: -800000, tinh_than: -20}
+        set: an-kem
+        note: Rẻ nhất, nhưng ăn uống thiếu chất kéo dài làm sức khoẻ và tinh thần đi xuống. Đây không phải cách tiết kiệm bền vững.
+        who: dsoc
+  - id: an-uong-cn
+    scene: an-uong
+    at: 2
+    roles: [cn]
+    title: Tháng này ăn uống thế nào?
+    text: Buổi trưa Hạnh có cơm ca ở xưởng. Còn bữa sáng và bữa tối phải tự lo.
+    choices:
+      - label: Tự nấu bữa tối
+        sub: Khoảng 900 nghìn cả tháng
+        fx: {tien: -900000, tinh_than: -3}
+        note: Tận dụng được cơm ca giúp tiền ăn giảm hẳn. Đây là "phúc lợi" nhiều người quên tính.
+        who: dsoc
+      - label: Ăn quán gần trọ
+        sub: Khoảng 1,8 triệu
+        fx: {tien: -1800000, tinh_than: 5}
+        note: Tan ca 8 giờ tối thì ai cũng ngại nấu. Nhưng 900 nghìn chênh lệch là gần nửa tháng tiền học của con.
+        who: khi
+      - label: Mì gói, bánh mì cho qua
+        sub: Khoảng 500 nghìn
+        fx: {tien: -500000, tinh_than: -15}
+        set: an-kem
+        note: Làm ca nặng mà ăn thiếu chất thì dễ ốm. Ốm một lần có thể tốn hơn cả tháng tiền ăn.
+        who: dsoc
+
+  # ---------- Ngày 3 ----------
+  - id: gui-ve-que
+    at: 3
+    roles: [cn]
+    title: Mẹ gọi điện từ quê
+    text: Hạnh đang ăn cơm ca thì mẹ gọi. Gửi về bao nhiêu đây?
+    phone: {kind: call, from: Mẹ, msg: "Bé Na tháng này phải đóng tiền bán trú, sữa cũng hết rồi con ơi."}
+    choices:
+      - label: Gửi 3 triệu cho mẹ yên tâm
+        fx: {tien: -3000000, tinh_than: 10}
+        note: Gửi nhà là khoản cố định của rất nhiều công nhân. Nên coi nó như tiền trọ và tính ngay từ ngày lương.
+        who: dsoc
+      - label: Gửi 2 triệu, dặn mẹ chi tiết kiệm
+        fx: {tien: -2000000}
+        note: Cân đối giữa gia đình và bản thân. Nhớ là bạn cũng cần một khoản phòng thân.
+        who: dsoc
+      - label: Gửi 1 triệu, hẹn tháng sau gửi thêm
+        fx: {tien: -1000000, tinh_than: -15}
+        note: Giữ lại tiền thì đỡ lo trước mắt, nhưng áy náy với con cũng là một kiểu "chi phí".
+        who: khi
+  - id: app-vay
+    at: 3
+    title: '"Vay 3 triệu, duyệt trong 5 phút"'
+    text: "Khỉ Lướt huých: \"Có thêm 3 triệu tiêu cho thoải mái, cuối tháng trả là xong!\""
+    phone: {kind: sms, from: VAYNHANH24H, msg: "Vay 3 trieu chi can CCCD, khong tham dinh, giai ngan 5 phut. Bam link de nhan tien ngay!"}
+    choices:
+      - label: Vay 3 triệu cho thoải mái
+        fx: {tien: 3000000, vay: 3000000, tinh_than: 5}
+        set: app-vay
+        note: Ứng dụng đòi quyền đọc danh bạ, ảnh, vị trí. Chẳng ai giải thích cho bạn lãi suất thật là bao nhiêu.
+        who: khi
+      - label: Xoá tin nhắn, chặn số
+        fx: {}
+        note: Đúng rồi. Không thẩm định, gửi link qua SMS, đòi quyền đọc danh bạ là các dấu hiệu điển hình của tín dụng đen trá hình.
+        who: dsoc
+
+  # ---------- Ngày 4–8 ----------
+  - id: giao-trinh
+    scene: hoc
+    at: 4
+    roles: [sv]
+    title: Môn mới cần giáo trình
+    text: Thầy yêu cầu mua giáo trình và tập bài giảng, tổng 250 nghìn.
+    choices:
+      - label: Mua mới ở nhà sách trường
+        fx: {tien: -250000}
+        note: Sách là khoản đầu tư cho bản thân. Nhưng còn nhiều cách rẻ hơn.
+        who: dsoc
+      - label: Xin lại sách của khoá trên, photo phần thiếu
+        fx: {tien: -60000, tinh_than: -2}
+        note: Tiết kiệm được 190 nghìn chỉ với một tin nhắn nhờ vả. Mạng lưới bạn bè cũng là một tài sản.
+        who: dsoc
+  - id: di-nhau
+    scene: an-uong
+    at: 5
+    roles: [vp]
+    title: Team rủ đi nhậu cuối tuần
+    text: Cả phòng kinh doanh đi ăn lẩu và karaoke mừng chốt đơn. Chia đều mỗi người khoảng 450 nghìn.
+    choices:
+      - label: Đi tới bến
+        fx: {tien: -450000, tinh_than: 10}
+        note: Gắn kết với đồng nghiệp là có lợi cho công việc. Nhưng tháng nào cũng vài lần thì đó là một khoản chi lớn.
+        who: khi
+        outcomes:
+          - {p: 0.3, label: Say quá, fx: {tien: -300000, tinh_than: -3}, note: "Đã uống rượu bia thì không lái xe. Để xe lại quán, đi taxi về, mất thêm 300 nghìn."}
+      - label: Ăn lẩu xong xin về sớm
+        fx: {tien: -200000, tinh_than: 3}
+        note: Vẫn có mặt mà không "cháy túi". Biết đặt giới hạn là một kỹ năng tài chính.
+        who: dsoc
+      - label: Từ chối, nói bận việc nhà
+        fx: {tinh_than: -8}
+        note: Giữ được tiền, nhưng nếu lần nào cũng vắng mặt thì dễ bị coi là khó gần.
+        who: khi
+  - id: choi-hui
+    scene: hui
+    at: 6
+    roles: [cn]
+    title: Chị tổ trưởng rủ chơi hụi
+    text: "\"Dây hụi 12 người, mỗi tháng góp 1 triệu. Ai cần tiền gấp thì bỏ thăm hốt trước, chơi để dành tiền sắm Tết.\""
+    choices:
+      - label: Tham gia, góp tháng đầu 1 triệu
+        fx: {tien: -1000000}
+        set: hui
+        note: Hụi vừa là tiết kiệm, vừa là vay lẫn nhau. Nó dựa hoàn toàn vào chữ tín của chủ hụi và các thành viên.
+        who: dsoc
+      - label: Thôi, để dành theo cách của mình
+        fx: {}
+        note: Gửi tiết kiệm online kỳ hạn ngắn ở ngân hàng thì có lãi, rút được và được bảo hiểm tiền gửi.
+        who: dsoc
+  - id: sale-1111
+    slot: mua-sam
+    scene: sale
+    at: 7
+    title: Sale 11.11 đến rồi!
+    text: "Giỏ hàng trên sàn thương mại điện tử đã có 680 nghìn: tai nghe, áo khoác, đồ skincare. Khỉ Lướt: \"Voucher hết hạn lúc 0h đó!\""
+    timer: 10
+    timeout: {label: "Hết giờ, voucher hết hạn", fx: {tinh_than: -2}, note: "Hết voucher nhưng tiền vẫn còn nguyên. Đôi khi chần chừ lại là lựa chọn tốt.", who: dsoc}
+    choices:
+      - label: Chốt cả giỏ cho đỡ tiếc
+        fx: {tien: -680000, tinh_than: 10}
+        set: san-sale
+        note: Cảm giác "được hời" làm ta mua cả những thứ chưa cần. Hết sale thì tiền cũng đi luôn.
+        who: khi
+        outcomes:
+          - {p: 0.35, label: Hàng không như hình, fx: {tinh_than: -6}, note: "Áo khoác về không vừa, đổi trả lằng nhằng cả tuần."}
+      - label: Chỉ mua đôi dép đang cần
+        fx: {tien: -120000, tinh_than: 2}
+        note: "Mẹo hay: để món đồ trong giỏ 48 tiếng. Hết sale mà vẫn muốn mua thì mới là nhu cầu thật."
+        who: dsoc
+      - label: Xoá app một tuần
+        fx: {tinh_than: -3}
+        note: Hơi tiếc, nhưng tiền vẫn còn nguyên trong túi.
+        who: dsoc
+  - id: me-nhan
+    at: 8
+    roles: [vp]
+    title: Mẹ nhắn tin
+    text: Tin nhắn đến lúc 10 giờ tối.
+    phone: {kind: chat, from: Mẹ, msg: "Em con sắp đóng học phí, nhà thiếu 2 triệu. Con xoay được không?"}
+    choices:
+      - label: Gửi đủ 2 triệu
+        fx: {tien: -2000000, tinh_than: 5}
+        note: Hỗ trợ gia đình là bình thường với người Việt. Hãy đưa nó vào ngân sách hằng tháng để không bị bất ngờ.
+        who: dsoc
+      - label: Gửi 1 triệu, nói thật là tháng này căng
+        fx: {tien: -1000000, tinh_than: -3}
+        note: Nói thật về tài chính với gia đình khó lắm, nhưng sẽ giúp cả nhà cùng tính được.
+        who: dsoc
+      - label: Hẹn đầu tháng sau
+        fx: {tinh_than: -12}
+        note: Tiền còn đó, nhưng cả tháng cứ áy náy.
+        who: khi
+
+  - id: livestream
+    at: 7
+    slot: mua-sam
+    scene: sale
+    title: Phiên livestream xả kho
+    text: Tối nay phiên live bán hàng "xả kho" nồi chiên không dầu chỉ 590 nghìn. Đồng hồ đếm ngược chốt đơn đang chạy.
+    timer: 10
+    timeout: {label: "Hết giờ, phiên live kết thúc", fx: {tinh_than: -2}, note: "Hết deal mà không mất gì. Hàng 'xả kho chỉ hôm nay' thì hôm sau thường vẫn xả tiếp.", who: dsoc}
+    choices:
+      - label: Chốt đơn ngay
+        fx: {tien: -590000, tinh_than: 8}
+        set: san-sale
+        note: Đồng hồ đếm ngược trên livestream được làm ra để bạn không kịp suy nghĩ.
+        who: khi
+        outcomes:
+          - {p: 0.35, label: Hàng lỗi, fx: {tien: -30000, tinh_than: -6}, note: "Nồi chiên về bị móp, đổi trả mất thêm phí ship và cả tuần nhắn tin với shop."}
+      - label: Lưu lại, mai tính
+        fx: {tinh_than: -2}
+        note: "Quy tắc 24 giờ: mai vẫn thấy cần thì mới mua."
+        who: dsoc
+  - id: nhat-vi
+    at: 10
+    chance: 0.35
+    scene: vi
+    title: Nhặt được ví
+    text: Trên đường về, bạn nhặt được một chiếc ví có 500 nghìn và căn cước của một cô bán vé số.
+    choices:
+      - label: Gọi theo số trong ví để trả lại
+        fx: {tinh_than: 10}
+        set: tra-vi
+        note: Cô bán vé số mừng rơi nước mắt. Có những thứ đáng giá hơn 500 nghìn.
+        who: dsoc
+      - label: Giữ lại 500 nghìn
+        fx: {tien: 500000, tinh_than: -15}
+        note: Chiếm giữ tài sản nhặt được là vi phạm pháp luật. Và cả tháng cứ thấy áy náy.
+        who: khi
+
+  # ---------- Ngày 9–16 ----------
+  - id: vo-man-hinh
+    at: 9
+    slot: su-co
+    scene: dien-thoai
+    title: Rơi điện thoại, vỡ màn hình
+    text: Chen chúc trên xe buýt, điện thoại tuột tay. Màn hình nứt chằng chịt.
+    choices:
+      - label: Thay màn hình chính hãng
+        fx: {tien: -1800000}
+        note: Bền, nhưng đắt. Một chiếc ốp lưng 100 nghìn đã có thể tránh được chuyện này.
+        who: khi
+      - label: Thay màn hình loại thường
+        fx: {tien: -600000, tinh_than: -3}
+        note: Rẻ hơn nhiều, dùng tốt. Màu hơi nhạt một chút cũng không sao.
+        who: dsoc
+        outcomes:
+          - {p: 0.25, label: Liệt cảm ứng, fx: {tien: -300000, tinh_than: -5}, note: "Màn hình loại thường bị liệt cảm ứng sau một tuần, phải thay lại."}
+      - label: Dán cường lực đè lên dùng tạm
+        fx: {tien: -50000, tinh_than: -8}
+        note: Tạm được, nhưng nhìn màn hình nứt cả tháng cũng mệt.
+        who: dsoc
+  - id: xe-may
+    slot: su-co
+    scene: xe-may
+    at: 9
+    title: Xe kêu lạch cạch
+    text: Thợ sửa xe bảo nhông sên dĩa đã mòn, nên thay luôn, hết 450 nghìn.
+    choices:
+      - label: Thay ngay
+        fx: {tien: -450000}
+        note: Bảo dưỡng sớm thường rẻ hơn nhiều so với để hỏng hẳn.
+        who: dsoc
+      - label: Để tháng sau tính
+        fx: {}
+        set: xe-hong
+        note: Thôi chạy tạm được mà!
+        who: khi
+  - id: ban-cung-phong
+    scene: phong-tro
+    at: 11
+    roles: [sv]
+    title: Bạn cùng phòng dọn đi
+    text: Bạn ở ghép bất ngờ về quê. Chủ trọ vẫn đòi đủ tiền phòng, phần của Linh tăng thêm 800 nghìn tháng này.
+    choices:
+      - label: Gánh thêm 800 nghìn
+        fx: {tien: -800000}
+        note: Hợp đồng thuê nên ghi rõ ai chịu phần nào khi một người chuyển đi.
+        who: dsoc
+      - label: Đăng nhóm tìm người ở ghép, năn nỉ chủ trọ cho trả chậm
+        fx: {tinh_than: -8}
+        note: Mất công và hơi ngại, nhưng giữ được tiền. Nhóm Facebook "tìm phòng trọ, ở ghép" hiệu quả hơn bạn nghĩ.
+        who: dsoc
+  - id: dam-cuoi
+    slot: hieu-hi
+    scene: cuoi
+    at: 12
+    title: Thiệp cưới bạn thân
+    text: Đứa bạn chơi thân từ cấp 3 cưới vợ vào Chủ nhật này. Đi bao nhiêu đây?
+    choices:
+      - label: Phong bì 500 nghìn
+        fx: {tien: -500000, tinh_than: 5}
+        note: Mùa cưới có tháng đi tới 3–4 đám. Nên có một khoản "hiếu hỉ" riêng trong ngân sách.
+        who: dsoc
+      - label: Phong bì 300 nghìn
+        fx: {tien: -300000}
+        note: Mừng theo khả năng, không phải theo áp lực. Bạn thân sẽ hiểu.
+        who: dsoc
+      - label: Không đi, nhắn lời chúc qua Zalo
+        fx: {tinh_than: -10}
+        note: Tiết kiệm được tiền nhưng cứ thấy có lỗi. Lần sau gặp nhớ mời bạn ly cà phê nhé.
+        who: khi
+  - id: iphone-tra-gop
+    at: 13
+    roles: [vp]
+    title: iPhone mới, trả góp 0%
+    text: Máy cũ của Tuấn đã chai pin. Quyết nhanh kẻo hết ưu đãi!
+    phone: {kind: sms, from: Cửa hàng điện thoại, msg: "Tra truoc 0d, gop 12 thang, moi thang chi 2,1 trieu. Uu dai ket thuc toi nay!"}
+    timer: 12
+    timeout: {label: "Hết giờ, ưu đãi kết thúc", fx: {}, note: "Lỡ ưu đãi mà vẫn sống tốt. Quyết định mua sắm khi bị hối thúc thường là quyết định tồi.", who: dsoc}
+    choices:
+      - label: Chốt máy luôn
+        fx: {vay: 25200000, tinh_than: 15}
+        set: tra-gop
+        note: 12 kỳ × 2,1 triệu = 25,2 triệu. Đây là khoản nợ 12 tháng, chưa kể phí hồ sơ và bảo hiểm khoản vay hay đi kèm.
+        who: khi
+      - label: Thay pin 600 nghìn, dùng tiếp
+        fx: {tien: -600000, tinh_than: -3}
+        note: Máy cũ chạy tốt thêm 1–2 năm. Bạn vừa giữ được 25 triệu khỏi 12 tháng nợ.
+        who: dsoc
+  - id: con-sot
+    scene: benh
+    at: 14
+    roles: [cn]
+    title: Bé Na sốt
+    text: Mẹ gọi lên, bé sốt hai hôm rồi. Mẹ muốn đưa bé ra phòng khám tư trên huyện.
+    choices:
+      - label: Gửi thêm 1 triệu cho phòng khám tư
+        fx: {tien: -1000000, tinh_than: 3}
+        note: Phòng khám tư nhanh, nhưng đắt.
+        who: khi
+      - label: Nhờ mẹ đưa bé đi trạm y tế, gửi 200 nghìn
+        fx: {tien: -200000, tinh_than: -3}
+        note: Trẻ dưới 6 tuổi được cấp thẻ BHYT miễn phí. Khám đúng tuyến gần như không mất tiền khám.
+        who: dsoc
+  - id: cat-ca
+    scene: viec
+    at: 15
+    roles: [sv]
+    title: Quán vắng khách, bị cắt ca
+    text: Chủ quán cà phê cắt bớt ca của Linh. Tháng này hụt khoảng 500 nghìn tiền lương.
+    choices:
+      - label: Chấp nhận, tập trung học
+        fx: {tien: -500000, tinh_than: 3}
+        note: Thu nhập làm thêm thường bấp bênh. Đừng tính nó như một khoản chắc chắn có.
+        who: dsoc
+      - label: Nhận thêm việc chạy bàn tiệc cưới cuối tuần
+        fx: {tien: 300000, tinh_than: -10}
+        note: Có thêm tiền, nhưng mệt và mất thời gian học.
+        who: khi
+        outcomes:
+          - {p: 0.3, label: Được bo, fx: {tien: 200000, tinh_than: 3}, note: "Cô dâu chú rể vui, bo thêm 200 nghìn!"}
+  - id: du-an-them
+    scene: viec
+    at: 15
+    roles: [vp]
+    title: Sếp giao thêm dự án ngoài giờ
+    text: Làm thêm buổi tối và cuối tuần trong hai tuần, cuối tháng được thưởng 1,5 triệu.
+    choices:
+      - label: Nhận luôn
+        fx: {tien: 1500000, tinh_than: -15}
+        note: Tăng thu nhập là một nửa của bài toán tài chính. Chỉ cần đừng để kiệt sức.
+        who: dsoc
+      - label: Từ chối, giữ sức
+        fx: {tinh_than: 3}
+        note: Sức khoẻ cũng là tài sản. Nhưng lần sau có cơ hội thì nên cân nhắc.
+        who: dsoc
+  - id: tang-ca
+    scene: nha-may
+    at: 16
+    roles: [cn]
+    title: Xưởng cần tăng ca Chủ nhật
+    text: Đơn hàng cuối năm dồn, xưởng mở tăng ca cả bốn Chủ nhật. Làm đủ thì được thêm 1,2 triệu.
+    choices:
+      - label: Đăng ký tăng ca
+        fx: {tien: 1200000, tinh_than: -15}
+        note: Lương tăng ca Chủ nhật ít nhất bằng 200% lương thường theo Bộ luật Lao động.
+        who: dsoc
+        outcomes:
+          - {p: 0.2, label: Kiệt sức, fx: {tien: -150000, tinh_than: -5}, note: "Làm liền 4 Chủ nhật, bị cảm phải nghỉ một ngày và mua thuốc."}
+      - label: Để dành Chủ nhật nghỉ ngơi
+        fx: {tinh_than: 5}
+        note: Cả tuần làm 10 tiếng mỗi ngày, cơ thể cần nghỉ.
+        who: dsoc
+  - id: om-sot
+    slot: suc-khoe
+    scene: benh
+    at: 16
+    title: Sốt cao mùa mưa
+    text: Sốt cao 3 ngày, đau nhức người. Đang mùa sốt xuất huyết.
+    choices:
+      - label: Đi khám bằng thẻ BHYT
+        sub: Xếp hàng nửa ngày
+        fx: {tien: -150000, tinh_than: -5}
+        note: BHYT trả phần lớn chi phí khám và thuốc. Sinh viên và người lao động đều có thẻ BHYT.
+        who: dsoc
+      - label: Ra phòng khám tư cho nhanh
+        fx: {tien: -700000}
+        note: Nhanh, nhưng đắt gấp mấy lần.
+        who: khi
+      - label: Tự mua thuốc hạ sốt uống
+        fx: {tien: -60000}
+        set: om
+        note: Sốt xuất huyết không nên tự điều trị ở nhà. Dấu hiệu nặng có thể đến rất nhanh.
+        who: dsoc
+  - id: nhap-vien
+    scene: benh
+    at: 18
+    need: om
+    chance: 0.6
+    title: Bệnh trở nặng
+    text: Tiểu cầu giảm, phải nhập viện 3 ngày. May có BHYT trả 80%, phần còn lại vẫn khoảng 1,2 triệu.
+    auto: {tien: -1200000, tinh_than: -15}
+    note: Đi khám sớm thì chỉ tốn 150 nghìn. Đây là lý do cần đi khám khi sốt cao kéo dài.
+    who: dsoc
+  - id: an-kem-om
+    scene: an-uong
+    at: 17
+    need: an-kem
+    chance: 0.7
+    title: Người cứ uể oải
+    text: Hai tuần ăn uống thiếu chất, đi làm, đi học hay buồn ngủ, chóng mặt.
+    auto: {tinh_than: -10}
+    note: Tiết kiệm bằng cách cắt vào sức khoẻ thường không đáng.
+    who: dsoc
+  - id: xe-chet-may
+    scene: xe-may
+    at: 19
+    need: xe-hong
+    chance: 0.65
+    title: Xe chết máy giữa đường
+    text: Sên đứt, kẹt luôn bánh. Sửa lớn hết 1,2 triệu, cộng 80 nghìn đi Grab về.
+    choices:
+      - label: Sửa luôn
+        fx: {tien: -1280000}
+        note: Tiết kiệm 450 nghìn lúc trước, giờ phải trả gần gấp ba.
+        who: khi
+      - label: Gửi xe, đi xe buýt nửa tháng còn lại
+        fx: {tien: -150000, tinh_than: -10}
+        note: Xe buýt rẻ và có vé tháng cho sinh viên, công nhân. Chỉ mất thêm thời gian.
+        who: dsoc
+
+        outcomes:
+          - {p: 0.3, label: Gặp may, fx: {tinh_than: 5}, note: "Đi xe buýt lại quen thêm bạn mới, còn đọc xong một cuốn sách."}
+  - id: thoi-noi
+    at: 12
+    slot: hieu-hi
+    scene: qua
+    title: Thôi nôi con chị họ
+    text: Cả họ đi đủ, mẹ dặn "nhớ có quà cho cháu".
+    choices:
+      - label: Phong bì 500 nghìn
+        fx: {tien: -500000, tinh_than: 5}
+        note: Hiếu hỉ trong họ hàng đến đều đặn. Nên có một khoản riêng cho chúng mỗi tháng.
+        who: dsoc
+      - label: Mua bộ đồ chơi 200 nghìn
+        fx: {tien: -200000, tinh_than: 2}
+        note: Quà nhỏ mà chu đáo, vừa túi tiền.
+        who: dsoc
+      - label: Bận việc, nhờ mẹ gửi lời
+        fx: {tinh_than: -8}
+        note: Mẹ hơi buồn, nhưng tháng sau còn nhiều dịp.
+        who: khi
+  - id: dau-rang
+    at: 16
+    slot: suc-khoe
+    scene: rang
+    title: Đau răng khôn
+    text: Răng khôn mọc lệch, sưng cả má, ăn không được.
+    choices:
+      - label: Nhổ ở bệnh viện bằng thẻ BHYT
+        sub: Chờ cả buổi sáng
+        fx: {tien: -200000, tinh_than: -8}
+        note: Nhổ răng khôn ở bệnh viện công có BHYT chi trả một phần, rẻ hơn rất nhiều.
+        who: dsoc
+      - label: Ra nha khoa tư cho nhanh
+        fx: {tien: -1500000}
+        note: Nhanh, sạch, nhưng gấp 7 lần.
+        who: khi
+      - label: Uống thuốc giảm đau cầm cự
+        fx: {tien: -50000, tinh_than: -12}
+        note: Đau răng không tự khỏi. Để lâu dễ viêm, tốn kém hơn.
+        who: dsoc
+        outcomes:
+          - {p: 0.5, label: Sưng to, fx: {tien: -1500000, tinh_than: -5}, note: "Răng sưng to tới mức không há được miệng, phải chạy ra nha khoa tư nhổ gấp."}
+  - id: phat-mu
+    at: 18
+    chance: 0.3
+    scene: mu-bao-hiem
+    title: Bị phạt vì không đội mũ bảo hiểm
+    text: Chạy ra đầu hẻm mua ổ bánh mì, lười đội mũ, gặp ngay tổ tuần tra.
+    auto: {tien: -400000, tinh_than: -5}
+    note: Mức phạt không đội mũ bảo hiểm là 400–600 nghìn theo Nghị định 168/2024. Ra ngõ cũng đội mũ nhé!
+    who: khi
+
+  - id: tang-gia-dien
+    at: 14
+    levels: [kho]
+    scene: dien
+    title: Chủ trọ tăng giá điện nước
+    text: Chủ trọ báo từ tháng này tính điện 4.000đ/số, nước 100 nghìn/người, thu bù luôn phần chênh tháng này.
+    choices:
+      - label: Đóng cho yên chuyện
+        fx: {tien: -350000}
+        note: Hãy ghi rõ giá điện, nước vào hợp đồng thuê để tránh bị tăng tuỳ tiện.
+        who: dsoc
+      - label: Thương lượng, đưa hợp đồng ra
+        fx: {tien: -150000, tinh_than: -5}
+        note: Có hợp đồng ghi giá rõ ràng thì thương lượng dễ hơn nhiều.
+        who: dsoc
+  - id: tru-luong
+    at: 21
+    levels: [kho]
+    scene: viec
+    title: Bị trừ lương vì đi muộn
+    text: Kẹt xe giờ cao điểm ba buổi liền, tháng này bị trừ chuyên cần.
+    auto: {tien: -300000, tinh_than: -5}
+    note: Đi sớm 15 phút là cách tiết kiệm rẻ nhất.
+    who: khi
+
+  # ---------- Ngày 20–23: hậu quả app vay ----------
+  - id: app-den-han
+    at: 20
+    need: app-vay
+    title: App vay đến hạn
+    text: Chưa đầy 3 tuần mà mất thêm 900 nghìn.
+    phone: {kind: sms, from: VAYNHANH24H, msg: "Khoan vay 3.000.000d den han hom nay. Tong phai tra 3.900.000d (gom phi dich vu, phi tu van)."}
+    choices:
+      - label: Trả đủ 3,9 triệu
+        fx: {tien: -3900000, vay: -3000000}
+        note: Phí 900 nghìn cho 17 ngày, quy ra hơn 600%/năm. Mức trần lãi suất cho vay theo Bộ luật Dân sự là 20%/năm.
+        who: dsoc
+      - label: Vay bạn để trả app
+        fx: {vay: 900000, tinh_than: -10}
+        note: Chuyển nợ từ app sang bạn bè thì đỡ bị đòi, nhưng vẫn là nợ, và mất thêm chút sĩ diện.
+        who: khi
+      - label: Lờ đi, tính sau
+        fx: {vay: 1500000, tinh_than: -20}
+        set: doi-no
+        note: Phí phạt trễ hạn tính theo ngày. Và app đang giữ danh bạ của bạn…
+        who: khi
+  - id: khung-bo
+    scene: dien-thoai
+    at: 23
+    need: doi-no
+    title: '"Khủng bố" danh bạ'
+    text: App gọi điện, nhắn tin cho mẹ, cho đồng nghiệp, còn ghép ảnh bạn kèm chữ "lừa đảo" gửi vào nhóm Zalo lớp.
+    choices:
+      - label: Gom tiền trả hết cho xong
+        fx: {tien: -4500000, vay: -4500000, tinh_than: -5}
+        note: Thoát được, nhưng một khoản vay 3 triệu đã tốn 4,5 triệu và rất nhiều muộn phiền.
+        who: khi
+      - label: Trình báo công an về hành vi đòi nợ
+        fx: {tinh_than: 5}
+        note: Đòi nợ bằng cách bôi nhọ, đe doạ là vi phạm pháp luật. Bạn chỉ phải trả nợ gốc và lãi hợp pháp, hãy giữ lại toàn bộ tin nhắn làm bằng chứng.
+        who: dsoc
+
+  # ---------- Ngày 21–29 ----------
+  - id: forex
+    at: 21
+    roles: [vp]
+    title: Bạn rủ "đầu tư" lãi 5%/tuần
+    text: Bạn đại học gửi kèm ảnh chụp màn hình lãi tiền triệu mỗi tuần.
+    phone: {kind: chat, from: Bạn đại học, msg: "Sàn forex này lãi 5%/tuần, rút được ngay. Góp 3 triệu thử đi, có người hướng dẫn 😉"}
+    choices:
+      - label: Góp thử 3 triệu
+        fx: {tien: -3000000, tinh_than: 5}
+        set: forex
+        note: 5%/tuần là hơn 1.000%/năm nếu tính lãi kép. Không kênh đầu tư hợp pháp nào hứa như vậy.
+        who: khi
+      - label: Từ chối, hỏi giấy phép của sàn
+        fx: {}
+        note: Tại Việt Nam, cá nhân không được phép giao dịch forex qua các sàn quốc tế. Lãi cao, cam kết chắc chắn thắng là dấu hiệu lừa đảo.
+        who: dsoc
+  - id: sinh-nhat
+    scene: qua
+    at: 22
+    title: Sinh nhật người thương
+    text: Sinh nhật người yêu (hoặc bạn thân nhất) là thứ Bảy này.
+    choices:
+      - label: Mua quà 400 nghìn
+        fx: {tien: -400000, tinh_than: 8}
+        note: Tặng quà là niềm vui, miễn là đã tính trước trong ngân sách.
+        who: dsoc
+      - label: Tự nấu bữa tối, viết thiệp tay
+        fx: {tien: -120000, tinh_than: 5}
+        note: Món quà chân thành không cần đắt.
+        who: dsoc
+      - label: Quên mất…
+        fx: {tinh_than: -15}
+        note: Ơ…
+        who: khi
+  - id: ielts
+    at: 24
+    roles: [sv]
+    title: Khoá IELTS giảm 30% hôm nay
+    text: Đang ôn bài thì có số lạ gọi tới.
+    phone: {kind: call, from: Trung tâm Anh ngữ, msg: "Chỉ hôm nay giảm 30%! Em đóng 3,5 triệu giữ chỗ, còn lại trả góp nhé."}
+    choices:
+      - label: Đóng luôn kẻo lỡ
+        fx: {tien: -3500000, tinh_than: 5}
+        note: Học là đầu tư tốt, nhưng "chỉ hôm nay" là chiêu tạo áp lực. Ưu đãi thật thì thường vẫn còn vào tháng sau.
+        who: khi
+      - label: Học tạm bằng app và thư viện, tháng sau tính
+        fx: {}
+        note: So sánh 2–3 trung tâm, hỏi học viên cũ, để dành dần rồi đăng ký khi đã đủ tiền.
+        who: dsoc
+  - id: ky-tra-gop
+    scene: ngan-hang
+    at: 25
+    need: tra-gop
+    title: Kỳ trả góp đầu tiên
+    text: Đến hạn đóng 2,1 triệu tiền góp iPhone.
+    choices:
+      - label: Đóng đúng hạn
+        fx: {tien: -2100000, vay: -2100000}
+        note: Còn 11 kỳ nữa. Lương tăng chậm hơn bạn nghĩ đấy.
+        who: dsoc
+      - label: Trễ hạn 10 ngày
+        fx: {vay: 250000, tinh_than: -10}
+        note: Trễ hạn bị phạt phí, và bị ghi nhận lịch sử trên CIC. Sau này vay mua xe, mua nhà sẽ khó hơn.
+        who: dsoc
+  - id: hui-don
+    scene: hui
+    at: 26
+    need: hui
+    chance: 0.5
+    title: Tin đồn chủ hụi đang nợ nần
+    text: "Trong xưởng xì xào: chủ hụi thua lỗ, nợ nhiều nơi. Có người khuyên: \"Bỏ thăm hốt hụi sớm đi, kẻo bể!\""
+    choices:
+      - label: Bỏ thăm hốt sớm, nhận 9,5 triệu
+        fx: {tien: 9500000, vay: 11000000}
+        note: Hốt hụi nghĩa là nhận trước tiền của cả dây. Từ giờ bạn phải góp 11 tháng nữa ("hụi chết"), tức là đang nợ 11 triệu.
+        who: dsoc
+      - label: Góp tiếp như bình thường
+        fx: {tinh_than: -8}
+        note: Nếu chủ hụi bỏ trốn ("bể hụi"), người góp rất khó đòi lại tiền. Chỉ nên chơi với người thật tin tưởng, có giấy tờ ghi rõ.
+        who: dsoc
+  - id: tien-dien
+    scene: dien
+    at: 26
+    title: Tiền điện vượt dự tính
+    text: Trời nóng, chạy quạt, máy lạnh nhiều. Chủ trọ tính giá điện cao, phải đóng thêm 250 nghìn.
+    auto: {tien: -250000}
+    note: Hãy hỏi giá điện, nước trước khi thuê trọ. Có nơi tính 3.500–4.000đ/số, cao hơn giá điện sinh hoạt.
+    who: dsoc
+  - id: thuong-chuyen-can
+    scene: tien
+    at: 27
+    roles: [cn]
+    title: Thưởng chuyên cần
+    text: Cả tháng không nghỉ buổi nào, Hạnh được thưởng chuyên cần 300 nghìn.
+    auto: {tien: 300000, tinh_than: 5}
+  - id: ban-tra-tien
+    at: 24
+    chance: 0.3
+    scene: tien
+    title: Bạn cũ trả tiền
+    text: Đứa bạn mượn 300 nghìn từ năm ngoái bỗng chuyển khoản kèm lời xin lỗi.
+    auto: {tien: 300000, tinh_than: 5}
+    note: Món tiền bất ngờ! Cho vào quỹ dự phòng là đẹp nhất.
+    who: dsoc
+  - id: forex-sap
+    scene: lua-dao
+    at: 27
+    need: forex
+    title: Sàn khoá tài khoản
+    text: Sàn báo "đang bảo trì", không rút được tiền. Nhóm Telegram giải tán, "người hướng dẫn" chặn liên lạc.
+    auto: {tinh_than: -20}
+    note: 3 triệu mất trắng. Game "Thật hay lừa?" sắp ra mắt sẽ giúp bạn nhận diện các chiêu này.
+    who: khi
+  - id: dong-nghiep-muon
+    at: 28
+    roles: [vp]
+    title: Đồng nghiệp hỏi mượn tiền
+    text: Tin nhắn riêng, đúng lúc gần cuối tháng.
+    phone: {kind: chat, from: Đồng nghiệp, msg: "Cho mình mượn 1 triệu, đầu tháng có lương mình trả liền nha"}
+    choices:
+      - label: Cho mượn
+        fx: {tien: -1000000, tinh_than: 3}
+        note: Chỉ cho mượn số tiền mà nếu mất bạn vẫn sống ổn.
+        who: dsoc
+      - label: Khéo léo từ chối
+        fx: {tinh_than: -3}
+        note: '"Tháng này mình cũng đang kẹt" là câu trả lời hoàn toàn bình thường.'
+        who: dsoc
+  - id: gio-ong
+    scene: que
+    at: 29
+    title: Giỗ ông nội ở quê
+    text: Cả nhà họp mặt cuối tuần. Bố nhắn hỏi có về không.
+    choices:
+      - label: Về quê (vé xe và quà)
+        fx: {tien: -700000, tinh_than: 10}
+        note: Gia đình là chỗ dựa tinh thần. Hãy tính trước những dịp này trong năm.
+        who: dsoc
+      - label: Gửi tiền nhang đèn 300 nghìn
+        fx: {tien: -300000, tinh_than: 2}
+        note: Vẫn trọn đạo mà nhẹ ví hơn.
+        who: dsoc
+      - label: Gọi video xin phép vắng
+        fx: {tinh_than: -10}
+        note: Đôi khi đây là lựa chọn duy nhất khi túi đã cạn.
+        who: khi

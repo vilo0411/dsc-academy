@@ -4,13 +4,21 @@
 #   module: slug        đọc xong toàn bộ bài của khoá
 #   quiz_first: N       N bài đúng hết quiz ngay lần đầu
 #   exam_perfect: slug  bài thi cuối khoá đạt 100%
-#   streak: N           học N ngày liên tiếp (ngày có học = mở bài học, giải bài tập hoặc chơi đố vui; chỉ điểm danh thì không tính)
+#   streak: N           học N ngày liên tiếp (ngày có học = mở bài học, giải bài tập, chơi đố vui hoặc chơi xong trò chơi; chỉ điểm danh thì không tính)
 #   trivia_days: N      chơi xong đố vui mỗi ngày N ngày (không cần liên tiếp)
 #   trivia_perfect: N   N lần đúng cả 5/5 câu đố vui
 #   calc: N             giải đúng N bài tập tính toán
 #   terms: N            tra N thuật ngữ khác nhau
 #   explore: N          dùng N phần tương tác trong bài
 #   night_owl: true     hoàn thành bài viết từ 23h đến 4h
+#   game: slug          chơi xong trò chơi (content/tro-choi.yaml)
+#   game_goals: N       đạt đủ mọi mục tiêu ở N trò chơi khác nhau
+#   game_titles: N      mở khoá tổng cộng N danh hiệu trong các trò chơi
+#   game_all: N         chơi xong N trò chơi khác nhau · game_plays: N   tổng N lượt chơi
+#   game_hard: N        đạt đủ mục tiêu ở mức Khó trong N trò chơi
+#   game_score: N       kỷ lục từ N điểm ở một trò chơi bất kỳ
+#   game_dare_win: N    thắng N lời thách của bạn bè · game_weeks: N   chơi thử thách tuần N tuần khác nhau
+#   game_title: "Tên"   đạt danh hiệu có tên này trong một trò chơi (thường để hidden: true làm huy hiệu bí mật)
 # art: bg, a, b, c = màu khối; glyph = ký hiệu trên huy hiệu; layout 1-4
 - id: bai-viet-dau-tien
   name: Bước chân đầu tiên
@@ -21,7 +29,7 @@
   art: {bg: "#272d2b", a: "#2ad03d", b: "#8cffcc", c: "#1bbe72", glyph: "01", layout: 1}
 - id: nha-quan-sat-vi-mo
   name: Nhà quan sát vĩ mô
-  desc: Hoàn thành toàn bộ 12 bài viết khoá Kinh tế vĩ mô.
+  desc: Hoàn thành toàn bộ bài viết trong danh mục Kinh tế vĩ mô.
   group: Hoàn thành
   rule: {module: kinh-te-vi-mo}
   points: 50
@@ -101,9 +109,220 @@
   art: {bg: "#1d4130", a: "#8cffcc", b: "#2ad03d", c: "#272d2b", glyph: "↔", layout: 3}
 - id: cu-dem
   name: Cú đêm
-  desc: Hoàn thành một bài viết sau 23 giờ.
+  desc: Hoàn thành một bài viết từ 23:00 đến trước 05:00.
   group: Bất ngờ
   hidden: true
   rule: {night_owl: true}
   points: 10
   art: {bg: "#272d2b", a: "#1d4130", b: "#8cffcc", c: "#2ad03d", glyph: "23h", layout: 4}
+- id: khong-bo-het-hat
+  name: Không bỏ hết hạt vào một hốc
+  desc: Hiểu rủi ro tập trung và hoàn thành 3 câu hỏi về đa dạng hoá cùng DSóC.
+  group: DSóC & Khỉ Lướt
+  rule: {mascot_lesson: khong-bo-het-hat}
+  points: 20
+  art: {mascot: characters-v2.webp, cell: 0, bg: "#eafff4", a: "#1d4130", b: "#8cffcc", c: "#1bbe72", glyph: "", layout: 1}
+- id: khong-du-dinh
+  name: Không đu đỉnh
+  desc: Nhận diện FOMO và hoàn thành 3 câu hỏi về tin đồn cùng Khỉ Lướt.
+  group: DSóC & Khỉ Lướt
+  rule: {mascot_lesson: khong-du-dinh}
+  points: 20
+  art: {mascot: poses-v2.webp, cell: 5, bg: "#ffe6c7", a: "#1d4130", b: "#8cffcc", c: "#1bbe72", glyph: "", layout: 1}
+- id: ve-bo
+  name: Về bờ
+  desc: Học cách xem lại sai sót và hoàn thành 3 câu hỏi về việc bắt đầu lại.
+  group: DSóC & Khỉ Lướt
+  rule: {mascot_lesson: ve-bo}
+  points: 20
+  art: {mascot: characters-v2.webp, cell: 7, bg: "#eafff4", a: "#1d4130", b: "#8cffcc", c: "#1bbe72", glyph: "", layout: 1}
+- id: song-sot-den-ngay-luong
+  name: Qua được ngày lương
+  desc: Chơi xong game "Sống sót đến ngày lương".
+  group: Trò chơi
+  rule: {game: song-sot-den-ngay-luong}
+  points: 20
+  art: {bg: "#8cffcc", a: "#272d2b", b: "#2ad03d", c: "#1d4130", glyph: "30", layout: 4}
+- id: mot-nam-lam-thong-doc
+  name: Thống đốc tập sự
+  desc: Chơi xong game "Một năm làm Thống đốc".
+  group: Trò chơi
+  rule: {game: mot-nam-lam-thong-doc}
+  points: 20
+  art: {bg: "#1d4130", a: "#8cffcc", b: "#2ad03d", c: "#ffffff", glyph: "%", layout: 3}
+- id: dat-du-muc-tieu
+  name: Không bỏ sót mục tiêu
+  desc: Đạt đủ mọi mục tiêu ở một trò chơi bất kỳ.
+  group: Trò chơi
+  rule: {game_goals: 1}
+  points: 30
+  art: {bg: "#2ad03d", a: "#1d4130", b: "#ffffff", c: "#272d2b", glyph: "★", layout: 2}
+- id: lam-chu-app-vay
+  name: Chủ app tử tế
+  desc: Chơi xong game "Làm chủ app vay".
+  group: Trò chơi
+  rule: {game: lam-chu-app-vay}
+  points: 20
+  art: {bg: "#272d2b", a: "#2ad03d", b: "#ffd25a", c: "#8cffcc", glyph: "20%", layout: 1}
+- id: nha-suu-tam-danh-hieu
+  name: Nhà sưu tầm danh hiệu
+  desc: Mở khoá 10 danh hiệu trong các trò chơi.
+  group: Trò chơi
+  rule: {game_titles: 10}
+  points: 40
+  art: {bg: "#ffd25a", a: "#272d2b", b: "#2ad03d", c: "#1d4130", glyph: "10", layout: 4}
+- id: vong-quay-xui-xeo
+  name: Người quay vòng
+  desc: "Chơi xong game \"Vòng quay xui xẻo\"."
+  group: Trò chơi
+  rule: {game: vong-quay-xui-xeo}
+  points: 20
+  art: {bg: "#ffd25a", a: "#272d2b", b: "#e8553e", c: "#2ad03d", glyph: "12", layout: 2}
+- id: tham-hiem-tro-choi
+  name: Nhà thám hiểm trò chơi
+  desc: "Chơi xong cả 9 trò chơi học tài chính."
+  group: Trò chơi
+  rule: {game_all: 9}
+  points: 40
+  art: {bg: "#8cffcc", a: "#1d4130", b: "#2ad03d", c: "#ffd25a", glyph: "9", layout: 1}
+- id: nghien-tro-choi
+  name: Chơi là phải nhớ
+  desc: "Chơi tổng cộng 20 lượt trò chơi."
+  group: Trò chơi
+  rule: {game_plays: 20}
+  points: 30
+  art: {bg: "#1bbe72", a: "#272d2b", b: "#8cffcc", c: "#ffffff", glyph: "20", layout: 3}
+- id: chinh-phuc-kho
+  name: Chinh phục mức Khó
+  desc: "Đạt đủ mọi mục tiêu ở mức Khó trong một trò chơi."
+  group: Trò chơi
+  rule: {game_hard: 1}
+  points: 50
+  art: {bg: "#272d2b", a: "#e8553e", b: "#ffd25a", c: "#ffffff", glyph: "K", layout: 4}
+- id: bac-thay-kho
+  name: Bậc thầy mức Khó
+  desc: "Đạt đủ mọi mục tiêu ở mức Khó trong 3 trò chơi."
+  group: Trò chơi
+  rule: {game_hard: 3}
+  points: 120
+  art: {bg: "#e8553e", a: "#272d2b", b: "#ffd25a", c: "#ffffff", glyph: "K3", layout: 4}
+- id: ky-luc-2000
+  name: Phá đảo bảng điểm
+  desc: "Đạt kỷ lục từ 2.000 điểm ở một trò chơi."
+  group: Trò chơi
+  rule: {game_score: 2000}
+  points: 60
+  art: {bg: "#ffd25a", a: "#1d4130", b: "#2ad03d", c: "#272d2b", glyph: "2K", layout: 2}
+- id: thang-loi-thach
+  name: Nhận lời và thắng
+  desc: "Thắng một lời thách của bạn bè."
+  group: Trò chơi
+  rule: {game_dare_win: 1}
+  points: 30
+  art: {bg: "#2ad03d", a: "#272d2b", b: "#ffd25a", c: "#ffffff", glyph: "VS", layout: 3}
+- id: thu-thach-4-tuan
+  name: Chiến binh thử thách tuần
+  desc: "Chơi thử thách tuần trong 4 tuần khác nhau."
+  group: Trò chơi
+  rule: {game_weeks: 4}
+  points: 60
+  art: {bg: "#1d4130", a: "#ffd25a", b: "#2ad03d", c: "#8cffcc", glyph: "4T", layout: 1}
+- id: bi-mat-nguoi-tu-te
+  name: Trả lại chiếc ví
+  desc: "Đạt danh hiệu \"Người tử tế\" trong game Sống sót đến ngày lương."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Người tử tế"}
+  points: 25
+  art: {bg: "#8cffcc", a: "#e8553e", b: "#1d4130", c: "#ffffff", glyph: "♥", layout: 2}
+- id: bi-mat-cho-vay-tu-te
+  name: Chủ nợ có tâm
+  desc: "Đạt danh hiệu \"Nhà cho vay tử tế\" trong game Làm chủ app vay."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Nhà cho vay tử tế"}
+  points: 40
+  art: {bg: "#2ad03d", a: "#1d4130", b: "#ffffff", c: "#ffd25a", glyph: "20%", layout: 4}
+- id: bi-mat-thong-doc-thep
+  name: Thống đốc thép
+  desc: "Đạt danh hiệu \"Thống đốc thép\": giữ cả 4 mục tiêu vĩ mô."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Thống đốc thép"}
+  points: 50
+  art: {bg: "#272d2b", a: "#8cffcc", b: "#2ad03d", c: "#ffd25a", glyph: "%", layout: 2}
+- id: bi-mat-quan-tri-rui-ro
+  name: Tấm khiên vừa vặn
+  desc: "Đạt danh hiệu \"Nhà quản trị rủi ro\" trong game Vòng quay xui xẻo."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Nhà quản trị rủi ro"}
+  points: 40
+  art: {bg: "#ffd25a", a: "#1d4130", b: "#2ad03d", c: "#ffffff", glyph: "BH", layout: 3}
+- id: tinh-nham-tai-chinh
+  name: Phản xạ con số
+  desc: "Chơi xong game \"Tính nhẩm tài chính 60 giây\"."
+  group: Trò chơi
+  rule: {game: tinh-nham-tai-chinh}
+  points: 20
+  art: {bg: "#2ad03d", a: "#272d2b", b: "#ffffff", c: "#1d4130", glyph: "60s", layout: 3}
+- id: bi-mat-may-tinh-song
+  name: Máy tính sống
+  desc: "Đạt danh hiệu \"Máy tính sống\": từ 20 câu đúng trong một lượt tính nhẩm."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Máy tính sống"}
+  points: 50
+  art: {bg: "#272d2b", a: "#2ad03d", b: "#8cffcc", c: "#ffd25a", glyph: "20", layout: 2}
+- id: gia-mua-gia-ban
+  name: Đọc bảng giá
+  desc: "Chơi xong game \"Giá mua – Giá bán\"."
+  group: Trò chơi
+  rule: {game: gia-mua-gia-ban}
+  points: 20
+  art: {bg: "#1d4130", a: "#2ad03d", b: "#e8553e", c: "#ffffff", glyph: "B/A", layout: 1}
+- id: bi-mat-tao-lap-thi-truong
+  name: Nhà tạo lập thị trường
+  desc: "Đạt danh hiệu \"Nhà tạo lập thị trường\": lãi đều, báo giá chuẩn, không bị bắt bài."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Nhà tạo lập thị trường"}
+  points: 50
+  art: {bg: "#2ad03d", a: "#1d4130", b: "#e8553e", c: "#ffffff", glyph: "MM", layout: 3}
+- id: chenh-lech-etf
+  name: Săn chênh lệch
+  desc: "Chơi xong game \"Chênh lệch giá ETF\"."
+  group: Trò chơi
+  rule: {game: chenh-lech-etf}
+  points: 20
+  art: {bg: "#8cffcc", a: "#1d4130", b: "#2ad03d", c: "#ffffff", glyph: "NAV", layout: 2}
+- id: du-bao-xac-suat
+  name: Nhà dự báo
+  desc: "Chơi xong game \"Dự báo xác suất\"."
+  group: Trò chơi
+  rule: {game: du-bao-xac-suat}
+  points: 20
+  art: {bg: "#ffd25a", a: "#272d2b", b: "#2ad03d", c: "#ffffff", glyph: "%", layout: 4}
+- id: quan-ly-von
+  name: Quản lý quỹ tập sự
+  desc: "Chơi xong game \"Quản lý vốn: Cao hay thấp\"."
+  group: Trò chơi
+  rule: {game: quan-ly-von}
+  points: 20
+  art: {bg: "#1bbe72", a: "#272d2b", b: "#ffd25a", c: "#ffffff", glyph: "K", layout: 1}
+- id: bi-mat-kelly
+  name: Kelly chuẩn chỉnh
+  desc: "Đạt danh hiệu \"Kelly chuẩn chỉnh\": tỷ trọng gần như khớp công thức Kelly từng lượt."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Kelly chuẩn chỉnh"}
+  points: 50
+  art: {bg: "#272d2b", a: "#ffd25a", b: "#2ad03d", c: "#8cffcc", glyph: "f*", layout: 3}
+- id: bi-mat-du-bao
+  name: Nhà dự báo có hiệu chỉnh
+  desc: "Đạt danh hiệu \"Nhà dự báo có hiệu chỉnh\" trong game Dự báo xác suất."
+  group: Trò chơi
+  hidden: true
+  rule: {game_title: "Nhà dự báo có hiệu chỉnh"}
+  points: 50
+  art: {bg: "#2ad03d", a: "#272d2b", b: "#ffffff", c: "#ffd25a", glyph: "70%", layout: 2}

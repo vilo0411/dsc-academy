@@ -1,0 +1,161 @@
+# Kịch bản game "Dự báo xác suất" (kiểu Event Contracts của TraderMath).
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Mỗi bước forecast là một sự kiện có/không:
+#   base: tỷ lệ nền (%) · base_text: câu dẫn · evidence: bằng chứng (bỏ trống nếu không có) · lr: hệ số làm thay đổi tỷ lệ cược
+#   Xác suất theo Bayes: odds = base/(100−base) × lr → p = odds/(1+odds). Xác suất thật lệch Bayes ngẫu nhiên trong ±band.
+# Người chơi báo giá mua – bán (%) cho hợp đồng trả 100 điểm nếu sự kiện xảy ra (1 điểm = 1.000đ, 1 lô = 10 hợp đồng).
+# Khách lẻ giao dịch nếu độ rộng ≤ noise_max; khách biết tin biết xác suất thật, chỉ giao dịch khi giá lệch hơn 1 điểm.
+# Tỷ lệ nền và hệ số bằng chứng trong game là số giả định để luyện tư duy, không phải thống kê chính thức.
+
+intro: >-
+  Mỗi vòng là một câu hỏi có hoặc không, rất đời thường: tin nhắn này có phải lừa đảo không, khách này có trễ hạn không, chiều nay có mưa không.
+  Bạn có tỷ lệ nền và một bằng chứng. Hãy cập nhật xác suất rồi báo giá mua – bán cho "hợp đồng sự kiện".
+  Báo giá sát xác suất thì khách lẻ trả bạn tiền chênh lệch. Lệch thì người biết tin sẽ bắt bài.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Đọc tỷ lệ nền (ví dụ 20% tin nhắn trúng thưởng là lừa đảo) và bằng chứng (ví dụ \"làm khả năng tăng 4 lần\")."
+  - "Đổi sang tỷ lệ cược: 20% → 20 : 80 = 1 : 4. Nhân với hệ số bằng chứng: 1 : 4 × 4 = 1 : 1. Đổi lại: 1 : 1 → 50%."
+  - "Đặt giá mua thấp hơn và giá bán cao hơn xác suất bạn tính khoảng 2–3 điểm, rồi bấm \"Gửi báo giá\"."
+  - "Khách lẻ trả bạn tiền chênh lệch. Khách biết tin chỉ giao dịch khi giá bạn lệch khỏi xác suất thật."
+tip: "Lần đầu hãy chơi tập (không tính giờ) và bấm Hỏi DSóC để xem phép tính."
+
+unit: Vòng
+total: 6
+
+start: {lai_lo: 0, lech: 0, bi_bat: 0}
+
+stats:
+  - {id: lai_lo, label: Lãi/lỗ, fmt: vnd}
+  - {id: lech, label: Lệch xác suất Bayes (trung bình), fmt: num, dec: 1, unit: " điểm", bad: up}
+  - {id: bi_bat, label: Lần bị bắt bài, fmt: num, unit: " lần", bad: up}
+
+goals:
+  - {stat: lai_lo, min: 300000, label: Lãi từ 300 nghìn đồng}
+  - {stat: lech, max: 4, label: Báo giá lệch xác suất Bayes trung bình không quá 4 điểm}
+  - {stat: bi_bat, max: 4, label: Bị bắt bài không quá 4 lần}
+
+endings:
+  - goals: 3
+    title: Nhà dự báo có hiệu chỉnh
+    text: Bạn cập nhật xác suất đúng cách và báo giá sát thực tế. Đây là kỹ năng cốt lõi của người làm rủi ro, bảo hiểm, tín dụng và đầu tư.
+    art: dsoc-happy
+  - goals: 2
+    title: Trực giác khá tốt
+    text: Còn một mục tiêu chưa đạt. Thử đổi xác suất sang tỷ lệ cược, nhân với hệ số bằng chứng rồi đổi lại.
+    art: dsoc-explain
+  - goals: 0
+    title: Cảm tính lấn át con số
+    text: Tỷ lệ nền thường bị bỏ quên khi gặp một bằng chứng "nghe rất thuyết phục". Hỏi DSóC rồi thử lại nhé.
+    art: khi-think
+
+mood:
+  stat: goals
+  levels:
+    - {min: 3, art: dsoc-happy, say: "Xác suất chuẩn từng vòng!"}
+    - {min: 2, art: dsoc, say: "Gần rồi. Đừng quên tỷ lệ nền."}
+    - {min: 0, art: khi-think, say: "Nghe có vẻ chắc… mà có chắc không?"}
+
+flags: []
+
+titles:
+  - {title: Nhà dự báo có hiệu chỉnh, desc: "Nói 70% thì đúng khoảng 70% số lần. Hiếm người làm được.", if: {goals: 3}}
+  - {title: Bị bắt bài liên tục, desc: "Giá lệch xa xác suất thật, người biết tin ăn trọn phần chênh.", if: {stat: bi_bat, min: 6}}
+  - {title: Quên tỷ lệ nền, desc: "Bằng chứng nghe hấp dẫn, nhưng tỷ lệ nền mới là điểm xuất phát.", if: {stat: lech, min: 8}}
+  - {title: Người học xác suất, desc: "Mỗi vòng là một lần luyện cập nhật niềm tin bằng con số."}
+
+score:
+  base: 200
+  goal: 300
+  terms:
+    - {stat: lai_lo, per: 0.001}
+    - {stat: lech, per: -40}
+    - {stat: bi_bat, per: -30}
+
+forecast:
+  traders: 5
+  width_max: 8
+  noise_max: 8
+  band: 5
+  notes:
+    good: Báo giá sát xác suất, khách lẻ trả bạn tiền chênh lệch mà người biết tin không bắt bài được.
+    too_wide: Độ rộng quá lớn nên khách lẻ bỏ đi. Thu hẹp giá lại khi bạn đã tự tin vào xác suất của mình.
+    picked_off: Giá của bạn lệch khỏi xác suất thật nên người biết tin bắt bài. Kiểm tra lại cách cập nhật từ tỷ lệ nền.
+    timeout: Không báo giá thì không lãi không lỗ, nhưng cũng không học được gì.
+
+levels:
+  - {id: de, name: Dễ, desc: "60 giây, độ rộng tối đa 10, hỏi DSóC 3 lần.", help: 3, timer: 1.5, width_max: 10, band: 3, informed: 0.25, mult: 0.7}
+  - {id: thuong, name: Thường, desc: "40 giây, độ rộng tối đa 8.", help: 1, width_max: 8, band: 5, informed: 0.35, mult: 1}
+  - {id: kho, name: Khó, desc: "28 giây, độ rộng tối đa 5, nhiều người biết tin hơn.", help: 0, timer: 0.7, width_max: 5, band: 6, informed: 0.5, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+learn:
+  - Luôn bắt đầu từ tỷ lệ nền, rồi mới điều chỉnh theo bằng chứng.
+  - "Cách nhanh: đổi xác suất sang tỷ lệ cược, nhân với hệ số của bằng chứng, rồi đổi lại. Ví dụ 20% → 1 : 4, bằng chứng mạnh gấp 4 → 1 : 1 → 50%."
+  - Một bằng chứng "nghe rất thuyết phục" chưa chắc đã làm xác suất vượt 50% nếu tỷ lệ nền thấp.
+  - Không có thông tin mới thì giữ nguyên tỷ lệ nền. Cổ phiếu vừa tăng mạnh không có nghĩa mai sẽ tăng tiếp.
+  - Ngân hàng chấm điểm tín dụng, công ty bảo hiểm tính phí và nhà đầu tư định giá đều làm đúng việc này mỗi ngày.
+
+reveal: >-
+  Cách cập nhật xác suất trong game là định lý Bayes viết theo tỷ lệ cược. Đây là nền tảng của chấm điểm tín dụng,
+  định phí bảo hiểm, lọc tin nhắn rác và nhiều mô hình đầu tư. Trên thế giới có cả những thị trường giao dịch hợp đồng sự kiện,
+  nơi giá hợp đồng phản ánh xác suất mà đám đông kỳ vọng. Các con số trong game là giả định để luyện tư duy.
+
+steps:
+  - id: lua-dao
+    at: 1
+    timer: 40
+    title: Tin nhắn có phải lừa đảo?
+    text: Một tin nhắn từ số lạ báo bạn "trúng voucher 2 triệu".
+    forecast: {base: 20, base_text: "Trong các tin nhắn trúng thưởng từ số lạ, tỷ lệ là lừa đảo khoảng", evidence: "Tin nhắn có đường link rút gọn và yêu cầu đăng nhập tài khoản ngân hàng.", lr: 4}
+  - id: tre-han
+    at: 2
+    slot: v2
+    timer: 40
+    title: Khách vay có trễ hạn không?
+    text: Một khách xin vay tiêu dùng 20 triệu.
+    forecast: {base: 10, base_text: "Tỷ lệ khách vay tiêu dùng trễ hạn khoảng", evidence: "Kiểm tra thấy khách đang có 3 khoản vay qua app khác.", lr: 3}
+  - id: viec-lam
+    at: 2
+    slot: v2
+    timer: 40
+    title: Có việc đúng ngành trong 6 tháng?
+    text: Một bạn sinh viên ngành tài chính sắp tốt nghiệp.
+    forecast: {base: 40, base_text: "Tỷ lệ sinh viên có việc đúng ngành trong 6 tháng sau tốt nghiệp khoảng", evidence: "Bạn ấy đã thực tập 6 tháng tại một công ty chứng khoán.", lr: 2.5}
+  - id: mua
+    at: 3
+    timer: 40
+    title: Chiều nay TP.HCM có mưa?
+    text: Một ngày tháng 8, giữa mùa mưa.
+    forecast: {base: 60, base_text: "Tỷ lệ chiều tháng 8 ở TP.HCM có mưa khoảng", evidence: "Sáng nay nắng gắt, trời không một gợn mây, không có gió.", lr: 0.5}
+  - id: co-phieu
+    at: 4
+    slot: v4
+    timer: 40
+    title: Cổ phiếu mai có tăng?
+    text: Một cổ phiếu vừa tăng mạnh 5% hôm nay.
+    forecast: {base: 50, base_text: "Tỷ lệ một cổ phiếu tăng giá trong một phiên bất kỳ khoảng", evidence: "Hôm nay cổ phiếu tăng mạnh, nhiều hội nhóm hô hào.", lr: 1}
+  - id: trung-thuong
+    at: 4
+    slot: v4
+    timer: 40
+    title: Email trúng thưởng là thật?
+    text: Email báo bạn trúng iPhone từ một chương trình bạn không hề tham gia.
+    forecast: {base: 5, base_text: "Tỷ lệ email trúng thưởng bất ngờ là thật khoảng", evidence: "Email yêu cầu chuyển 500 nghìn phí vận chuyển trước khi nhận quà.", lr: 0.1}
+  - id: duyet-vay
+    at: 5
+    timer: 40
+    title: Hồ sơ vay mua nhà được duyệt?
+    text: Một cặp vợ chồng trẻ nộp hồ sơ vay mua căn hộ đầu tiên.
+    forecast: {base: 70, base_text: "Tỷ lệ hồ sơ vay mua nhà được duyệt khoảng", evidence: "Thu nhập được chứng minh đầy đủ qua sao kê lương 12 tháng.", lr: 2}
+  - id: lai-quy
+    at: 6
+    slot: v6
+    timer: 40
+    title: Doanh nghiệp báo lãi quý tăng?
+    text: Một doanh nghiệp bán lẻ sắp công bố kết quả quý.
+    forecast: {base: 55, base_text: "Tỷ lệ doanh nghiệp bán lẻ báo lãi quý tăng so với cùng kỳ khoảng", evidence: "Hai đối thủ lớn cùng ngành vừa báo lãi tăng mạnh.", lr: 1.5}
+  - id: bao-hiem
+    at: 6
+    slot: v6
+    timer: 40
+    title: Khách mua bảo hiểm có huỷ trong năm đầu?
+    text: Một khách vừa ký hợp đồng bảo hiểm nhân thọ khi đi vay ngân hàng.
+    forecast: {base: 30, base_text: "Tỷ lệ hợp đồng bảo hiểm nhân thọ bị huỷ trong năm đầu khoảng", evidence: "Khách mua vì được gợi ý kèm khoản vay, không phải tự tìm hiểu.", lr: 2}

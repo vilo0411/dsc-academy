@@ -1,0 +1,114 @@
+# Kịch bản game "Chênh lệch giá ETF" (kiểu ETF Arbitrage của TraderMath).
+# Khung chung: xem ghi chú ở mot-nam-lam-thong-doc.yaml. Mỗi bước etf là một vòng: giá các mã trong rổ dao động ±3%,
+# NAV = Σ tỷ trọng × giá; giá ETF lệch NAV theo một mức trong `mispricing` (%), chênh lệch mua – bán = spread_pct (%).
+# Nhà giao dịch khác kéo giá về NAV sau ai_time giây (nhân hệ số ai của cấp độ): vào lệnh sau thời điểm đó thì mất lợi thế.
+# Lãi/lỗ (đồng) = (lợi thế − phí) × số lô × 100 chứng chỉ quỹ × 1.000đ. Giá trong game là giả định để học, không phải giá thật.
+
+intro: >-
+  ETF là quỹ mô phỏng một rổ cổ phiếu, nên giá ETF phải bám sát giá trị tài sản ròng (NAV) của rổ.
+  Mỗi vòng, giá các cổ phiếu trong rổ thay đổi và giá ETF có lúc lệch khỏi NAV. Bạn tính nhẩm NAV,
+  mua ETF khi nó rẻ hơn NAV, bán khi nó đắt hơn NAV. Nhưng chênh lệch phải lớn hơn phí giao dịch, và phải nhanh hơn các nhà giao dịch khác.
+# Cách chơi: hiện ở màn bắt đầu (tự mở cho người chơi lần đầu)
+howto:
+  - "Bảng bên trái là rổ cổ phiếu: mã, tỷ trọng, giá. Bảng bên phải là giá mua – bán của ETF."
+  - "Tính NAV = tổng (tỷ trọng × giá). Ví dụ 30% × 90 + 70% × 60 = 27 + 42 = 69."
+  - "Giá bán ETF thấp hơn NAV quá 0,3% (phí) thì mua; giá mua ETF cao hơn NAV quá 0,3% thì bán; còn lại bỏ qua."
+  - "Chọn số lô rồi bấm thật nhanh: chậm hơn các nhà giao dịch khác thì giá đã về sát NAV."
+tip: "Lần đầu hãy chơi tập: không tính giờ, không có đối thủ tranh lệnh."
+
+unit: Vòng
+total: 6
+
+start: {lai_lo: 0, co_hoi: 0, sai_chieu: 0}
+
+stats:
+  - {id: lai_lo, label: Lãi/lỗ sau phí, fmt: vnd}
+  - {id: co_hoi, label: Cơ hội bắt được, fmt: num, unit: " lần"}
+  - {id: sai_chieu, label: Lệnh sai chiều, fmt: num, unit: " lần", bad: up}
+
+goals:
+  - {stat: lai_lo, min: 1000000, label: Lãi từ 1 triệu đồng sau phí}
+  - {stat: co_hoi, min: 3, label: Bắt được từ 3 cơ hội chênh lệch}
+  - {stat: sai_chieu, max: 0, label: Không lệnh nào sai chiều}
+
+endings:
+  - goals: 3
+    title: Thợ săn chênh lệch giá
+    text: Tính NAV nhanh, chỉ vào lệnh khi chênh lệch đủ bù phí. Chính hoạt động này giữ giá ETF luôn bám sát rổ cổ phiếu.
+    art: dsoc-happy
+  - goals: 2
+    title: Nhanh tay, cần chắc tay hơn
+    text: Còn một mục tiêu chưa đạt. Xem lại vòng nào bạn vào lệnh khi chênh lệch nhỏ hơn phí, hoặc đọc nhầm chiều.
+    art: dsoc-explain
+  - goals: 0
+    title: Phí ăn hết lãi
+    text: Chênh lệch nhỏ mà vào lệnh thì phí ăn hết lãi. Hỏi DSóC cách tính NAV rồi thử lại.
+    art: khi-lost
+
+mood:
+  stat: goals
+  levels:
+    - {min: 3, art: dsoc-happy, say: "Tính NAV chuẩn từng vòng!"}
+    - {min: 2, art: dsoc, say: "Ổn. Nhớ trừ phí nhé."}
+    - {min: 0, art: khi-think, say: "NAV bao nhiêu nhỉ…"}
+
+flags: []
+
+titles:
+  - {title: Thợ săn chênh lệch giá, desc: "Mua rẻ bán đắt cùng một rổ tài sản, chỉ khi chênh lệch đủ bù phí.", if: {goals: 3}}
+  - {title: Nhầm chiều, desc: "Mua khi ETF đắt hơn NAV, bán khi rẻ hơn. Ngược hẳn.", if: {stat: sai_chieu, min: 2}}
+  - {title: Phí ăn hết lãi, desc: "Vào lệnh cả khi chênh lệch nhỏ hơn phí giao dịch.", if: {stat: lai_lo, max: 0}}
+  - {title: Nhà giao dịch tập sự, desc: "Mỗi vòng là một bài luyện tính NAV."}
+
+score:
+  base: 200
+  goal: 300
+  terms:
+    - {stat: lai_lo, per: 0.0003}
+    - {stat: co_hoi, per: 50}
+    - {stat: sai_chieu, per: -150}
+
+etf:
+  name: ETF HẠT DẺ VN5
+  fee_pct: 0.3
+  spread_pct: 0.1
+  mispricing: [-1.6, -1.1, -0.7, -0.4, -0.2, 0, 0.2, 0.4, 0.7, 1.1, 1.6]
+  ai_time: [8, 16]
+  basket:
+    - {ticker: VCB, w: 0.3, price: 92}
+    - {ticker: FPT, w: 0.25, price: 120}
+    - {ticker: HPG, w: 0.2, price: 27}
+    - {ticker: MWG, w: 0.15, price: 62}
+    - {ticker: VNM, w: 0.1, price: 66}
+  notes:
+    win: Chênh lệch lớn hơn phí và bạn nhanh tay hơn người khác. Đây đúng là cách nhà giao dịch chênh lệch kiếm tiền.
+    fee: Đúng chiều, nhưng chênh lệch nhỏ hơn phí nên vẫn lỗ. Luôn trừ phí trước khi vào lệnh.
+    wrong: Ngược chiều! ETF đắt hơn NAV thì phải bán ETF, rẻ hơn NAV thì mua.
+    slow: Cơ hội chênh lệch chỉ tồn tại vài giây. Chậm tay thì người khác đã kéo giá về NAV.
+    missed: Giá ETF lệch NAV đủ bù phí. Đây là cơ hội bạn bỏ lỡ.
+    skip_ok: Chênh lệch không đủ bù phí, đứng ngoài là đúng.
+
+levels:
+  - {id: de, name: Dễ, desc: "3 mã, giá tròn, 30 giây, hỏi DSóC 3 lần.", help: 3, timer: 1.5, stocks: 3, tick: 1, ai: 1.6, mult: 0.7}
+  - {id: thuong, name: Thường, desc: "5 mã, 20 giây.", help: 1, stocks: 5, tick: 0.1, ai: 1, mult: 1}
+  - {id: kho, name: Khó, desc: "5 mã, giá lẻ, 14 giây, đối thủ nhanh hơn.", help: 0, timer: 0.7, stocks: 5, tick: 0.05, ai: 0.7, mult: 1.5, unlock: {level: thuong, goals: 2}}
+
+learn:
+  - NAV của ETF = tổng (tỷ trọng × giá) các cổ phiếu trong rổ. Giá ETF trên sàn có thể lệch NAV trong ngắn hạn.
+  - ETF rẻ hơn NAV thì mua ETF (và bán rổ cổ phiếu); ETF đắt hơn NAV thì bán ETF (và mua rổ). Chênh lệch giá kéo giá ETF về NAV.
+  - Chênh lệch phải lớn hơn tổng phí giao dịch mới có lãi.
+  - Cơ hội chênh lệch biến mất rất nhanh vì nhiều người cùng săn. Đó là lý do ETF lớn thường có giá rất sát NAV.
+
+reveal: >-
+  Ở Việt Nam có các quỹ ETF mô phỏng chỉ số như VN30, VN Diamond, VNFIN Lead. Ngoài giao dịch trên sàn như cổ phiếu,
+  các thành viên lập quỹ còn được hoán đổi giữa lô lớn chứng chỉ quỹ ETF và rổ cổ phiếu tương ứng. Khi giá ETF lệch NAV,
+  họ mua bên rẻ, bán bên đắt và hoán đổi để hưởng chênh lệch, nhờ đó giá ETF luôn bị kéo về sát NAV.
+  Nhà đầu tư cá nhân nên xem chênh lệch giá ETF so với NAV trước khi mua bán. Giá trong game là giả định.
+
+steps:
+  - {id: v1, at: 1, timer: 20, title: "Vòng 1", text: "Tính NAV từ bảng rổ cổ phiếu, so với giá mua – bán của ETF.", etf: true}
+  - {id: v2, at: 2, timer: 20, title: "Vòng 2", text: "Giá rổ đã thay đổi. Tính lại NAV.", etf: true}
+  - {id: v3, at: 3, timer: 20, title: "Vòng 3", text: "Nhớ trừ phí: chênh lệch nhỏ hơn 0,3% thì không đáng vào lệnh.", etf: true}
+  - {id: v4, at: 4, timer: 20, title: "Vòng 4", text: "Đối thủ cũng đang tính. Nhanh mà chắc.", etf: true}
+  - {id: v5, at: 5, timer: 20, title: "Vòng 5", text: "Số lô càng lớn, lãi (hoặc lỗ) càng lớn.", etf: true}
+  - {id: v6, at: 6, timer: 20, title: "Vòng 6", text: "Vòng cuối.", etf: true}
