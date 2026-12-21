@@ -230,6 +230,7 @@ button { font: inherit; color: inherit; }
 .col-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .list-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 56px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline); }
 .col-main > .h3:first-child { margin-bottom: 24px; }
+.col-main > .h3 + .checks { margin-top: 24px; }
 
 .article-list { list-style: none; margin: 0; padding: 0; }
 .article-row { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }

@@ -13,6 +13,12 @@
   level: mid
   price: 1500000
   price_old: 3000000
+  outcomes:
+    - "Đọc và tách được báo cáo tài chính: bảng cân đối, kết quả kinh doanh, lưu chuyển tiền tệ"
+    - "Tính và diễn giải nhóm chỉ số sinh lời, đòn bẩy, thanh khoản và hiệu quả hoạt động"
+    - "Định giá doanh nghiệp bằng P/E, P/B và chiết khấu dòng tiền, biết khi nào dùng phương pháp nào"
+    - "Viết luận điểm đầu tư có số liệu, rủi ro và kịch bản thay vì chỉ nêu ý kiến"
+    - "Hoàn thành một báo cáo phân tích mẫu và nhận chữa bài từ chuyên viên BP Phân tích DSC"
   audience: [Sinh viên tài chính, Người muốn làm chuyên viên phân tích]
   format: Video, bài tập case thật, chữa bài cùng chuyên viên BP Phân tích DSC
   register_url: "#"
@@ -24,6 +30,12 @@
   level: mid
   price: 1500000
   price_old: 3000000
+  outcomes:
+    - "Hiểu rõ sản phẩm chứng khoán, phí, thuế và quy trình giao dịch để giải thích cho khách"
+    - "Khai thác nhu cầu và khẩu vị rủi ro của khách hàng bằng bộ câu hỏi chuẩn"
+    - "Đưa ra gợi ý phù hợp hồ sơ khách và nói rõ rủi ro đi kèm, đúng quy định"
+    - "Xử lý các tình huống khó: khách lỗ, khách nóng vội, khách hỏi mã"
+    - "Thực hành tư vấn qua tình huống mẫu và nhận góp ý từ Trainer"
   audience: [Sinh viên, Người muốn làm môi giới và tư vấn chứng khoán]
   format: Video, tình huống tư vấn, thực hành cùng Trainer
   register_url: "#"
@@ -35,6 +47,12 @@
   level: basic
   price: 500000
   price_old: 3000000
+  outcomes:
+    - "Dùng thành thạo nhóm hàm tra cứu, điều kiện và xử lý văn bản trong công việc hằng ngày"
+    - "Làm sạch dữ liệu thô: loại trùng, chuẩn hoá định dạng, tách và gộp cột"
+    - "Lập báo cáo tổng hợp nhanh bằng Pivot Table và Slicer"
+    - "Tính lương, thưởng, thuế và theo dõi nhân sự bằng bảng tính có công thức an toàn"
+    - "Thực hành trên các file mẫu đi kèm, dùng lại được ngay trong công việc"
   audience: [Nhân sự văn phòng, Sinh viên]
   format: Video, file thực hành
   register_url: "#"
@@ -46,6 +64,12 @@
   level: mid
   price: 500000
   price_old: 3000000
+  outcomes:
+    - "Chuẩn bị dữ liệu thô về dư nợ, huy động, nợ xấu thành bảng sẵn sàng phân tích"
+    - "Tính các chỉ tiêu quản trị: NIM, CASA, tỷ lệ nợ xấu, CIR bằng công thức"
+    - "Dựng biểu đồ và bảng điều khiển theo dõi chỉ tiêu theo tháng, theo chi nhánh"
+    - "Thêm bộ lọc tương tác để lãnh đạo tự chọn kỳ, đơn vị, sản phẩm"
+    - "Hoàn thành một dashboard mẫu từ dữ liệu ngân hàng giả định"
   audience: [Nhân sự ngân hàng]
   format: Video, file thực hành theo dữ liệu ngân hàng
   register_url: "#"
