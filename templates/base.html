@@ -44,7 +44,7 @@
     <nav class="main-nav" aria-label="Điều hướng chính">
       <a href="{{ base }}/lo-trinh/" {% if nav == 'paths' %}aria-current="page"{% endif %}>Lộ trình</a>
       <a href="{{ base }}/khoa-hoc/" {% if nav == 'courses' %}aria-current="page"{% endif %}>Khoá học</a>
-      <a href="{{ base }}/kien-thuc/" {% if nav in ('knowledge', 'topic') %}aria-current="page"{% endif %}>Kiến thức</a>
+      <a href="{{ base }}/huan-luyen/" {% if nav in ('knowledge', 'topic') %}aria-current="page"{% endif %}>Huấn luyện</a>
       <a href="{{ base }}/tro-choi/" {% if nav == 'games' %}aria-current="page"{% endif %}>Trò chơi</a>
       <a href="{{ base }}/truc-tiep/" {% if nav == 'live' %}aria-current="page"{% endif %}>Trực tiếp</a>
     </nav>
@@ -77,15 +77,15 @@
 <footer class="site-footer">
   <div class="wrap footer-row">
     <img src="{{ base }}/img/logo-green.png" alt="DSC" width="93" height="33">
-    <nav aria-label="Kiến thức" class="footer-nav">
+    <nav aria-label="Huấn luyện" class="footer-nav">
       {% for tp in topics if tp.articles %}<a href="{{ tp.url }}">{{ tp.title }}</a>{% endfor %}
-      <a href="{{ base }}/kien-thuc/">Tất cả danh mục Kiến thức</a>
+      <a href="{{ base }}/huan-luyen/">Tất cả chủ đề Huấn luyện</a>
     </nav>
     <nav aria-label="Liên kết cuối trang" class="footer-nav">
       <a href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn</a>
       <a href="{{ base }}/lo-trinh/">Lộ trình</a>
       <a href="{{ base }}/khoa-hoc/">Khoá học</a>
-      <a href="{{ base }}/kien-thuc/">Kiến thức</a>
+      <a href="{{ base }}/huan-luyen/">Huấn luyện</a>
       <a href="{{ base }}/thuat-ngu/">Thuật ngữ</a>
       <a href="{{ base }}/tai-nguyen/">Kho tài nguyên</a>
       <a href="{{ base }}/thuc-tap-so/">Thực tập số</a>

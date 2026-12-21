@@ -54,11 +54,11 @@
   </div>
   <aside class="col-side">
     <section class="card">
-      <h2 class="h4">Kiến thức nên đọc trước</h2>
+      <h2 class="h4">Chuyên đề nên học trước</h2>
       {% if mod.related_objs %}
       <ul class="link-list">{% for tp in mod.related_objs %}<li><a href="{{ tp.url }}">{{ tp.title }}</a>{% if not tp.articles %} <span class="xsmall muted">đang biên soạn</span>{% endif %}</li>{% endfor %}</ul>
       {% else %}
-      <p class="small">Không cần kiến thức trước. <a href="{{ base }}/kien-thuc/">Xem thư viện Kiến thức</a>.</p>
+      <p class="small">Không cần kiến thức trước. <a href="{{ base }}/huan-luyen/">Xem Huấn luyện</a>.</p>
       {% endif %}
     </section>
   </aside>

@@ -137,7 +137,7 @@
           <li><span><b>Học thế nào</b>Học → Thử (Demo) → Hỏi (Forum) → Làm thật.</span></li>
           <li><span><b>Học vui hơn, có quà thật</b>Bài tương tác, điểm danh và đố vui, huy hiệu, quà.</span></li>
           <li><span><b>Chọn lộ trình</b>{{ paths | length }} lộ trình, 3 nhóm.</span></li>
-          <li><span><b>Học thử miễn phí</b>Thẻ danh mục Kiến thức.</span></li>
+          <li><span><b>Học thử miễn phí</b>Thẻ chuyên đề Huấn luyện.</span></li>
         </ol>
       </div>
       <div class="uf-frame">
@@ -172,7 +172,7 @@
           <tr><th scope="row">Trang chủ</th><td>Google, quảng cáo, app DSC</td><td>Khảo sát → lộ trình; Tiếp tục học; điểm danh, đố vui, nhiệm vụ</td></tr>
           <tr><th scope="row">Tìm lộ trình</th><td>Hero, nút trên menu, cuối bài viết, cuối đố vui</td><td>Lộ trình gợi ý; bài free đầu tiên; đăng nhập để lưu</td></tr>
           <tr><th scope="row">Lộ trình</th><td>Khảo sát, trang chủ, thanh lộ trình trên bài viết</td><td>Bài free, khoá trả phí, live, DSC Demo, Forum, bài thi; chặng cuối: Thực tập số hoặc mở tài khoản</td></tr>
-          <tr><th scope="row">Bài viết</th><td>Google, lộ trình, danh mục Kiến thức, đố vui</td><td>Bài tập → quiz → bài tiếp theo; DSC Demo; Forum; khảo sát nếu chưa có lộ trình</td></tr>
+          <tr><th scope="row">Bài viết</th><td>Google, lộ trình, chủ đề Huấn luyện, đố vui</td><td>Bài tập → quiz → bài tiếp theo; DSC Demo; Forum; khảo sát nếu chưa có lộ trình</td></tr>
           <tr><th scope="row">Đố vui</th><td>Thanh thông báo, điểm danh, trang chủ, link chia sẻ</td><td>Chia sẻ kết quả; đọc lại bài sai; khảo sát (khách) hoặc nhiệm vụ (người học)</td></tr>
           <tr><th scope="row">Trò chơi</th><td>Menu, bài học, lộ trình, link thách đấu</td><td>Chọn game → tổng kết → bài liên quan, huy hiệu, thử thách tuần, bảng xếp hạng</td></tr>
           <tr><th scope="row">Huy hiệu</th><td>Học tập của tôi, kết quả game, thông báo đạt badge</td><td>Xem điều kiện, tiến độ → học/chơi đúng nội dung → nhận một lần → chia sẻ</td></tr>
@@ -265,10 +265,10 @@
   <section id="sitemap" class="idea-sec" aria-labelledby="h-sm">
     <p class="eyebrow">4</p>
     <h2 id="h-sm">Sitemap</h2>
-    <p class="small muted">Sơ đồ theo điều hướng hiện tại: khảo sát, lộ trình, khoá học, kiến thức, trò chơi, trực tiếp và tài khoản. Thụt vào là trang con. Viền nét đứt là sản phẩm DSC khác, mở ở tab mới. Bấm vào ô để mở trang.</p>
+    <p class="small muted">Sơ đồ theo điều hướng hiện tại: khảo sát, lộ trình, khoá học, huấn luyện, trò chơi, trực tiếp và tài khoản. Thụt vào là trang con. Viền nét đứt là sản phẩm DSC khác, mở ở tab mới. Bấm vào ô để mở trang.</p>
     <div class="sm-nav" aria-label="Menu trên site">
       <span class="sm-logo">DSC <span>Tài Chính Số</span></span>
-      <span>Lộ trình</span><span>Khoá học</span><span>Kiến thức</span><span>Trò chơi</span><span>Trực tiếp</span>
+      <span>Lộ trình</span><span>Khoá học</span><span>Huấn luyện</span><span>Trò chơi</span><span>Trực tiếp</span>
       <span class="sm-nav-right"><span class="sm-pill">Tìm lộ trình cho bạn</span><span class="sm-pill sm-pill-pts">● 1.250 điểm</span><span class="sm-avatar">A</span></span>
     </div>
     <div class="sm-legend">
@@ -300,12 +300,12 @@
             {% for m in paid %}<a class="sm-n sm-pay sm-ch" href="{{ m.url }}"><b>{{ m.title }}</b><span class="small">{{ m.price | vnd }}</span></a>{% endfor %}
           </div>
           <div class="sm-c">
-            <a class="sm-n" href="{{ base }}/kien-thuc/"><b>Kiến thức</b><code>/kien-thuc/</code></a>
+            <a class="sm-n" href="{{ base }}/huan-luyen/"><b>Huấn luyện</b><code>/huan-luyen/</code></a>
             {% for sec in sections %}
             {% set cats = topics | selectattr('section', 'equalto', sec.slug) | list %}
-            <span class="sm-n sm-free sm-ch"><b>{{ sec.title }}</b><span class="small">{% for t in cats %}{% if t.articles %}<a href="{{ t.url }}">{{ t.title }}</a> ({{ t.articles | length }} bài){% else %}{{ t.title }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</span></span>
+            <a class="sm-n sm-free sm-ch" href="{{ sec.url }}"><b>Chủ đề: {{ sec.title }}</b><code>/huan-luyen/{{ sec.slug }}/</code><span class="small">Chuyên đề: {% for t in cats %}{% if t.articles %}<a href="{{ t.url }}">{{ t.title }}</a> ({{ t.articles | length }} bài){% else %}{{ t.title }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</span></a>
             {% endfor %}
-            <span class="sm-n sm-free sm-ch"><b>Bài viết</b><code>/&lt;danh mục&gt;/&lt;nhóm&gt;/&lt;bài&gt;/</code></span>
+            <span class="sm-n sm-free sm-ch"><b>Bài viết</b><code>/&lt;chuyên đề&gt;/&lt;nhóm&gt;/&lt;bài&gt;/</code></span>
             <a class="sm-n sm-free sm-ch" href="{{ base }}/thuat-ngu/"><b>Thuật ngữ</b><code>/thuat-ngu/</code></a>
             <a class="sm-n sm-free sm-ch sm-new" href="{{ base }}/do-vui/"><b>Đố vui mỗi ngày</b><code>/do-vui/</code></a>
             <a class="sm-n sm-free sm-ch sm-new" href="{{ base }}/tai-nguyen/"><b>Kho tài nguyên</b><code>/tai-nguyen/</code><span class="small">{{ resources | rejectattr('soon') | list | length }} file Excel mẫu</span></a>
@@ -368,7 +368,7 @@
           <tr><th scope="row">Nhiệm vụ sự kiện</th><td>Viết cảm nhận, hỏi trên Forum, dán link nhận điểm</td><td>Khối nhiệm vụ</td><td><span class="st st-on">Đang chạy</span> <span class="xsmall">bản chính thức cần người duyệt</span></td></tr>
           <tr><th scope="row">Hồ sơ nhiều tab, lịch học, lịch sử điểm</th><td>Xem lại mình đã học gì, điểm đến từ đâu</td><td><a href="{{ base }}/hoc-tap/">/hoc-tap/</a></td><td><span class="st st-on">Đang chạy</span></td></tr>
           <tr><th scope="row">Đổi quà, nhập mã quà</th><td>Đổi điểm lấy quà số, ưu đãi, quà hiện vật</td><td><a href="{{ base }}/doi-qua/">/doi-qua/</a></td><td><span class="st st-on">Đang chạy</span></td></tr>
-          <tr><th scope="row">Bài thi cuối khoá, chứng nhận</th><td>Thi có giờ, nhận chứng nhận chia sẻ được</td><td>Cuối danh mục Vĩ mô</td><td><span class="st st-on">Đang chạy</span></td></tr>
+          <tr><th scope="row">Bài thi cuối khoá, chứng nhận</th><td>Thi có giờ, nhận chứng nhận chia sẻ được</td><td>Cuối chuyên đề Vĩ mô</td><td><span class="st st-on">Đang chạy</span></td></tr>
           <tr><th scope="row">Live 16:00 cùng Trainer</th><td>Hỏi trực tiếp người làm nghề</td><td><a href="{{ base }}/truc-tiep/">/truc-tiep/</a></td><td><span class="st st-on">Đang chạy</span></td></tr>
           <tr><th scope="row">Nhiệm vụ Demo/Forum tính theo hành động thật</th><td>Đặt lệnh mô phỏng, đăng câu hỏi</td><td>DSC Demo, DSC Forum</td><td><span class="st st-next">Bước 2</span> cần đăng nhập chung</td></tr>
           <tr><th scope="row">Trò chơi &amp; thử thách tuần</th><td>{{ playable | length }} game, danh hiệu, thách bạn, kỷ lục</td><td><a href="{{ base }}/tro-choi/">/tro-choi/</a></td><td><span class="st st-on">Đang chạy</span></td></tr>
@@ -391,10 +391,10 @@
       <li><strong>Giá quà có quá rẻ?</strong> Ngày có bài mới theo ví dụ ≈ {{ day_total }} điểm, nên quà hiện vật đắt nhất chỉ mất khoảng {{ ((all_gifts | map(attribute='cost') | max) / day_total) | round(0, 'ceil') | int }} ngày. Cần Marketing chốt ngân sách quà, rồi tăng giá hoặc giới hạn số lượng mỗi tháng.</li>
       <li><strong>Sứ mệnh, tầm nhìn, bảng so sánh</strong> trên trang chủ đang là bản nháp, cần Ban lãnh đạo/Marketing duyệt.</li>
       <li><strong>Mã quà mẫu</strong> (TCS-HOITHAO-2026, LIVE1600) cần đổi trước khi phát thật.</li>
-      <li><strong>Nội dung còn thiếu:</strong> tình huống và bài tập mới có ở {{ n_scenarios }} bài, nhiều danh mục Kiến thức đang "sắp có".</li>
+      <li><strong>Nội dung còn thiếu:</strong> tình huống và bài tập mới có ở {{ n_scenarios }} bài, nhiều chuyên đề Huấn luyện đang "sắp có".</li>
       <li><strong>Phối hợp với DSC Demo:</strong> link trang xếp hạng và cuộc thi (đang tạm trỏ về trang chủ Demo); điều kiện tham gia có cần "học xong lộ trình Đầu tư cho người mới" không; người thắng có nhận huy hiệu, Điểm DSC bên Tài Chính Số không (cần đăng nhập chung).</li>
       <li><strong>Link nhóm Zalo/Facebook</strong> cho khối "Học cùng cộng đồng" (đang để trống nên chưa hiện).</li>
-      <li><strong>Số người học thật</strong> cho thẻ lộ trình, danh mục, khoá học (chỉ hiện khi có số).</li>
+      <li><strong>Số người học thật</strong> cho thẻ lộ trình, chuyên đề, khoá học (chỉ hiện khi có số).</li>
       <li><strong>Design:</strong> duyệt tạo hình DSóC &amp; Khỉ Lướt đang phác; hoàn thiện bộ vector, hình quà hiện vật và chế độ tối.</li>
       <li><strong>Giới hạn bản demo:</strong> điểm, huy hiệu, quà đã đổi chỉ lưu trên trình duyệt. Bản chính thức cần server (bước 2) để chống gian lận và giao quà.</li>
     </ol>

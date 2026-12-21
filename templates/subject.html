@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set nav = 'knowledge' %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/huan-luyen/">Huấn luyện</a><span aria-hidden="true">/</span><span>{{ sec.title }}</span></nav>
+    <p class="eyebrow">Chủ đề Huấn luyện</p>
+    <h1>{{ sec.title }}</h1>
+    <p class="lead">{{ sec.desc }} {{ sec.topics | length }} chuyên đề{% if sec.n_articles %}, {{ sec.n_articles }} bài viết miễn phí{% endif %}. Học lần lượt từ trên xuống hoặc chọn chuyên đề bạn cần.</p>
+  </div>
+</section>
+
+<div class="wrap section-tight section-last">
+  <ol class="topic-cards">
+    {% for c in sec.topics %}{% set n = c.articles | length %}
+    <li class="topic-card{% if not n %} is-empty{% endif %}">
+      <a href="{{ c.url }}">
+        <span class="topic-card-sec">Chuyên đề {{ '%02d' % loop.index }}</span>
+        <span class="topic-card-title">{{ c.title }}</span>
+        <span class="small">{{ c.desc }}</span>
+        <span class="xsmall strong topic-card-meta">{% if n %}{{ n }} bài viết · có quiz · miễn phí{% else %}Đang biên soạn{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="small muted">Các chủ đề khác: {% for o in sections if o.slug != sec.slug %}<a class="strong" href="{{ o.url }}">{{ o.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</div>
+{% endblock %}

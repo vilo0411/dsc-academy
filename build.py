@@ -40,7 +40,8 @@ PATH_GROUPS = {
 }
 # Link cũ → trang mới (bỏ Bản đồ nghề, gộp/đổi tên lộ trình)
 REDIRECTS = {
-    "dau-tu": "/kien-thuc/#dau-tu",
+    "dau-tu": "/huan-luyen/dau-tu/",
+    "kien-thuc": "/huan-luyen/",
     "excel": "/khoa-hoc/",
     "nghe-nghiep": "/lo-trinh/#nghe",
     "nghe-nghiep/nha-phan-tich": "/lo-trinh/chuyen-vien-phan-tich/",
@@ -592,6 +593,9 @@ def main():
     # ---- danh mục Kiến thức: trang /<slug>/, nhóm /<slug>/<group>/ (bài viết giữ URL cũ /<slug>/<group>/<bai>/)
     topics = categories
     topic_by = {t["slug"]: t for t in topics}
+    for sec in sections:   # Chủ đề: /huan-luyen/<chu-de>/
+        sec["url"] = f"{BASE}/huan-luyen/{sec['slug']}/"
+        sec["topics"] = [c for c in categories if c["section"] == sec["slug"]]
     for t in topics:
         t["url"] = f"{BASE}/{t['slug']}/"
         t["groups"] = t.get("groups") or []
@@ -901,7 +905,7 @@ def main():
                     "lkeys": [f"{c['slug']}/{a['slug']}" for a in c["articles"]], "paid": False, "soon": not n}
         if "course" in it:
             m = need(mod_by.get(it["course"]), f"{where}: unknown course '{it['course']}'")
-            need(m["paid"], f"{where}: '{it['course']}' là danh mục Kiến thức, dùng {{category: {it['course']}}}")
+            need(m["paid"], f"{where}: '{it['course']}' là chuyên đề Huấn luyện, dùng {{category: {it['course']}}}")
             if m["paid"]:
                 meta = f"Khoá trả phí · {vnd(m['price'])}"
             elif m["articles"]:
@@ -1000,12 +1004,12 @@ def main():
         action = {"url": f"{BASE}/lo-trinh/", "label": "Chọn bài học"}
         if "module" in rule or "exam_perfect" in rule:
             slug = rule.get("module") or rule["exam_perfect"]
-            need(totals.get(slug, 0) > 0, f"badge {b['id']}: danh mục chưa có bài")
+            need(totals.get(slug, 0) > 0, f"badge {b['id']}: chuyên đề chưa có bài")
             public["total"] = totals[slug]
             mod = next(m for m in modules if m["slug"] == slug)
             need("exam_perfect" not in rule or mod.get("exam"), f"badge {b['id']}: chưa có bài thi")
             action = {"url": mod["exam_url"] if "exam_perfect" in rule else mod["url"],
-                      "label": "Làm bài thi" if "exam_perfect" in rule else "Học danh mục"}
+                      "label": "Làm bài thi" if "exam_perfect" in rule else "Học chuyên đề"}
         elif "mascot_lesson" in rule:
             action = {"url": b["url"] + "#bai-hoc", "label": "Học để mở huy hiệu"}
         elif "game" in rule or "game_title" in rule:
@@ -1077,7 +1081,7 @@ def main():
             for g in mod["groups"]:
                 if g["lessons"]:
                     out(f"{mod['slug']}/{g['slug']}", "topic.html", title=f"{g['title']} · {mod['title']}",
-                        description=f"Các bài viết {g['title'].lower()} trong danh mục {mod['title']}.", t=mod, group=g)
+                        description=f"Các bài viết {g['title'].lower()} trong chuyên đề {mod['title']}.", t=mod, group=g)
         elif not arts:
             out(f"khoa-hoc/{mod['slug']}", "course.html", title=mod["title"], description=mod["desc"], mod=mod,
                 in_paths=in_paths)
@@ -1132,13 +1136,18 @@ def main():
     for key, risk in mascot.get("article_risks", {}).items():
         need(key in lessons, f"mascot.yaml article_risks: unknown article {key}")
         need(risk["character"] in mascot["assets"], f"mascot.yaml article_risks {key}: unknown character")
-    out("kien-thuc", "knowledge.html", title="Kiến thức kinh tế tài chính",
-        description="Thư viện bài viết miễn phí về kinh tế vĩ mô, tài chính cá nhân, đầu tư chứng khoán và ngân hàng.",
+    for sec in sections:
+        sec["n_articles"] = sum(len(c["articles"]) for c in sec["topics"])
+    out("huan-luyen", "knowledge.html", title="Huấn luyện kinh tế tài chính",
+        description="Huấn luyện miễn phí về kinh tế, tài chính cá nhân, đầu tư chứng khoán và ngân hàng: chọn chủ đề, học từng chuyên đề, đọc bài viết có quiz.",
         lessons=all_lessons)
+    for sec in sections:
+        out(f"huan-luyen/{sec['slug']}", "subject.html", title=f"{sec['title']}: chủ đề Huấn luyện",
+            description=sec["desc"], sec=sec)
 
     # ---- link cũ: chuyển sang trang mới (giữ link đã chia sẻ và thứ hạng tìm kiếm)
     redirects = dict(REDIRECTS)
-    for c in categories:   # khoá miễn phí cũ /khoa-hoc/<slug>/ → danh mục Kiến thức /<slug>/
+    for c in categories:   # khoá miễn phí cũ /khoa-hoc/<slug>/ → chuyên đề Huấn luyện /<slug>/
         redirects[f"khoa-hoc/{c['slug']}"] = f"/{c['slug']}/"
         if c.get("exam"):
             redirects[f"khoa-hoc/{c['slug']}/bai-thi"] = f"/{c['slug']}/bai-thi/"

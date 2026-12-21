@@ -27,7 +27,7 @@
         <a class="btn btn-outline-light btn-lg" href="{{ base }}/lo-trinh/">Xem tất cả lộ trình</a>
       </div>
       <ul class="hero-facts" data-countup>
-        <li><strong>Miễn phí</strong><span>kiến thức nền tảng</span></li>
+        <li><strong>Miễn phí</strong><span>huấn luyện nền tảng</span></li>
         <li><strong>{{ paths | length }}</strong><span>lộ trình theo mục tiêu</span></li>
         <li><strong>16:00</strong><span>live thứ Hai – thứ Năm</span></li>
       </ul>
@@ -210,11 +210,11 @@
   </div>
 </section>
 
-{# Học thử miễn phí: danh mục Kiến thức #}
+{# Học thử miễn phí: chuyên đề Huấn luyện #}
 <section class="wrap section section-last" aria-labelledby="free-title">
   <div class="section-head">
     <h2 id="free-title">Học thử miễn phí</h2>
-    <a href="{{ base }}/kien-thuc/" class="link-strong">Tất cả danh mục Kiến thức</a>
+    <a href="{{ base }}/huan-luyen/" class="link-strong">Tất cả chủ đề Huấn luyện</a>
   </div>
   <ul class="topic-cards topic-cards-home" data-reveal>
     {% for c in (topics | selectattr('articles') | list) + (topics | rejectattr('articles') | list) %}{% if loop.index <= 4 %}{% include "_category_card.html" %}{% endif %}{% endfor %}

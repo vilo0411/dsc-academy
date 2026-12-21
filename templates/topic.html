@@ -13,10 +13,10 @@
 <section class="page-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs">
-      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/huan-luyen/">Huấn luyện</a><span aria-hidden="true">/</span>
       {% if group %}<a href="{{ t.url }}">{{ t.title }}</a><span aria-hidden="true">/</span><span>{{ group.title }}</span>{% else %}<span>{{ t.title }}</span>{% endif %}
     </nav>
-    <p class="eyebrow">Kiến thức · {{ t.title }}</p>
+    <p class="eyebrow">Huấn luyện · {{ t.title }}</p>
     <h1>{{ group.title if group else t.title }}</h1>
     <p class="lead">{{ t.desc }}</p>
     {% if t.groups | selectattr('lessons') | list | length > 1 %}

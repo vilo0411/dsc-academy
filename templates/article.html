@@ -82,7 +82,7 @@
   <article class="article">
     <nav aria-label="Breadcrumb" class="crumbs">
       <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span>
-      {% if a.topic %}<a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span>{% endif %}
+      {% if a.topic %}<a href="{{ base }}/huan-luyen/">Huấn luyện</a><span aria-hidden="true">/</span>{% endif %}
       {% if a.topic %}<a href="{{ a.topic.url }}">{{ a.topic.title }}</a>{% if a.group_obj %}<span aria-hidden="true">/</span><a href="{{ a.group_obj.url }}">{{ a.group_obj.title }}</a>{% endif %}
       {% else %}<a href="{{ mod.url }}">{{ mod.title }}</a>{% endif %}
     </nav>

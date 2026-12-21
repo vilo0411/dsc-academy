@@ -1059,7 +1059,7 @@
       $('[data-continue-count]').textContent = contTarget.n + '/' + contTarget.mod.articles.length + ' bài viết';
     } else {
       $('[data-continue-title]').textContent = 'Bạn đã đọc hết các bài viết hiện có';
-      cc.href = BASE + '/kien-thuc/';
+      cc.href = BASE + '/huan-luyen/';
     }
   }
 
@@ -2976,7 +2976,7 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     items.forEach(function (el) { io.observe(el); });
   })();
-  // ---------- Kiến thức: chuyển chế độ xem + xem thêm bài viết ----------
+  // ---------- Huấn luyện: chuyển chế độ xem + xem thêm bài viết ----------
   (function () {
     var root = $('[data-kt-views]'); if (!root) return;
     var PAGE = 9;

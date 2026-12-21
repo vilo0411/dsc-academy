@@ -6,11 +6,11 @@
 <section class="module-hero">
   <div class="wrap">
     <nav aria-label="Breadcrumb" class="crumbs crumbs-light">
-      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/">Kiến thức</a><span aria-hidden="true">/</span><a href="{{ base }}/kien-thuc/#{{ mod.section }}">{{ mod.section_obj.title }}</a>
+      <a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ base }}/huan-luyen/">Huấn luyện</a><span aria-hidden="true">/</span><a href="{{ mod.section_obj.url }}">{{ mod.section_obj.title }}</a>
     </nav>
     <div class="module-hero-row">
       <div class="module-hero-copy">
-        <p class="eyebrow eyebrow-mint">Kiến thức miễn phí · {{ mod.section_obj.title }}</p>
+        <p class="eyebrow eyebrow-mint">Huấn luyện · {{ mod.section_obj.title }}</p>
         <h1>{{ mod.title }}</h1>
         <p class="lead">{{ mod.intro or mod.desc }}</p>
       </div>
@@ -25,7 +25,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         {% else %}
-        <p class="small">Danh mục đang được biên soạn. Trong lúc chờ, bạn có thể bắt đầu với các lộ trình bên dưới.</p>
+        <p class="small">Chuyên đề đang được biên soạn. Trong lúc chờ, bạn có thể bắt đầu với các lộ trình bên dưới.</p>
         <a class="btn btn-primary" href="{{ base }}/tim-lo-trinh/">Tìm lộ trình cho bạn</a>
         {% endif %}
       </div>
@@ -36,7 +36,7 @@
 <div class="wrap two-col">
   <div class="col-main">
     {% if mod.outcomes %}
-    <h2 class="h3">Đọc xong danh mục, bạn sẽ</h2>
+    <h2 class="h3">Học xong chuyên đề, bạn sẽ</h2>
     <ul class="checks">
       {% for o in mod.outcomes %}<li>{{ o }}</li>{% endfor %}
     </ul>
@@ -44,7 +44,7 @@
 
     {% if mod.articles %}
     <div class="list-head">
-      <h2 class="h3">Bài viết trong danh mục</h2>
+      <h2 class="h3">Bài viết trong chuyên đề</h2>
       <span class="muted small">{{ mod.articles | length }} bài viết · đọc theo thứ tự hoặc chọn bài bạn cần</span>
     </div>
     {% if mod.groups | selectattr('lessons') | list | length > 1 %}
@@ -65,7 +65,7 @@
     {% else %}
     <div class="card card-mint">
       <h2 class="h4">Bài viết đang được biên soạn</h2>
-      <p class="small">Danh mục {{ mod.title }} sẽ có bài viết miễn phí, quiz và bài tập. Trong lúc chờ, bạn có thể đọc <a class="strong" href="{{ base }}/kien-thuc/">các danh mục khác</a> hoặc <a class="strong" href="{{ site.library_url }}">kiến thức thị trường trên dsc.com.vn</a>.</p>
+      <p class="small">Chuyên đề {{ mod.title }} sẽ có bài viết miễn phí, quiz và bài tập. Trong lúc chờ, bạn có thể đọc <a class="strong" href="{{ mod.section_obj.url }}">các chuyên đề khác</a> hoặc <a class="strong" href="{{ site.library_url }}">kiến thức thị trường trên dsc.com.vn</a>.</p>
     </div>
     {% endif %}
   </div>
@@ -85,7 +85,7 @@
     {% if cm %}
     <section class="card">
       <h2 class="h4">Học cùng cộng đồng</h2>
-      <p class="small">Hỏi bài, chia sẻ ghi chú với người cùng học danh mục này.</p>
+      <p class="small">Hỏi bài, chia sẻ ghi chú với người cùng học chuyên đề này.</p>
       <a class="btn btn-outline btn-sm" href="{{ cm }}" target="_blank" rel="noopener">Vào nhóm ↗</a>
     </section>
     {% endif %}
@@ -101,7 +101,7 @@
     <section class="card badge-card" data-module-badge="{{ b.id }}">
       <img class="badge-art" src="{{ b.img }}" alt="" width="72" height="72">
       <div>
-        <p class="xsmall muted strong">Huy hiệu danh mục</p>
+        <p class="xsmall muted strong">Huy hiệu chuyên đề</p>
         <h2 class="h4">{{ b.name }}</h2>
         <p class="small" data-module-badge-status>Hoàn thành {{ mod.articles | length }} bài viết để nhận.</p>
       </div>
@@ -117,7 +117,7 @@
     {% endif %}
     {% if mod.articles %}
     <section class="card">
-      <h2 class="h4">Tải danh mục dạng PDF</h2>
+      <h2 class="h4">Tải chuyên đề dạng PDF</h2>
       <p class="small">Đọc offline toàn bộ {{ mod.articles | length }} bài viết.</p>
       <button type="button" class="btn btn-outline btn-block" data-require="acct" data-pdf>Tải PDF</button>
     </section>

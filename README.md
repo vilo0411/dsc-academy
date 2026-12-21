@@ -11,7 +11,7 @@ Website tĩnh, tự build và deploy lên GitHub Pages mỗi lần đẩy code l
 ```
 content/
   site.yaml              # tên site, định vị, bảng quyền lợi, link mở tài khoản / Thực tập số
-  kien-thuc.yaml         # Kiến thức miễn phí: nhóm danh mục + danh mục → URL /<danh-muc>/<nhom>/<bai>/
+  kien-thuc.yaml         # Huấn luyện miễn phí: Chủ đề (sections) → Chuyên đề (categories) → Bài viết, URL /<chuyen-de>/<nhom>/<bai>/
   modules.yaml           # khoá học trả phí (price, related: danh mục nên đọc trước)
   lo-trinh.yaml          # lộ trình học (3 nhóm), mỗi chặng có 2 hộp kỹ năng: bài / khoá / live / DSC Demo / Forum / bài thi
   khao-sat.yaml          # khảo sát "Tìm lộ trình cho bạn": câu hỏi và luật gợi ý

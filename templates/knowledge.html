@@ -3,9 +3,9 @@
 {% block main %}
 <section class="page-hero">
   <div class="wrap">
-    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Kiến thức</span></nav>
-    <h1>Kiến thức kinh tế tài chính</h1>
-    <p class="lead">Thư viện bài viết miễn phí, chia theo danh mục. Mỗi bài có quiz ngắn và nằm trong một lộ trình, để bạn biết nên đọc gì tiếp theo. Muốn học sâu để đi làm? Xem <a href="{{ base }}/khoa-hoc/">khoá học chuyên sâu</a>. Cần file mẫu để tự làm? Vào <a href="{{ base }}/tai-nguyen/">kho tài nguyên</a>.</p>
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="{{ base }}/">Trang chủ</a><span aria-hidden="true">/</span><span>Huấn luyện</span></nav>
+    <h1>Huấn luyện kinh tế tài chính</h1>
+    <p class="lead">Chọn một chủ đề, học từng chuyên đề và đọc các bài viết miễn phí. Mỗi bài có quiz ngắn và nằm trong một lộ trình, để bạn biết nên đọc gì tiếp theo. Muốn học sâu để đi làm? Xem <a href="{{ base }}/khoa-hoc/">khoá học chuyên sâu</a>. Cần file mẫu để tự làm? Vào <a href="{{ base }}/tai-nguyen/">kho tài nguyên</a>.</p>
   </div>
 </section>
 
@@ -19,17 +19,18 @@
   </div>
 
   <div id="kt-chu-de" data-kt-panel="chu-de">
-    {% for sec in sections %}
-    <section id="{{ sec.slug }}" class="kt-section" aria-labelledby="sec-{{ sec.slug }}">
-      <div class="kt-section-head">
-        <h2 id="sec-{{ sec.slug }}" class="h3">{{ sec.title }}</h2>
-        <p class="small">{{ sec.desc }}</p>
-      </div>
-      <ul class="topic-cards">
-        {% for c in topics if c.section == sec.slug %}{% include "_category_card.html" %}{% endfor %}
-      </ul>
-    </section>
-    {% endfor %}
+    <ul class="topic-cards">
+      {% for sec in sections %}
+      <li class="topic-card">
+        <a href="{{ sec.url }}">
+          <span class="topic-card-sec">Chủ đề {{ '%02d' % loop.index }}</span>
+          <span class="topic-card-title">{{ sec.title }}</span>
+          <span class="small">{{ sec.desc }}</span>
+          <span class="xsmall strong topic-card-meta">{{ sec.topics | length }} chuyên đề{% if sec.n_articles %} · {{ sec.n_articles }} bài viết{% else %} · đang biên soạn{% endif %}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
     <a class="glossary-strip" href="{{ base }}/thuat-ngu/"><strong>Thuật ngữ</strong><span class="small">Tra nhanh các khái niệm kinh tế, tài chính, đầu tư</span><span aria-hidden="true">→</span></a>
   </div>
 
