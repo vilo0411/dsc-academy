@@ -1,7 +1,7 @@
 ---
 title: Đọc lịch kinh tế và áp dụng vào danh mục
 slug: doc-lich-kinh-te
-group: chi-tieu-kinh-te
+group: ung-dung
 keyword: cách đọc lịch kinh tế
 order: 12
 minutes: 9

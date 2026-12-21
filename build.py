@@ -42,6 +42,7 @@ PATH_GROUPS = {
 REDIRECTS = {
     "dau-tu": "/huan-luyen/dau-tu/",
     "kien-thuc": "/huan-luyen/",
+    "kinh-te-vi-mo/chi-tieu-kinh-te/doc-lich-kinh-te": "/kinh-te-vi-mo/ung-dung/doc-lich-kinh-te/",
     "excel": "/khoa-hoc/",
     "nghe-nghiep": "/lo-trinh/#nghe",
     "nghe-nghiep/nha-phan-tich": "/lo-trinh/chuyen-vien-phan-tich/",

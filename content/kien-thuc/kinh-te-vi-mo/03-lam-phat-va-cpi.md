@@ -79,7 +79,7 @@ Giá xăng dầu hay thực phẩm tươi sống có thể nhảy vọt vì nh�
 
 ## Lạm phát tác động đến đầu tư ra sao?
 
-- **Lãi suất:** lạm phát cao khiến NHNN có xu hướng thắt chặt, kéo [[lãi suất điều hành|Lãi suất điều hành]] và lãi suất thị trường đi lên. Đây là kênh tác động mạnh nhất, sẽ được phân tích ở bài 4.
+- **Lãi suất:** lạm phát cao khiến NHNN có xu hướng thắt chặt, kéo [[lãi suất điều hành|Lãi suất điều hành]] và lãi suất thị trường đi lên. Đây là kênh tác động mạnh nhất, sẽ được phân tích ở bài 6.
 - **Biên lợi nhuận:** doanh nghiệp không chuyển được chi phí tăng sang giá bán sẽ bị thu hẹp biên lợi nhuận.
 - **Định giá:** lợi suất thực (lãi suất trừ lạm phát) tăng làm giảm mức định giá hợp lý của cổ phiếu.
 

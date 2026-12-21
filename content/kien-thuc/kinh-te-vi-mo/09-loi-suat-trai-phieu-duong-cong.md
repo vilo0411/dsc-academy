@@ -3,7 +3,7 @@ title: Lợi suất trái phiếu chính phủ và đường cong lợi suất
 slug: loi-suat-trai-phieu-duong-cong
 group: chinh-sach-tien-te
 keyword: đường cong lợi suất trái phiếu
-order: 10
+order: 9
 minutes: 10
 tier: acct
 updated: 2026-10-12

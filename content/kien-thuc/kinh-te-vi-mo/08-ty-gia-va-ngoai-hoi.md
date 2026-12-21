@@ -3,7 +3,7 @@ title: Tỷ giá và thị trường ngoại hối
 slug: ty-gia-va-ngoai-hoi
 group: chinh-sach-tien-te
 keyword: tỷ giá và thị trường ngoại hối
-order: 6
+order: 8
 minutes: 10
 tier: free
 updated: 2026-10-12

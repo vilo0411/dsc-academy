@@ -2,7 +2,7 @@
 # - sections = Chủ đề, trang /huan-luyen/<slug>/ (liệt kê các chuyên đề)
 # - categories = Chuyên đề, mỗi chuyên đề có trang /<slug>/; bài viết có URL /<slug>/<group>/<bai>/ (giữ ổn định vì đang có traffic)
 #   Bài viết đặt ở content/kien-thuc/<slug>/*.md. Danh mục chưa có bài hiển thị "Đang biên soạn" và không vào sitemap.
-#   groups: nhóm bài trong danh mục (tuỳ chọn). intro, outcomes: hiện ở trang danh mục.
+#   groups: nhóm bài trong chuyên đề (tuỳ chọn). intro, outcomes: hiện ở trang chuyên đề.
 #   learners: số người đang học (tuỳ chọn, chỉ điền số thật). community: link nhóm Zalo/Facebook của danh mục (tuỳ chọn).
 # Lộ trình (lo-trinh.yaml) trỏ tới danh mục bằng {category: <slug>}; khoá trả phí bằng {course: <slug>} (modules.yaml).
 sections:
@@ -17,7 +17,7 @@ categories:
     order: 1
     title: Kinh tế vĩ mô
     desc: GDP, lạm phát, lãi suất, tỷ giá, chính sách tiền tệ và tài khoá, đọc hiểu để ra quyết định đầu tư.
-    intro: Thị trường chứng khoán phản ánh sức khoẻ nền kinh tế. Danh mục này giúp bạn đọc hiểu các chỉ số vĩ mô quan trọng và biết chúng ảnh hưởng thế nào đến từng nhóm ngành, từng quyết định đầu tư.
+    intro: Thị trường chứng khoán phản ánh sức khoẻ nền kinh tế. Chuyên đề này giúp bạn đọc hiểu các chỉ số vĩ mô quan trọng và biết chúng ảnh hưởng thế nào đến từng nhóm ngành, từng quyết định đầu tư.
     level: basic
     outcomes:
       - Đọc hiểu các chỉ số GDP, CPI, PMI và biết số liệu được công bố ở đâu, khi nào.
@@ -30,6 +30,7 @@ categories:
       - {slug: chinh-sach-tien-te, title: Chính sách tiền tệ}
       - {slug: chinh-sach-tai-khoa, title: Chính sách tài khoá}
       - {slug: kinh-te-the-gioi, title: Kinh tế thế giới}
+      - {slug: ung-dung, title: Ứng dụng vào đầu tư}
   - slug: nhap-mon-tai-chinh-ca-nhan
     section: tai-chinh-ca-nhan
     order: 2

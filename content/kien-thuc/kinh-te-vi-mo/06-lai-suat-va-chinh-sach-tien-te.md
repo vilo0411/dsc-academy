@@ -3,7 +3,7 @@ title: Lãi suất và chính sách tiền tệ của NHNN
 slug: lai-suat-va-chinh-sach-tien-te
 group: chinh-sach-tien-te
 keyword: lãi suất điều hành và chính sách tiền tệ
-order: 4
+order: 6
 minutes: 10
 tier: free
 updated: 2026-10-12

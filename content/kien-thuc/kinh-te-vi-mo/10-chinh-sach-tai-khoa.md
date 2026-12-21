@@ -3,7 +3,7 @@ title: Chính sách tài khoá và đầu tư công
 slug: chinh-sach-tai-khoa
 group: chinh-sach-tai-khoa
 keyword: chính sách tài khoá và đầu tư công
-order: 8
+order: 10
 minutes: 8
 tier: free
 updated: 2026-10-12
@@ -72,7 +72,7 @@ Hai chính sách thường được phối hợp. Khi kinh tế cần hỗ trợ
 
 ## Thâm hụt ngân sách và trái phiếu chính phủ
 
-Khi chi lớn hơn thu, ngân sách bị [[thâm hụt|Thâm hụt ngân sách]] và Chính phủ phải vay, chủ yếu bằng cách phát hành trái phiếu chính phủ. Phát hành nhiều có thể gây áp lực lên [[lợi suất trái phiếu|Lợi suất trái phiếu]], kéo mặt bằng lãi suất đi lên. Bài 10 sẽ đi sâu vào chủ đề này.
+Khi chi lớn hơn thu, ngân sách bị [[thâm hụt|Thâm hụt ngân sách]] và Chính phủ phải vay, chủ yếu bằng cách phát hành trái phiếu chính phủ. Phát hành nhiều có thể gây áp lực lên [[lợi suất trái phiếu|Lợi suất trái phiếu]], kéo mặt bằng lãi suất đi lên. Bài 09 đã đi sâu vào chủ đề này.
 
 > **Ví dụ**
 > Khi một dự án cao tốc lớn được khởi công, cổ phiếu của các nhà thầu và doanh nghiệp đá xây dựng gần tuyến thường được chú ý trước. Tuy nhiên, kết quả kinh doanh chỉ thực sự cải thiện khi khối lượng thi công được nghiệm thu và thanh toán.
