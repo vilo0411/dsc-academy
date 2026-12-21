@@ -19,17 +19,23 @@
     </nav>
     <div class="module-hero-row">
       <div class="module-hero-copy">
-        <span class="big-num">{{ mod.num }}</span>
+        <p class="eyebrow eyebrow-mint">Khoá học chuyên sâu · {{ level_label[mod.level] }}</p>
         <h1>{{ mod.title }}</h1>
         <p class="lead">{{ mod.intro or mod.desc }}</p>
       </div>
       <div class="module-hero-side">
-        <p class="price">{{ mod.price | vnd }}{% if mod.price_old and mod.price_old > mod.price %} <s class="price-old">{{ mod.price_old | vnd }}</s>{% endif %}</p>
-        <dl class="stats stats-light">
-          <div><dt>Hình thức</dt><dd class="small">{{ mod.format }}</dd></div>
-          <div><dt>Trình độ</dt><dd>{{ level_label[mod.level] }}</dd></div>
-        </dl>
-        <a class="btn btn-primary btn-lg btn-block" href="{{ mod.register_url | link }}">Đăng ký khoá học</a>
+        <section class="buy-card" aria-label="Giá và đăng ký">
+          <p class="buy-price">
+            <span class="buy-now">{{ mod.price | vnd }}</span>
+            {% if mod.price_old and mod.price_old > mod.price %}<s class="buy-old">{{ mod.price_old | vnd }}</s>
+            <span class="tag tag-sm buy-off">-{{ ((1 - mod.price / mod.price_old) * 100) | round | int }}%</span>{% endif %}
+          </p>
+          <a class="btn btn-primary btn-lg btn-block" href="{{ mod.register_url | link }}">Đăng ký khoá học</a>
+          <dl class="buy-meta">
+            <div><dt>Hình thức</dt><dd>{{ mod.format }}</dd></div>
+            <div><dt>Trình độ</dt><dd>{{ level_label[mod.level] }}</dd></div>
+          </dl>
+        </section>
       </div>
     </div>
   </div>
@@ -41,7 +47,7 @@
     <ul class="checks">{% for o in mod.outcomes %}<li>{{ o }}</li>{% endfor %}</ul>
     {% endif %}
     {% if mod.audience %}
-    <h2 class="h3 mt">Khoá học dành cho</h2>
+    <h2 class="h3{% if mod.outcomes %} mt{% endif %}">Khoá học dành cho</h2>
     <ul class="checks">{% for o in mod.audience %}<li>{{ o }}</li>{% endfor %}</ul>
     {% endif %}
     {% if in_paths %}

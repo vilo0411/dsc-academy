@@ -209,6 +209,21 @@ button { font: inherit; color: inherit; }
 .stats-light { border-top-color: var(--frosted-mint); }
 .stats-light dt { color: var(--frosted-mint); }
 
+/* khoá học trả phí: thẻ giá trong hero */
+.module-hero-row:has(.buy-card) { align-items: center; }
+.module-hero-side:has(.buy-card) { flex: 1 1 360px; max-width: 440px; }
+.buy-card { background: var(--white); color: var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 20px; border-radius: var(--radius-md); }
+.buy-price { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.buy-now { font-size: clamp(28px, 3.4vw, 36px); font-weight: 700; line-height: 1.1; color: var(--ink); }
+.buy-old { font-size: 16px; font-weight: 600; color: var(--ink-muted); opacity: .7; }
+.buy-off { background: var(--lime-green); color: var(--ink); align-self: center; }
+.buy-meta { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--hairline); }
+.buy-meta > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(39, 45, 43, .15); }
+.buy-meta > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.buy-meta dt { font-size: 13px; color: var(--ink-muted); }
+.buy-meta dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.45; }
+@media (max-width: 760px) { .module-hero-side:has(.buy-card) { max-width: none; flex-basis: 100%; } }
+
 .two-col { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; padding-top: 56px; padding-bottom: 96px; }
 .two-col-tight { padding-top: 32px; padding-bottom: 0; }
 .col-main { flex: 999 1 600px; min-width: 0; }
